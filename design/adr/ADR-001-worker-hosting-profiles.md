@@ -3,7 +3,7 @@ id: ADR-001
 title: Dedicated-Worker Hosting with Two Navigation Profiles
 status: accepted
 rfcs: [RFC-001]
-specs: [specs/001-core-package, specs/011-client-observability]
+specs: [specs/001-core-package, specs/011-client-observability, specs/013-low-priority-lane]
 created: 2026-11-01
 ---
 
@@ -131,6 +131,8 @@ Where the `.wasm` binary is served from and how it is handed to the worker, how 
   3. **What it cannot do.** A statement already running cannot be interrupted, so a normal statement that arrives during a low one waits for it. The lane limits the harm to statements still queued; it is not preemption. The documentation says so beside the option.
   4. **Interaction with the rest.** A low statement is an ordinary statement once sent: it emits the `statement` event with its `origin`, moves the revision if it writes, and counts in the visitor timeout of `run` only from when it is sent, not while it waits. A worker replacement or `destroy` rejects held low statements as it rejects pending ones. Whether `statement` reports the lane (a `priority` field) is left to the specification.
   5. **A caution to document.** A `timeoutMs` makes the client replace the worker, which discards a graph held in memory; a tool that must not disturb the page sends a low statement with no timeout.
+
+- 2026-11-29 (implemented, specs/013-low-priority-lane): the low-priority lane of 2026-11-28 (relatedb/relate-contrib#23) is built in the page-side client, with the worker, protocol and engine unchanged. The question the amendment left to the specification is decided: the `statement` event carries a `priority` field, `"normal"` or `"low"`, on every statement (additive). "In flight or waiting" is read as: any pending request (a subscription re-run and a scoped add or drop included), a normal call still waiting for the client to be ready, or another low statement in flight. A held low statement is not aged, so continuous normal traffic starves it; the documentation says so. `stop` on a held `run` removes it without replacing the instance.
 
 - 2026-11-28 (proposed, relatedb/relate-contrib#25): a development-only registry of clients for external tools (2.1). A browser extension or a standalone tool cannot reach into a page's modules; it can only look for a known global, as React's devtools do. This is a proposal to weigh against a package whose hosting model is kept small, so the decision is narrow and reversible.
 

@@ -3,6 +3,7 @@ import type { Descriptor, Envelope, GraphDocument, IndexSpec } from "../data/typ
 import type { ApplicationOptions, ExportEnvelope, LossReport, StorageStatus } from "../application/types.js";
 import type { Reason } from "../errors.js";
 import type { Events, ListenOptions } from "./events.js";
+import type { Priority } from "./lane.js";
 import type { Status } from "./status.js";
 import type { Unsubscribe, Update } from "./subscriptions.js";
 
@@ -86,8 +87,12 @@ export interface Client {
   readonly status: Status;
   /** Present when status is "failed". */
   readonly diagnostic: Diagnostic | null;
-  query(statement: string, params?: object | null, opts?: { timeoutMs?: number }): Promise<Envelope>;
-  run(statement: string, params?: object | null, opts?: { timeoutMs?: number }): Run;
+  /**
+   * `priority: "low"` holds the statement until the page has nothing else in flight or waiting; it cannot interrupt a
+   * statement already running. A `timeoutMs` replaces the instance when it fires, which discards a graph held in memory.
+   */
+  query(statement: string, params?: object | null, opts?: { timeoutMs?: number; priority?: Priority }): Promise<Envelope>;
+  run(statement: string, params?: object | null, opts?: { timeoutMs?: number; priority?: Priority }): Run;
   subscribe(statement: string, params: object | null, listener: (update: Update) => void): Unsubscribe;
   onGeneration(listener: (generation: number) => void | Promise<void>): Unsubscribe;
   addScoped(document: GraphDocument, scope: string): Promise<void>;

@@ -5,6 +5,7 @@ export type { View } from "./client/scope.js";
 export type { Client, ClientInfo, ClientOptions, Diagnostic, GraphSource, InspectOptions, Run } from "./client/types.js";
 export type { ListenOptions } from "./client/events.js";
 export type { Origin, StatementEvent } from "./client/statements.js";
+export type { Priority } from "./client/lane.js";
 export type { Events } from "./client/events.js";
 export type { Status } from "./client/status.js";
 export type { Unsubscribe, Update } from "./client/subscriptions.js";
