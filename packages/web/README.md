@@ -229,6 +229,22 @@ The client opens the store with the engine's read-only open. It does not seed, m
 - **Failures** are diagnostics, and none is retried: `store-missing` (no stored graph has that name; nothing is created), `store-locked` (see below), `unavailable` (the browser offers no storage) and `store-unreadable`.
 - **One holder at a time.** The engine allows one holder of a store, a read-only holder included. While another tab holds it, the client retries for a few seconds and then, with `whenLocked: "wait"` (the default), keeps waiting and reports `client.storage` as `{ kind: "waiting", reason: "locked" }`. With `whenLocked: "fail"` it fails with `store-locked` instead. In the other direction, an inspect client makes the owning application wait, so release it with `destroy()` when the tool is done. The client lets go of the store when the page is hidden. Reading a store while its owner is using it is not offered.
 
+## Background statements
+
+The worker runs one statement at a time, and the engine cannot interrupt one that is running. A page that prefetches, indexes or exports in the background competes with its own interface. Mark such a statement as low priority:
+
+```ts
+await client.query("MATCH (n:Note) RETURN n ORDER BY n.title SKIP 0 LIMIT 500", null, { priority: "low" });
+const run = client.run(statement, null, { priority: "low" });
+```
+
+A low statement is held by the client and sent to the worker only when no normal statement is in flight or waiting (a subscription's re-run, a scoped add and a call still waiting for the client to be ready all count as normal). Low statements go one at a time and keep their order. The default is `"normal"`, which behaves as before; any other value is rejected before anything is sent.
+
+- **It is not preemption.** A statement already running cannot be stopped, so a normal statement that arrives during a low one waits for it. The lane limits the harm to statements still queued.
+- **No aging.** While normal statements keep arriving, held low statements keep waiting.
+- **Timeouts.** A `timeoutMs` (and the visitor timeout of `run`) counts from when the statement is sent, not while it waits. When it fires it replaces the instance, which discards a graph held in memory; a tool that must not disturb the page sends no timeout. `stop` on a held `run` removes it without replacing the instance.
+- **Observing.** A low statement emits the `statement` event like any other, with `priority: "low"` (every statement carries `"normal"` or `"low"`), and moves `client.revision` if it writes. A worker replacement or `destroy` rejects held statements as it rejects pending ones.
+
 ## Observing a client
 
 A page, a test or a tool can see what a client does and what it is. Nothing here costs anything until it is used, and nothing changes for a client that does not use it.

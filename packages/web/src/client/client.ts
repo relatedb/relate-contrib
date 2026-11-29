@@ -13,6 +13,7 @@ import { diagnosticMessage } from "./diagnostic.js";
 import { Emitter, type Events, type ListenOptions } from "./events.js";
 import { isWrite, paramFields, recordOf, type Origin, type StatementEvent, type StatementRecord } from "./statements.js";
 import { FailureCounter } from "./failure.js";
+import { Lane, readPriority, type Held, type Priority } from "./lane.js";
 import { StatusMachine, type Status } from "./status.js";
 import { Registry, type Unsubscribe, type Update } from "./subscriptions.js";
 import type { Client, ClientInfo, ClientOptions, Diagnostic, Run } from "./types.js";
@@ -22,7 +23,7 @@ interface Pending {
   reject: (reason: GraphError) => void;
   timer: ReturnType<typeof setTimeout> | undefined;
   /** What a statement the page sent is, so that its reply can be reported (specs/011). */
-  meta?: { statement: string; origin: Origin; paramsJson: string | null };
+  meta?: { statement: string; origin: Origin; paramsJson: string | null; priority?: Priority };
 }
 
 /** A start-up problem found on the page before the worker was asked to do anything. */
@@ -61,6 +62,10 @@ class GraphClient implements Client {
   /** Counts the times a worker was ended; a start that began before the latest one has been superseded. */
   private epoch = 0;
   private waiters: Array<{ resolve: () => void; reject: (e: GraphError) => void }> = [];
+  /** Low-priority statements held until nothing else of the page's is in flight or waiting (specs/013). */
+  private readonly lane = new Lane();
+  /** Normal calls between the call and the moment they are handed to the worker; a held low statement yields to them. */
+  private normalWaiting = 0;
 
   private readonly application: ApplicationSupport | null;
   /** Present when the client was created with `inspect` (specs/012): the graph is read-only and the store is left as found. */
@@ -184,29 +189,64 @@ class GraphClient implements Client {
   }
 
   // ---- queries -----------------------------------------------------------------------------------------------
-  async query(statement: string, params: object | null = null, opts: { timeoutMs?: number } = {}): Promise<Envelope> {
-    await this.whenReady();
-    return this.execute(statement, params, opts.timeoutMs, "query");
+  async query(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority } = {}): Promise<Envelope> {
+    if (readPriority(opts.priority) === "low") {
+      await this.whenReady();
+      return this.hold(statement, params, opts.timeoutMs, "query").promise;
+    }
+    this.normalWaiting++;
+    try {
+      await this.whenReady();
+    } finally {
+      this.normalWaiting--;
+    }
+    const sent = this.execute(statement, params, opts.timeoutMs, "query");
+    this.drain();
+    return sent;
   }
 
   /**
    * A statement typed by a visitor. It has a timeout (the visitor timeout when none is given) and a stop control;
    * both end by replacing the instance, since a running statement can only be ended by ending its worker.
    */
-  run(statement: string, params: object | null = null, opts: { timeoutMs?: number } = {}): Run {
+  run(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority } = {}): Run {
+    const low = readPriority(opts.priority) === "low";
     const timeoutMs = opts.timeoutMs ?? this.options.visitorTimeoutMs ?? VISITOR_TIMEOUT_MS;
-    const call: { id: number | null; stopped: boolean } = { id: null, stopped: false };
+    const call: { id: number | null; stopped: boolean; held: Held | null } = { id: null, stopped: false, held: null };
     const paramsJson = params ? encodeParams(params) : null;
-    const result = this.whenReady().then(() => {
-      if (call.stopped) throw new GraphError("stopped");
-      const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin: "run", paramsJson });
-      call.id = started.id;
-      return started.promise;
-    });
+    if (!low) this.normalWaiting++;
+    const result = this.whenReady().then(
+      () => {
+        if (call.stopped) {
+          if (!low) this.normalWaiting--;
+          throw new GraphError("stopped");
+        }
+        if (low) {
+          const held = this.hold(statement, params, timeoutMs, "run", (id) => (call.id = id));
+          call.held = held.entry;
+          return held.promise;
+        }
+        this.normalWaiting--;
+        const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin: "run", paramsJson });
+        call.id = started.id;
+        this.drain();
+        return started.promise;
+      },
+      (e) => {
+        if (!low) this.normalWaiting--;
+        throw e;
+      },
+    );
     return {
       result,
       stop: () => {
         call.stopped = true;
+        if (call.held) {
+          // held in the lane: it never reaches the worker, so the instance stays
+          if (this.lane.remove(call.held)) call.held.reject(new GraphError("stopped"));
+          call.held = null;
+          if (call.id === null) return;
+        }
         if (call.id === null) return;
         const entry = this.take(call.id);
         if (!entry) return; // it already finished
@@ -372,11 +412,13 @@ class GraphClient implements Client {
         const envelope = JSON.parse(msg.envelopeText) as Envelope;
         if (entry?.meta) this.reportStatement(entry.meta, envelope);
         entry?.resolve(envelope);
+        this.drain();
         break;
       }
       case "done": {
         const entry = this.take(msg.id);
         entry?.resolve({ columns: [], rows: [], error: null });
+        this.drain();
         break;
       }
       case "error": {
@@ -433,6 +475,7 @@ class GraphClient implements Client {
       if (ms !== undefined) this.emitter.emit("timing", () => ({ phase, ms, restored }));
     }
     this.resolveWaiters();
+    this.drain();
     void this.registry.ready(generation, (s, p) => this.execute(s, p, undefined, "subscription"));
   }
 
@@ -475,7 +518,7 @@ class GraphClient implements Client {
   private reportStatement(meta: NonNullable<Pending["meta"]>, envelope: Envelope): void {
     this.emitter.emit(
       "statement",
-      () => ({ ...recordOf(meta.statement, envelope), origin: meta.origin }) satisfies StatementEvent,
+      () => ({ ...recordOf(meta.statement, envelope), origin: meta.origin, priority: meta.priority ?? "normal" }) satisfies StatementEvent,
       () => paramFields(meta.paramsJson),
     );
     if (isWrite(envelope.stats)) this.stepRevision(1);
@@ -483,7 +526,7 @@ class GraphClient implements Client {
 
   /** A statement the worker ran by itself. */
   private reportRecord(record: StatementRecord, origin: Origin): void {
-    this.emitter.emit("statement", () => ({ ...record, origin }) satisfies StatementEvent);
+    this.emitter.emit("statement", () => ({ ...record, origin, priority: "normal" as const }) satisfies StatementEvent);
   }
 
   private stepRevision(by: number): void {
@@ -553,6 +596,41 @@ class GraphClient implements Client {
 
   private rejectPending(error: GraphError): void {
     for (const id of [...this.pending.keys()]) this.take(id)?.reject(error);
+    this.lane.rejectAll(error);
+  }
+
+  /** Hold a low-priority statement; it is sent by `drain` when nothing else of the page's is in flight or waiting. */
+  private hold(
+    statement: string,
+    params: object | null,
+    timeoutMs: number | undefined,
+    origin: Origin,
+    onSent?: (id: number | null) => void,
+  ): { entry: Held; promise: Promise<Envelope> } {
+    const paramsJson = params ? encodeParams(params) : null;
+    let entry!: Held;
+    const promise = new Promise<Envelope>((resolve, reject) => {
+      entry = { statement, paramsJson, timeoutMs, origin, resolve, reject, onSent };
+    });
+    this.lane.push(entry);
+    this.drain();
+    return { entry, promise };
+  }
+
+  /** Send the next held statement when the worker has nothing of the page's to do (FR-002 to FR-004). */
+  private drain(): void {
+    if (this.status !== "ready" || !this.worker || this.pending.size > 0 || this.normalWaiting > 0) return;
+    const next = this.lane.shift();
+    if (!next) return;
+    const { statement, paramsJson } = next;
+    const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), next.timeoutMs, {
+      statement,
+      origin: next.origin,
+      paramsJson,
+      priority: "low",
+    });
+    next.onSent?.(started.id);
+    started.promise.then(next.resolve, next.reject);
   }
 
   private resolveWaiters(): void {

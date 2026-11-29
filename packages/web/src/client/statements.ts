@@ -16,6 +16,8 @@ export interface StatementRecord {
 
 export interface StatementEvent extends StatementRecord {
   origin: Origin;
+  /** `"low"` for a statement sent with `priority: "low"`; every other statement is `"normal"`. */
+  priority: "normal" | "low";
   /** Only for a listener that opted in with `{ params: true }`: the parameters as the JSON text sent to the engine. */
   params?: string | null;
   /** True when `params` was cut at {@link PARAMS_CAP}. */

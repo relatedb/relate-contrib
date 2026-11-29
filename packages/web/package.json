@@ -72,7 +72,10 @@
     "test:observability-trace": "tsx tests/observability/trace/check-trace-observability.ts",
     "test:inspect": "vitest run --config vitest.inspect.config.ts --reporter=default --reporter=json --outputFile.json=reports/inspect-vitest.json",
     "test:inspect-browsers": "playwright test --config playwright.inspect.config.ts",
-    "test:inspect-trace": "tsx tests/inspect/trace/check-trace-inspect.ts"
+    "test:inspect-trace": "tsx tests/inspect/trace/check-trace-inspect.ts",
+    "test:lane": "vitest run --config vitest.lane.config.ts --reporter=default --reporter=json --outputFile.json=reports/lane-vitest.json",
+    "test:lane-browsers": "playwright test --config playwright.lane.config.ts",
+    "test:lane-trace": "tsx tests/lane/trace/check-trace-lane.ts"
   },
   "peerDependencies": {
     "@relate/relate-wasm": ">=1.3.0 <1.5.0"
