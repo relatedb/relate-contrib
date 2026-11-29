@@ -6,6 +6,8 @@ export interface DiagnosticLike {
   engineError: string | null;
 }
 
+const INSPECT_MISSING = "The browser holds no stored graph with that name, so there is nothing to inspect. Nothing was created.";
+const INSPECT_LOCKED = "Another tab holds this stored graph, and a stored graph can be open in one place at a time. Close it there and try again.";
 const UNCHANGED = "The stored data was not changed.";
 const RESET = "Calling resetApplication() discards it and starts again from the seed.";
 
@@ -17,11 +19,23 @@ const LIFECYCLE: Record<string, string> = {
   "import-interrupted": `An import into this application did not finish. ${UNCHANGED} ${RESET}`,
   "store-unreadable": `The browser's stored data for this application could not be opened. ${UNCHANGED} ${RESET}`,
   unavailable: "This browser offers no storage for the application's data, and the application does not run without it.",
+  "store-missing": INSPECT_MISSING,
+  "store-locked": INSPECT_LOCKED,
   "migration-failed": "Updating the stored data to this version of the application failed. The data is at the last version completed.",
 };
 
-export function diagnosticMessage(diagnostic: DiagnosticLike | null, issueUrl?: string): string {
+/** What each failure means for a client that only inspects a stored graph (specs/012): nothing is ever changed, and nothing is reset. */
+const INSPECT: Record<string, string> = {
+  "store-missing": INSPECT_MISSING,
+  "store-locked": INSPECT_LOCKED,
+  "store-unreadable": "The browser's stored graph could not be opened for reading. The stored data was not changed.",
+  unavailable: "This browser offers no storage, so there is no stored graph to inspect.",
+};
+
+export function diagnosticMessage(diagnostic: DiagnosticLike | null, issueUrl?: string, mode: "inspect" | null = null): string {
   if (!diagnostic) return "";
+  const inspect = mode === "inspect" ? INSPECT[diagnostic.reason] : undefined;
+  if (inspect) return diagnostic.engineError ? `${inspect}\nDetails: ${diagnostic.engineError}` : inspect;
   if (diagnostic.reason === "unsupported") {
     return `This browser cannot run the graph (${diagnostic.engineError ?? "unsupported"}).`;
   }

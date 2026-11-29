@@ -7,6 +7,7 @@ import { validateDescriptor } from "../data/descriptor.js";
 import type { Descriptor, GraphDocument } from "../data/types.js";
 import type { ApplicationInit } from "../worker/protocol.js";
 import type { StorageMessage } from "../worker/protocol.js";
+import { PageWatch } from "./page-watch.js";
 import type { ClientOptions } from "./types.js";
 
 const absolute = (url: string | URL, base: string): string => new URL(String(url), base).href;
@@ -40,10 +41,10 @@ export class ApplicationSupport {
   intent: "open" | "reset" = "open";
   /** The page has been hidden and its worker ended; a restore from the back-forward cache starts it again. */
   released = false;
-  private listeners: Array<[string, (e: Event) => void]> = [];
+  private readonly page = new PageWatch();
 
   constructor(options: ClientOptions, onStorage: (status: StorageStatus) => void) {
-    if (options.application && options.graph) throw new Error("createClient takes exactly one of `graph` and `application`");
+    if (options.application && options.graph) throw new Error("createClient takes exactly one of `graph`, `application` and `inspect`");
     this.app = validateApplication(options.application as ApplicationOptions);
     this.holder = new StorageHolder(onStorage);
   }
@@ -80,20 +81,11 @@ export class ApplicationSupport {
 
   /** Listen for the page leaving (`onHide`) and being restored from the back-forward cache (`onRestore`). */
   watchPage(onHide: () => void, onRestore: () => void): void {
-    const target = globalThis as { addEventListener?: (t: string, l: (e: Event) => void) => void };
-    if (!target.addEventListener) return;
-    const hide = (): void => onHide();
-    const show = (e: Event): void => {
-      if ((e as PageTransitionEvent).persisted) onRestore();
-    };
-    this.listeners = [["pagehide", hide], ["pageshow", show]];
-    for (const [type, listener] of this.listeners) target.addEventListener(type, listener);
+    this.page.watch(onHide, onRestore);
   }
 
   unwatchPage(): void {
-    const target = globalThis as { removeEventListener?: (t: string, l: (e: Event) => void) => void };
-    for (const [type, listener] of this.listeners) target.removeEventListener?.(type, listener);
-    this.listeners = [];
+    this.page.unwatch();
   }
 
   requestPersistence = async (): Promise<boolean> => {

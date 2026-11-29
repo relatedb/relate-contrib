@@ -12,13 +12,23 @@ export type GraphSource =
   /** A data document alone, as data or as a URL. No revision, no store; indexes come from the caller. */
   | { document: GraphDocument | string; indexes?: IndexSpec[] };
 
+/** Open a stored graph read-only, as it is (ADR-009 amendment 2026-11-28): no seed, no migration, no catalog write. */
+export interface InspectOptions {
+  /** The store's name as `listGraphs` gives it: `app-<name>` or `rel-<id>`. */
+  store: string;
+  /** What to do while another tab holds the store: wait for it (default) or fail with `store-locked` after the bounded retry. */
+  whenLocked?: "wait" | "fail";
+}
+
 export interface ClientOptions {
   /** URL of the engine binary, handed to the engine's init (FR-007). */
   engineUrl: string | URL;
-  /** The graph to load. Exactly one of `graph` and `application` is given. */
+  /** The graph to load. Exactly one of `graph`, `application` and `inspect` is given. */
   graph?: GraphSource;
   /** Application mode (ADR-009): one named, durable, versioned graph written by the visitor. */
   application?: ApplicationOptions;
+  /** Inspect a stored graph read-only. Exactly one of `graph`, `application` and `inspect` is given. */
+  inspect?: InspectOptions;
   /** Profile. "client-routing" is `persistent`; "multi-page" is `per-page` (FR-028). */
   navigation: "client-routing" | "multi-page";
   /** Use the store (needs a descriptor, FR-023). Default: false for client-routing, true for multi-page. */
@@ -44,6 +54,8 @@ export interface Diagnostic {
     | "store-lost"
     | "store-unreadable"
     | "unavailable"
+    | "store-missing"
+    | "store-locked"
     | "migration-failed";
   failures: number;
   engineError: string | null;
@@ -59,7 +71,7 @@ export interface ClientInfo {
   /** The store's name (`app-<name>`, `rel-<id>`); null for a graph that lives in memory only. */
   name: string | null;
   kind: "application" | "cache" | "memory";
-  /** False until a read-only open mode exists. */
+  /** True for a client created with `inspect`; false for every other. */
   readOnly: boolean;
   /** The version of the engine instance the worker loaded; null when the engine does not say. */
   engine: string | null;

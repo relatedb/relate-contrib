@@ -4,6 +4,7 @@ title: Application Graphs in the Core as a Named Durable Store with Schema Versi
 status: accepted
 rfcs: [RFC-006, RFC-001]
 created: 2026-11-08
+specs: [specs/012-read-only-inspect]
 ---
 
 # ADR-009: Application Graphs in the Core as a Named Durable Store with Schema Versions
@@ -173,3 +174,13 @@ Application mode opens a store for the application that owns it: it seeds, migra
 6. **Lifetime.** The instance's lifetime follows the navigation profile like any other; closing it releases the handles, and a worker replacement reopens read-only.
 
 **Not decided here.** Reading a store while its owner holds it (it would need the engine to share handles), and an inspect option on the adapters (they pass `createClient` options through unchanged).
+
+### 2026-11-29, implementation of the inspect mode (packages/web, specs/012-read-only-inspect)
+
+The 2026-11-28 amendment is implemented as written, with three changes found by measuring the engine's read-only open in Chromium, Firefox and WebKit (`@relate/relate-wasm` 1.4.0, one run each; the three agree; `specs/012-read-only-inspect/research.md`):
+
+- **`whenLocked` is `"wait"` or `"fail"`, not `"memory"`.** An inspected graph has no empty in-memory stand-in, so the option the amendment borrowed from 2.1 has no meaning here. `"fail"` ends the bounded retry with the diagnostic `store-locked`.
+- **A store that does not exist is checked first.** The engine's read-only open of a missing store rejects with `read-only open requires an existing WAL` and **leaves an empty directory `relate/<store>` behind**. The worker therefore lists the store directories before opening and fails `store-missing` without opening; the engine's own answer for a directory with no log also maps to `store-missing`. Nothing is created.
+- **The catalog entry is not part of `client.info`.** Item 2 said the page learns the marker's version and state "through `client.info`"; `info` keeps its shape from the 2026-11-27 amendment, and the entry's state and version are `listGraphs()`, called beside the client. The inspect client never opens the catalog, since its answer would not change what it does.
+
+Also measured: the engine allows one holder of a store of any kind. A read-only open is refused while a writable holder has the store (`storage locked`), a second read-only open is refused while a read-only holder has it, and a writable open is refused while a read-only holder has it. Two inspectors of one store therefore conflict, which the documentation says. Opening 100,000 stored nodes took 3.9 s in application mode and 3.8 s read-only (Chromium, one run). Both engine behaviours (the stray directory, the exclusive holder) are worth raising with the engine's maintainers.

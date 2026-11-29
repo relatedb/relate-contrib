@@ -209,6 +209,26 @@ afford silent loss needs a copy outside the origin (an export, a server record).
 exceeds the browser's quota, the time to migrate a large store, and the cause of the occasional write stalls seen in
 SPIKE-008. The figures in ADR-009 §6 are single runs on one machine.
 
+## Inspecting a stored graph
+
+`inspect` opens a graph the browser has stored, as it is, and reads it. Use it for an export tool, an admin viewer, a debugging page, or an embed that must not change the data. It takes the place of `graph` and `application`; give exactly one of the three.
+
+```ts
+const client = createClient({
+  engineUrl,
+  navigation: "client-routing",
+  inspect: { store: "app-notes" }, // a name as listGraphs() gives it: app-<name> or rel-<id>
+});
+await client.query("MATCH (n) RETURN count(n) AS c");
+client.info; // { name: "app-notes", kind: "application", readOnly: true, engine: "1.4.0" }
+```
+
+The client opens the store with the engine's read-only open. It does not seed, migrate or reset anything, and it does not read or write the catalog, so the store and its catalog entry are the same afterwards. It opens a store in any state, including one the owning application would refuse: a newer version, an interrupted seed or import, or no catalog entry. What the catalog says about a store (its state and version) is `listGraphs()`, called beside the client.
+
+- **Writes are refused.** A write through `query` or `run` resolves with the engine's error in `error`; nothing is thrown and nothing changes. `addScoped`, `dropScope`, `resetApplication` and `importApplication` reject with a read-only error, and `exportApplication` rejects because it is for application clients. `subscribe`, the `statement` event and `client.revision` (which stays at 0) work as for any client.
+- **Failures** are diagnostics, and none is retried: `store-missing` (no stored graph has that name; nothing is created), `store-locked` (see below), `unavailable` (the browser offers no storage) and `store-unreadable`.
+- **One holder at a time.** The engine allows one holder of a store, a read-only holder included. While another tab holds it, the client retries for a few seconds and then, with `whenLocked: "wait"` (the default), keeps waiting and reports `client.storage` as `{ kind: "waiting", reason: "locked" }`. With `whenLocked: "fail"` it fails with `store-locked` instead. In the other direction, an inspect client makes the owning application wait, so release it with `destroy()` when the tool is done. The client lets go of the store when the page is hidden. Reading a store while its owner is using it is not offered.
+
 ## Observing a client
 
 A page, a test or a tool can see what a client does and what it is. Nothing here costs anything until it is used, and nothing changes for a client that does not use it.

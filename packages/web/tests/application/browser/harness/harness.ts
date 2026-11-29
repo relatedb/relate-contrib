@@ -1,6 +1,7 @@
 // Loads the built core and exposes it on `window.app` so tests can drive application clients with page.evaluate.
 import engineUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import workerUrl from "../../../../dist/worker/worker.js?worker&url";
+import probeWorkerUrl from "./probe-worker.ts?worker&url";
 import * as core from "../../../../dist/index.js";
 import { generateGraph } from "../../../fixtures/generate-graph.js";
 
@@ -30,6 +31,13 @@ function make(application: Record<string, unknown>, extra: Record<string, unknow
   return client;
 }
 
+/** Create an inspect client on the page (kept as `window.client`): a stored graph opened read-only. */
+function inspect(options: Record<string, unknown>, extra: Record<string, unknown> = {}) {
+  const client = core.createClient({ engineUrl, navigation: "client-routing", inspect: options as never, ...extra } as never);
+  window.client = client;
+  return client;
+}
+
 /** A worker factory whose worker first runs `patch` (a statement list) and then the real worker; messages sent meanwhile are replayed. */
 function patchedWorker(patch: string): () => Worker {
   return () => {
@@ -53,6 +61,6 @@ const trackedWorker = (): (() => Worker) => {
   };
 };
 
-export const app = { trackedWorker, core, engineUrl, generateGraph, make, patchedWorker, noStoreWorker, workerUrl };
+export const app = { trackedWorker, core, engineUrl, generateGraph, inspect, make, patchedWorker, noStoreWorker, probeWorkerUrl, workerUrl };
 window.app = app;
 document.documentElement.dataset.harness = "ready";

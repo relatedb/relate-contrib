@@ -11,6 +11,8 @@ export const FINAL: ReadonlySet<string> = new Set([
   "store-lost",
   "store-unreadable",
   "unavailable",
+  "store-missing",
+  "store-locked",
   "migration-failed",
 ]);
 
