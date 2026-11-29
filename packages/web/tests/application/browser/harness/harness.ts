@@ -1,6 +1,7 @@
 // Loads the built core and exposes it on `window.app` so tests can drive application clients with page.evaluate.
 import engineUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import workerUrl from "../../../../dist/worker/worker.js?worker&url";
+import probeWorkerUrl from "./probe-worker.ts?worker&url";
 import * as core from "../../../../dist/index.js";
 import { generateGraph } from "../../../fixtures/generate-graph.js";
 
@@ -53,6 +54,6 @@ const trackedWorker = (): (() => Worker) => {
   };
 };
 
-export const app = { trackedWorker, core, engineUrl, generateGraph, make, patchedWorker, noStoreWorker, workerUrl };
+export const app = { trackedWorker, core, engineUrl, generateGraph, make, patchedWorker, noStoreWorker, probeWorkerUrl, workerUrl };
 window.app = app;
 document.documentElement.dataset.harness = "ready";

@@ -4,6 +4,7 @@ title: Application Graphs in the Core as a Named Durable Store with Schema Versi
 status: accepted
 rfcs: [RFC-006, RFC-001]
 created: 2026-11-08
+specs: [specs/012-read-only-inspect]
 ---
 
 # ADR-009: Application Graphs in the Core as a Named Durable Store with Schema Versions
