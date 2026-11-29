@@ -7,6 +7,7 @@ import { beginRebuild, canRestore, finishRebuild } from "./cache.js";
 import { removeLegacyCopy } from "./legacy-copy.js";
 import { openCatalog } from "../catalog/index.js";
 import { initApplication, type ApplicationSession } from "./application/init.js";
+import { initInspect } from "./inspect/init.js";
 import { MigrationError } from "./application/migrate.js";
 import { SeedError, seedDescriptor } from "./application/seed.js";
 import { ImportRejected, exportApplication, importApplication } from "./application/transfer.js";
@@ -80,6 +81,14 @@ async function init(msg: InitMessage): Promise<void> {
   observing = msg.observe === true;
   writes = 0;
   records = [];
+  if (msg.inspect) {
+    try {
+      engine = await initInspect(msg.inspect, msg.engineUrl, send);
+    } catch (e) {
+      send(failure(e));
+    }
+    return;
+  }
   if (msg.application) {
     application = msg.application;
     try {

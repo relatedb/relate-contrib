@@ -62,6 +62,14 @@ describe("the engine behaviours the core relies on", () => {
     expect(run(b, "MATCH (n:Only) RETURN count(n) AS n").rows).toEqual([{ n: 0 }]);
   });
 
+  it("refuses a write in a read-only instance through the envelope's error, with no counter moved, and still reads", () => {
+    const db = new (wasm.RelateDb as unknown as new (readOnly: boolean) => Db)(true);
+    const write = run(db, "CREATE (:T {x: 1})");
+    expect(write.error).toMatch(/read-only/i);
+    expect(Object.values(write.stats ?? {}).every((n) => n === 0)).toBe(true);
+    expect(run(db, "MATCH (n) RETURN count(n) AS c").rows[0]!.c).toBe(0);
+  });
+
   it("names its version in a Relate row of CALL dbms.components(), which is how the client says which engine runs it", () => {
     const r = run(new wasm.RelateDb(), "CALL dbms.components() YIELD name, versions RETURN name, versions");
     expect(r.error).toBeNull();

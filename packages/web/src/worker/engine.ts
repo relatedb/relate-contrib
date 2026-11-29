@@ -66,10 +66,14 @@ export class Engine {
     return new Engine(db);
   }
 
-  /** Open the durable store `<prefix><id>` (`rel-` for a content cache, `app-` for an application). Works only in a dedicated worker. */
-  static async store(id: string, prefix: string = STORE_PREFIX): Promise<Engine> {
+  /**
+   * Open the durable store `<prefix><id>` (`rel-` for a content cache, `app-` for an application). Works only in a dedicated
+   * worker. `readOnly` loads it once and refuses every write with an error in the result; it needs an existing store (and,
+   * measured, leaves an empty directory behind when there is none, which the caller avoids by checking first).
+   */
+  static async store(id: string, prefix: string = STORE_PREFIX, readOnly = false): Promise<Engine> {
     try {
-      return new Engine(await RelateDb.open(`opfs://${prefix}${id}`));
+      return new Engine(await RelateDb.open(`opfs://${prefix}${id}`, readOnly));
     } catch (e) {
       if (/storage locked/i.test(messageOf(e))) throw new StorageLockedError(messageOf(e));
       throw e;

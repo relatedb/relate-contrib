@@ -8,6 +8,7 @@ import { encodeParams } from "../worker/encode.js";
 import type { ClientMessage, InitFailReason, InitMessage, Timings, WorkerMessage } from "../worker/protocol.js";
 import type { ExportEnvelope, LossReport, StorageStatus } from "../application/types.js";
 import { ApplicationSupport, SeedProblem } from "./application.js";
+import { InspectSupport } from "./inspect.js";
 import { diagnosticMessage } from "./diagnostic.js";
 import { Emitter, type Events, type ListenOptions } from "./events.js";
 import { isWrite, paramFields, recordOf, type Origin, type StatementEvent, type StatementRecord } from "./statements.js";
@@ -32,6 +33,9 @@ class StartFailure extends Error {
     this.reason = reason;
   }
 }
+
+/** Why a call that would change a stored graph is refused on an inspect client. */
+const READ_ONLY = new Error("this client is read-only (created with `inspect`)");
 
 const defaultWorker = (): Worker => new Worker(new URL("../worker/worker.js", import.meta.url), { type: "module" });
 const absolute = (url: string | URL, base: string): string => new URL(String(url), base).href;
@@ -59,6 +63,8 @@ class GraphClient implements Client {
   private waiters: Array<{ resolve: () => void; reject: (e: GraphError) => void }> = [];
 
   private readonly application: ApplicationSupport | null;
+  /** Present when the client was created with `inspect` (specs/012): the graph is read-only and the store is left as found. */
+  private readonly inspecting: InspectSupport | null;
 
   // ---- observing (ADR-001 amendment 2026-11-27) ----
   private revisionCount = 0;
@@ -70,28 +76,27 @@ class GraphClient implements Client {
   private infoValue: ClientInfo | null = null;
 
   constructor(private readonly options: ClientOptions) {
-    if (options.application) {
-      this.application = new ApplicationSupport(options, (status) => this.emitter.emit("storage", () => status));
-    } else {
-      if (!options.graph) throw new Error("createClient takes exactly one of `graph` and `application`");
-      this.application = null;
-    }
+    const sources = [options.graph, options.application, options.inspect].filter((source) => source !== undefined && source !== null).length;
+    if (sources !== 1) throw new Error("createClient takes exactly one of `graph`, `application` and `inspect`");
+    this.application = options.application ? new ApplicationSupport(options, (status) => this.emitter.emit("storage", () => status)) : null;
+    this.inspecting = options.inspect ? new InspectSupport(options, (status) => this.emitter.emit("storage", () => status)) : null;
     this.machine = new StatusMachine((status, generation) => this.onStatus(status, generation));
-    this.application?.watchPage(
-      () => this.release(),
-      () => this.restore(),
-    );
+    const leave = (): void => this.release();
+    const back = (): void => this.restore();
+    this.application?.watchPage(leave, back);
+    this.inspecting?.watchPage(leave, back);
     void this.start();
   }
 
   get storage(): StorageStatus {
-    return this.application?.holder.value ?? { kind: "memory", persisted: null };
+    return this.application?.holder.value ?? this.inspecting?.holder.value ?? { kind: "memory", persisted: null };
   }
 
   // ---- application mode (ADR-009) ----------------------------------------------------------------------------
   /** Reset the store and seed it again, on a new worker (the only call that discards stored data). */
   resetApplication(): Promise<void> {
     const application = this.application;
+    if (this.inspecting) return Promise.reject(READ_ONLY);
     if (!application) return Promise.reject(new Error("resetApplication is for a client created with `application`"));
     if (this.destroyed) return Promise.reject(new GraphError("lost", "the client was destroyed"));
     this.terminateWorker();
@@ -133,23 +138,30 @@ class GraphClient implements Client {
 
   /** Replace the stored data with an envelope's document. The page exports the current data first; this does not. */
   async importApplication(envelope: ExportEnvelope): Promise<void> {
+    this.refuseWrite();
     if (!this.application) throw new Error("importApplication is for a client created with `application`");
     await this.whenReady();
     await this.request((id) => ({ type: "import-application", id, envelope }), undefined);
   }
 
+  /** An inspect client changes nothing: the calls that would are refused before anything is sent. */
+  private refuseWrite(): void {
+    if (this.inspecting) throw READ_ONLY;
+  }
+
   /** The page is leaving: end the worker so that the next page finds the store free (ADR-009 2.2). */
   private release(): void {
-    if (this.destroyed || !this.application) return;
-    this.application.released = true;
+    const held = this.application ?? this.inspecting;
+    if (this.destroyed || !held) return;
+    held.released = true;
     this.terminateWorker();
   }
 
   /** A page restored from the back-forward cache starts its instance again. */
   private restore(): void {
-    const application = this.application;
-    if (this.destroyed || !application?.released) return;
-    application.released = false;
+    const held = this.application ?? this.inspecting;
+    if (this.destroyed || !held?.released) return;
+    held.released = false;
     this.rejectPending(new GraphError("lost", "the page was restored"));
     this.machine.markRecovering();
     void this.start();
@@ -228,12 +240,14 @@ class GraphClient implements Client {
   }
 
   async addScoped(document: GraphDocument, scope: string): Promise<void> {
+    this.refuseWrite();
     await this.whenReady();
     this.scopes.add(scope);
     await this.request((id) => ({ type: "scoped-add", id, scope, document }), undefined);
   }
 
   async dropScope(scope: string): Promise<void> {
+    this.refuseWrite();
     try {
       await this.whenReady();
       await this.request((id) => ({ type: "scoped-drop", id, scope }), undefined);
@@ -255,12 +269,13 @@ class GraphClient implements Client {
   }
 
   failureMessage(): string {
-    return diagnosticMessage(this.diagnostic, this.options.issueUrl);
+    return diagnosticMessage(this.diagnostic, this.options.issueUrl, this.inspecting ? "inspect" : null);
   }
 
   destroy(): void {
     this.destroyed = true;
     this.application?.unwatchPage();
+    this.inspecting?.unwatchPage();
     this.terminateWorker();
     this.rejectPending(new GraphError("lost", "the client was destroyed"));
     this.rejectWaiters(new GraphError("lost", "the client was destroyed"));
@@ -269,6 +284,10 @@ class GraphClient implements Client {
   // ---- starting an instance ---------------------------------------------------------------------------------
   private async prepare(): Promise<Omit<InitMessage, "type" | "attempt">> {
     const engineUrl = absolute(this.options.engineUrl, location.href);
+    if (this.inspecting) {
+      this.infoBase = this.inspecting.info();
+      return { engineUrl, descriptor: null, dataUrl: null, document: null, indexes: [], useStore: false, inspect: this.inspecting.init() };
+    }
     if (this.application) {
       this.infoBase = { name: `${APP_STORE_PREFIX}${this.application.app.name}`, kind: "application" };
       return {
@@ -380,6 +399,7 @@ class GraphClient implements Client {
         break;
       case "storage":
         this.application?.onStorage(msg);
+        this.inspecting?.onStorage(msg);
         break;
       case "application-exported": {
         // an export's answer is not an engine envelope; `exportApplication` reads it as what it is
@@ -397,7 +417,7 @@ class GraphClient implements Client {
     const startup = this.startup;
     this.startup = { writes: 0, records: [] };
     this.revisionCount = startup.writes;
-    this.infoValue = { ...this.infoBase, readOnly: false, engine };
+    this.infoValue = { ...this.infoBase, readOnly: this.inspecting !== null, engine };
     this.machine.markReady();
     const generation = this.generation;
     for (const record of startup.records) this.reportRecord(record, "internal");

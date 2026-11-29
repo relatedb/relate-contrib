@@ -21,6 +21,13 @@ export interface ApplicationInit {
   whenLocked: "wait" | "memory";
 }
 
+/** The inspect half of an init message (ADR-009 amendment 2026-11-28): open a stored graph read-only, as it is. */
+export interface InspectInit {
+  /** The store's full name, `app-<name>` or `rel-<id>`. */
+  store: string;
+  whenLocked: "wait" | "fail";
+}
+
 export interface InitMessage {
   type: "init";
   engineUrl: string;
@@ -34,6 +41,8 @@ export interface InitMessage {
   useStore: boolean;
   /** Present in application mode, where the descriptor, dataUrl, document and useStore fields are unused. */
   application?: ApplicationInit;
+  /** Present when the client inspects a stored graph; the fields above are unused (specs/012). */
+  inspect?: InspectInit;
   attempt: number;
   /** A page listener wants a record of the statements the worker runs itself (specs/011). */
   observe?: boolean;
@@ -126,6 +135,8 @@ export type InitFailReason =
   | "store-lost"
   | "store-unreadable"
   | "unavailable"
+  | "store-missing"
+  | "store-locked"
   | "migration-failed";
 
 export interface InitFailedMessage {
