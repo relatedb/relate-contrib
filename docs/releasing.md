@@ -1,7 +1,7 @@
 # Releasing the packages
 
 For maintainers. The decisions behind this are in ADR-013 (the release process) and RFC-009 (the problem); how the checks and
-workflows are built is in `specs/010-release-workflows/`.
+workflows are built is in `specs/010-release-workflows/` and, for the staged release and the after-release workflow, `specs/014-staged-release-automation/`.
 
 Seven packages are released from this repository, each under the `@relate` scope, which belongs to Neo4j:
 `@relate/contrib-web` (the core), `-astro`, `-nextjs`, `-observable`, `-sveltekit`, `-react-admin` and `-phaser`.
@@ -41,9 +41,23 @@ The release workflow refuses any package that is not yet on the registry and say
 
 1. Record the changes (`pnpm changeset`), merge them, and merge the "version packages" change the tooling proposes. That raises each package's version and writes its changelog.
 2. On the main branch, create the tag `<package name>@<version>`, for example `@relate/contrib-web@0.1.1`. Only the main branch's history may carry such a tag (see the settings below).
-3. The **release** workflow resolves the tag, builds, runs the package's unit and clean-install package checks, checks that the `full` workflow passed on this exact commit (it runs the browser, conformance and traceability checks, so wait for it on `main` before tagging), runs the gate, and then, if `PUBLISHING_ENABLED` is `true`, publishes the tarball by the registry's trusted publishing with provenance. No token is stored anywhere.
+3. The **release** workflow resolves the tag, builds, runs the package's unit and clean-install package checks, then (in a real run) **waits** for the package's `@relate` peers to be public, checks that the `full` workflow passed on this exact commit (it runs the browser, conformance and traceability checks, so wait for it on `main` before tagging), runs the gate, and then, if `PUBLISHING_ENABLED` is `true`, **stages** the tarball at the registry with provenance. A staged version is held privately; it is not installable. No token is stored anywhere, and the workflow's short-lived credential can stage but cannot approve.
+4. A maintainer **approves** the staged version, which makes it public. Approving needs publish access to the package and two-factor authentication: on the package's page at the registry (the "Staged Packages" tab), or with `npm stage list` and `npm stage approve <stage-id>`. `npm stage reject <stage-id>` discards it; a rejected version needs a new version and a new tag.
+5. The **after-release** workflow (hourly, or run it by hand) finds the public version and records it: see "After a release".
 
-One tag releases one package. If a dependent and the core both change, tag the core first and wait for it to appear on the registry.
+One tag releases one package. Push the tag of the core and the tags of its dependents together: each dependent's run waits for the core to be public, which happens when the core is approved. The wait polls once a minute for up to 180 minutes (set the repository variable `PEER_WAIT_MINUTES` to change it). If it gives up, the run fails and names the peer; approve the peer, then re-run the failed run.
+
+## After a release
+
+The **after-release** workflow runs hourly and by hand. Approval happens at the registry, outside this repository, so nothing can start the workflow at that moment; it looks instead. For each version tag on `main` whose version is public and that has no GitHub Release it:
+
+1. verifies the published package against the repository at the tag: the provenance names this repository, the published peer and engine ranges equal the manifest's, a clean install holds every entry point, and the changelog has an entry for the version;
+2. opens a blog issue (label `release-blog`) when the version's patch number is 0, then
+3. creates the GitHub Release, named by the tag, from the package's changelog entry.
+
+A failed check opens an issue titled `Release <tag> failed verification` (label `release-verification`), or comments on the open one, and creates no Release; the next run tries again. A tag whose version is still not public seven days after the tag gets one comment on the issue `Releases awaiting approval` (label `release-awaiting-approval`): approve it, or it was rejected. A run that finds nothing to do changes nothing.
+
+Open items, to be settled by the first release under this flow, and then recorded here: what the staging command prints (the stage identifier is not documented) and whether an unapproved stage expires (not documented either).
 
 ## Settings that are not files
 
@@ -51,10 +65,12 @@ An administrator of the repository sets these on GitHub and on the registry. Not
 
 - **Branch protection on `main`**: pull requests with review, the required checks passing (the `release-checks` workflow and the existing ones), no force pushes.
 - **A tag ruleset on the pattern `@relate/contrib-*@*`**: only an administrator may create these tags, and a tag may only be created on a commit that is on the main branch.
-- **Environment `npm-publish`**: no secrets; optionally required reviewers. The package's trusted publisher names it.
+- **Environment `npm-publish`**: no secrets; optionally required reviewers. The package's trusted publisher names it. The job that stages runs in it.
+- **Who approves**: the maintainers with publish access to the packages at the registry, each with two-factor authentication on. Approval is the gate on a package becoming public; it is not a repository setting.
 - **Environment `engine-release-approval`**: required reviewers (see below).
 - **Repository variable `PUBLISHING_ENABLED`**: `true` once the first releases are done and the maintainers want tag pushes to publish. Unset or any other value makes every run a rehearsal.
-- **Each package's trusted publisher on the registry**: repository `relatedb/relate-contrib`, workflow `release.yml`, environment `npm-publish`. Added after a package's first release (above).
+- **Each package's trusted publisher on the registry**: repository `relatedb/relate-contrib`, workflow `release.yml`, environment `npm-publish`, and **staged publishing allowed** (`npm trust … --allow-stage-publish`, or the website's allowed actions; configurations made after 2026-09-03 allow it by default). Added after a package's first release (above). Direct publishing from the workflow need not be allowed.
+- **Repository variable `PEER_WAIT_MINUTES`** (optional): how long a dependent's release waits for its peers; 180 if unset.
 
 ## Every engine release is tested
 

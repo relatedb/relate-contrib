@@ -2,6 +2,11 @@
 # `@relate/contrib-web@0.1.0`, and one tag releases one package. The first release of each package is made by hand (docs/releasing.md);
 # this workflow refuses a package that is not yet on the registry.
 #
+# A real release STAGES the package at the registry (ADR-013 amendment 2026-11-30): the version stays private until a maintainer
+# approves it at the registry with two-factor authentication, which this workflow's short-lived credential cannot do. Tags of a core
+# and its dependents can be pushed together: a dependent's run waits for its peers to become public. The `after-release` workflow
+# then verifies and records each public version.
+#
 # Real publishing is off until the repository variable PUBLISHING_ENABLED is `true`. Until then a tag push, like a manual start,
 # is a rehearsal: it builds, runs the checks and the gate, prints the plan, and stops short of publishing. A rehearsal has no
 # `id-token` permission, no environment and no registry credential.
@@ -117,8 +122,28 @@ jobs:
             echo "::endgroup::"
           done
 
-  gate:
+  wait:
+    # A real run waits until every @relate peer of the package is public (the core is public only after its approval).
+    if: needs.resolve.outputs.real == 'true'
     needs: [resolve, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --filter . --frozen-lockfile
+      - name: Wait for the peers to be public
+        run: pnpm exec tsx scripts/release/wait-peers.ts --package "${{ needs.resolve.outputs.package }}" --limit "${{ vars.PEER_WAIT_MINUTES || 180 }}"
+
+  gate:
+    needs: [resolve, checks, wait]
+    if: always() && needs.resolve.result == 'success' && needs.checks.result == 'success' && (needs.wait.result == 'success' || needs.wait.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -150,7 +175,7 @@ jobs:
           fi
 
   publish:
-    # Only a real release (a version tag, with PUBLISHING_ENABLED set) runs this job; a rehearsal never does.
+    # Only a real release (a version tag, with PUBLISHING_ENABLED set) runs this job; a rehearsal never does. It stages the package.
     if: needs.resolve.outputs.real == 'true'
     needs: [resolve, checks, gate]
     runs-on: ubuntu-latest
@@ -182,7 +207,7 @@ jobs:
             echo "npm $have is older than 11.5.1, which trusted publishing needs" >&2
             exit 1
           fi
-      - name: Pack and publish
+      - name: Pack and stage
         shell: bash
         run: |
           set -euo pipefail
@@ -191,10 +216,11 @@ jobs:
           pnpm --filter "$name" pack --pack-destination "$dest"   # rewrites workspace ranges
           tarball=$(ls "$dest"/*.tgz)
           pnpm exec tsx scripts/release/check-tarball.ts "$tarball"   # every entry point the manifest names is in the tarball
-          npm publish "$tarball" --access public --provenance
-          echo "Published $name@${{ needs.resolve.outputs.version }} from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          # staged, not published: the version is held at the registry until a maintainer approves it (ADR-013 amendment 2026-11-30)
+          pnpm exec tsx scripts/release/stage-publish.ts --tarball "$tarball" --package "$name" --version "${{ needs.resolve.outputs.version }}"
+          echo "Staged from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Report what was and was not published
         if: always()
         shell: bash
         run: |
-          echo "Release of ${{ needs.resolve.outputs.package }}@${{ needs.resolve.outputs.version }}: job status ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Release of ${{ needs.resolve.outputs.package }}@${{ needs.resolve.outputs.version }}: job status ${{ job.status }} (staged, not yet public)" >> "$GITHUB_STEP_SUMMARY"

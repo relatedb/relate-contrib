@@ -1,0 +1,73 @@
+# After a release (ADR-013 amendment 2026-11-30, specs/014). A release workflow only STAGES a package; a maintainer approves it at the
+# registry, outside this repository, so nothing here can be started by that approval. This workflow therefore looks, hourly and on
+# request, for version tags whose version has become public and that have no GitHub Release. For each it verifies the published
+# package against the repository at the tag (provenance, peer and engine ranges, a clean install), then opens the blog issue for a
+# minor or major version and creates the Release. A failed check is reported through the shared failure reporter and creates no Release.
+# A tag still not public after seven days is noted once on one tracking issue. A run that finds nothing to do changes nothing.
+name: after-release
+
+on:
+  schedule:
+    - cron: "23 * * * *" # hourly
+  workflow_dispatch:
+
+concurrency:
+  group: after-release
+  cancel-in-progress: false # one reconcile at a time
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to create a GitHub Release
+      issues: write # the blog and tracking issues
+    outputs:
+      failures: ${{ steps.run.outputs.failures }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --filter . --frozen-lockfile
+      - name: Verify the public versions and record them
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          result=$(pnpm exec tsx scripts/release/after-release.ts --json)
+          echo "$result" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "failures=$(printf '%s' "$result" | node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).failures))")" >> "$GITHUB_OUTPUT"
+
+  report:
+    needs: reconcile
+    if: needs.reconcile.outputs.failures != '[]' && needs.reconcile.outputs.failures != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        failure: ${{ fromJSON(needs.reconcile.outputs.failures) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Open or comment on the issue for this tag
+        uses: ./.github/actions/report-failure
+        with:
+          title: ${{ matrix.failure.title }}
+          label: release-verification
+          description: A public version that does not match the repository
+          body: ${{ matrix.failure.body }}

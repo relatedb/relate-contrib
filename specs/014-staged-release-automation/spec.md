@@ -6,7 +6,7 @@
 
 **Derived From**: ADR-013 (design/adr/ADR-013-release-process-and-engine-sync.md)
 
-**Status**: Draft
+**Status**: Implemented (the real-registry behaviour is proven by the first release under this flow)
 
 **Input**: User description: "ADR-013 (amendment 2026-11-30, accepted): stage a release on the version tag, wait for peers, and reconcile after release."
 
