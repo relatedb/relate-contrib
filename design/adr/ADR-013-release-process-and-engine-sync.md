@@ -3,7 +3,7 @@ id: ADR-013
 title: The release process for the packages, and how they stay in step with the engine
 status: accepted
 rfcs: [RFC-009]
-specs: [specs/010-release-workflows]
+specs: [specs/010-release-workflows, specs/014-staged-release-automation]
 created: 2026-11-19
 ---
 
