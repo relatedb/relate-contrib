@@ -8,7 +8,7 @@ export type Versions =
   | { status: "unreachable"; detail: string };
 
 export async function fetchVersions(name: string, registry: string = DEFAULT_REGISTRY, fetchImpl: typeof fetch = fetch): Promise<Versions> {
-  const url = `${registry.replace(/\/$/, "")}/${name.replace("/", "%2F")}`;
+  const url = `${registry.replace(/\/$/, "")}/${name.replace(/\//g, "%2F")}`;
   let res: Response;
   try {
     res = await fetchImpl(url, { headers: { accept: "application/vnd.npm.install-v1+json, application/json" } });

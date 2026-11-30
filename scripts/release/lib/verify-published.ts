@@ -45,7 +45,7 @@ export async function verifyPublished(input: VerifyInput): Promise<Finding[]> {
   const findings: Finding[] = [];
   let doc: any;
   try {
-    const res = await fetchImpl(`${registry.replace(/\/$/, "")}/${name.replace("/", "%2F")}/${version}`);
+    const res = await fetchImpl(`${registry.replace(/\/$/, "")}/${name.replace(/\//g, "%2F")}/${version}`);
     if (!res.ok) return [{ check: "registry", detail: `the registry answered ${res.status} for ${name}@${version}` }];
     doc = await res.json();
   } catch (err) {
