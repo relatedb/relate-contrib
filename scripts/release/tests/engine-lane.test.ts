@@ -30,9 +30,24 @@ describe("pointing a checkout at an engine release", () => {
     expect(doc.allowBuilds).toEqual({ esbuild: true });
     expect(() => useEngine(fx!.root, "0.17.1-rc.1")).toThrow(/not a release/);
   });
+
+  it("works on a workspace file with no overrides, and excludes the release from the minimum release age", () => {
+    fx = makeFixture();
+    writeFileSync(join(fx.root, "pnpm-workspace.yaml"), 'packages:\n  - "packages/*"\ncatalog:\n  \"@relate/relate-wasm\": 0.16.1\nminimumReleaseAgeExclude:\n  - \'@relate/relate-wasm@0.16.1\'\n');
+    useEngine(fx.root, "0.17.0");
+    useEngine(fx.root, "0.17.0"); // twice: no duplicate entry
+    const doc = YAML.parse(readFileSync(join(fx.root, "pnpm-workspace.yaml"), "utf8"));
+    expect(doc.catalog["@relate/relate-wasm"]).toBe("0.17.0");
+    expect(doc.minimumReleaseAgeExclude).toEqual(["@relate/relate-wasm@0.16.1", "@relate/relate-wasm@0.17.0"]);
+  });
 });
 
 describe("the engine-release lane's decisions", () => {
+  it("records a release as tested only when the run produced results", () => {
+    const step = (wf.jobs.test.steps as any[]).find((x) => x.name === "Record the release as tested");
+    expect(step.if).toContain("hashFiles('engine-results.json')");
+  });
+
   it("a release whose tests pass raises every package's range by a recorded change; one whose tests fail raises none and reports", () => {
     fx = makeFixture();
     const names = ["@relate/contrib-web", "@relate/contrib-astro", "@relate/contrib-nextjs", "@relate/contrib-observable", "@relate/contrib-sveltekit", "@relate/contrib-react-admin", "@relate/contrib-phaser"];

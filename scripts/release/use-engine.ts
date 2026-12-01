@@ -11,9 +11,14 @@ export function useEngine(root: string, version: string): void {
   if (!isRelease(version)) throw new Error(`"${version}" is not a release version of the engine`);
   const file = join(root, "pnpm-workspace.yaml");
   const doc = YAML.parseDocument(readFileSync(file, "utf8"));
-  doc.deleteIn(["overrides", ENGINE]);
+  // the override that linked a vendored build is gone from the workspace file; remove it only where one is still present
+  if (doc.hasIn(["overrides", ENGINE])) doc.deleteIn(["overrides", ENGINE]);
   if (doc.hasIn(["overrides"]) && (doc.getIn(["overrides"]) as YAML.YAMLMap).items.length === 0) doc.delete("overrides");
   doc.setIn(["catalog", "@relate/relate-wasm"], version);
+  // a release minutes old is younger than the package manager's minimum release age, so the supported version is excluded by name
+  const entry = `${ENGINE}@${version}`;
+  const excluded = (doc.getIn(["minimumReleaseAgeExclude"]) as YAML.YAMLSeq | undefined)?.toJSON() as string[] | undefined;
+  if (!excluded?.includes(entry)) doc.addIn(["minimumReleaseAgeExclude"], entry);
   writeFileSync(file, String(doc));
 }
 
