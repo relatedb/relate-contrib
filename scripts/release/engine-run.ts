@@ -30,12 +30,17 @@ export function engineScripts(root: string, pkg: Pkg): string[] {
   return conformance ? [...unit, conformance] : unit;
 }
 
+/** The command for one check: a `root:<script>` entry is a script of the workspace root, the rest are the package's own. */
+export function checkCommand(pkgName: string, script: string): string[] {
+  return script.startsWith("root:") ? ["pnpm", "run", script.slice("root:".length)] : ["pnpm", "--filter", pkgName, "run", script];
+}
+
 export function runEngineChecks(root: string, version: string, run: Runner = defaultRunner): RunResult {
   const results: RunResult["results"] = [];
   for (const pkg of releaseOrder(loadPackages(root))) {
     let passed = true;
     for (const script of engineScripts(root, pkg)) {
-      if (run(["pnpm", "--filter", pkg.name, "run", script], root).status !== 0) passed = false;
+      if (run(checkCommand(pkg.name, script), root).status !== 0) passed = false;
     }
     const reportFile = join(pkg.dir, "reports/vitest.json");
     const failures = !passed && existsSync(reportFile) ? failedTitles(JSON.parse(readFileSync(reportFile, "utf8")) as VitestReport) : [];
