@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false # every suite reports, so a failure names the suite and the others still finish
       matrix:
-        suite: [web, astro, next, observable, sveltekit, react-admin]
+        suite: [web, web-application, web-catalog, web-observability, web-inspect, web-lane, astro, next, observable, sveltekit, react-admin]
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +76,13 @@ jobs:
           suite="${{ matrix.suite }}"
           browser="${{ matrix.browser }}"
           case "$suite" in
-            web) scripts="test:browsers test:conformance test:application-browsers test:catalog-browsers test:observability-browsers test:inspect-browsers test:lane-browsers" ;;
+            # the core's browser suites each run serially (one worker, shared storage), so each gets its own job and they run side by side
+            web) scripts="test:browsers test:conformance" ;;
+            web-application) scripts="test:application-browsers" ;;
+            web-catalog) scripts="test:catalog-browsers" ;;
+            web-observability) scripts="test:observability-browsers" ;;
+            web-inspect) scripts="test:inspect-browsers" ;;
+            web-lane) scripts="test:lane-browsers" ;;
             react-admin) scripts="test:$suite-browsers" ;;
             *) scripts="test:$suite-browsers test:$suite-conformance" ;;
           esac
