@@ -87,7 +87,8 @@ jobs:
           name: engine-results-${{ matrix.version }}
           path: engine-results.json
       - name: Record the release as tested
-        if: always()
+        # a run that stopped before it produced results (a setup failure) leaves the release untested, so the next poll tries again
+        if: always() && hashFiles('engine-results.json') != ''
         shell: bash
         run: |
           git config user.name "github-actions"
