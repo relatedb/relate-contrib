@@ -21,11 +21,11 @@ describe("the release workflow", () => {
     expect(wf["concurrency"]["cancel-in-progress"]).toBe(false);
   });
 
-  it("runs the jobs in order: resolve, checks, gate, publish", () => {
+  it("runs the jobs in order: resolve, checks, wait, gate, publish", () => {
     const jobs = wf["jobs"];
-    expect(Object.keys(jobs)).toEqual(["resolve", "checks", "gate", "publish"]);
+    expect(Object.keys(jobs)).toEqual(["resolve", "checks", "wait", "gate", "publish"]);
     expect(jobs.checks.needs).toEqual("resolve");
-    expect(jobs.gate.needs).toEqual(["resolve", "checks"]);
+    expect(jobs.gate.needs).toEqual(["resolve", "checks", "wait"]);
     expect(jobs.publish.needs).toEqual(["resolve", "checks", "gate"]);
   });
 
@@ -62,7 +62,7 @@ describe("the release workflow", () => {
     const text = readFileSync(join(repoRoot(), ".github/workflows/release.yml"), "utf8");
     expect(text).not.toMatch(/NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.NPM/);
     expect(text).toContain("npm install -g npm@11.15.0");
-    expect(text).toContain("npm publish \"$tarball\" --access public --provenance");
+    expect(text).toContain("stage-publish.ts --tarball \"$tarball\"");  // staged, not published (ADR-013 amendment 2026-11-30)
     expect(text).toContain("pnpm --filter \"$name\" pack");
   });
 

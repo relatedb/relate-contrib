@@ -41,3 +41,5 @@ jobs:
       - name: The scripts' traceability (every id is tagged; the full workflow checks that the tests pass)
         if: github.ref == 'refs/heads/main'
         run: pnpm test:release-trace --static
+      - name: Every requirement of the staged release has a tagged test
+        run: pnpm test:staged-trace --static
