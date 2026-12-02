@@ -3,7 +3,8 @@
 # tested. Each release is tested once: its result is recorded as the git tag `engine-tested/<version>`.
 #
 # For each engine release: every package's unit tests (with its engine-assumptions canary tests), conformance checks and the drift check
-# are run against it. If anything fails, an issue is opened or commented on and no range changes. If everything passes, the run waits at
+# are run against it, as parallel jobs (a "leg" each: a package's unit checks, a package's checks in one browser, the drift check) that a
+# collect job joins into one result. A leg that has no result keeps the release untested. If anything fails, an issue is opened or commented on and no range changes. If everything passes, the run waits at
 # the `engine-release-approval` environment (required reviewers); once approved it raises the newest supported engine in each package's
 # range by a recorded change and opens a pull request. It never starts a release: a release starts only from a version tag.
 name: engine-release
@@ -31,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       versions: ${{ steps.find.outputs.versions }}
+      legs: ${{ steps.find.outputs.legs }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,16 +59,49 @@ jobs:
           fi
           json=$(printf '%s\n' "$found" | node -e "const l=require('fs').readFileSync(0,'utf8').split('\n').filter(Boolean);console.log(JSON.stringify(l))")
           echo "versions=$json" >> "$GITHUB_OUTPUT"
+          echo "legs=$(pnpm exec tsx scripts/release/engine-run.ts --list-legs)" >> "$GITHUB_OUTPUT"
           echo "Untested engine releases: $json" >> "$GITHUB_STEP_SUMMARY"
 
   test:
+    name: test (${{ matrix.version }}, ${{ matrix.leg.id }})
     needs: discover
     if: needs.discover.outputs.versions != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false # every leg reports, so one hung suite does not hide the others
+      matrix:
+        version: ${{ fromJSON(needs.discover.outputs.versions) }}
+        leg: ${{ fromJSON(needs.discover.outputs.legs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          engine-version: ${{ matrix.version }}
+          browsers: ${{ matrix.leg.browser || 'chromium' }}
+      - name: Build every package against this engine release
+        # the packages' browser and conformance checks run the built output, as they do in the full workflow
+        run: pnpm -r build
+      - name: Run this leg's checks against this engine release
+        run: pnpm exec tsx scripts/release/engine-run.ts "${{ matrix.version }}" --leg "${{ matrix.leg.id }}" --out leg-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-leg-${{ matrix.version }}-${{ matrix.leg.id }}
+          path: leg-result.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  collect:
+    needs: [discover, test]
+    if: always() && needs.test.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 1 # each release in order
       matrix:
         version: ${{ fromJSON(needs.discover.outputs.versions) }}
     permissions:
@@ -76,22 +111,24 @@ jobs:
         with:
           submodules: false
           fetch-depth: 0
-      - uses: ./.github/actions/setup
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          engine-version: ${{ matrix.version }}
-      - name: Build every package against this engine release
-        # the packages' browser and conformance checks run the built output, as they do in the full workflow
-        run: pnpm -r build
-      - name: Run every package's checks against this engine release
-        run: pnpm exec tsx scripts/release/engine-run.ts "${{ matrix.version }}" --out engine-results.json
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --filter . --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-leg-${{ matrix.version }}-*
+          path: legs
+      - name: Join the legs into one result
+        # fails, naming the legs, when one has no result: the release stays untested and the next poll tries again
+        run: pnpm exec tsx scripts/release/merge-engine-results.ts "${{ matrix.version }}" --dir legs --out engine-results.json
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: engine-results-${{ matrix.version }}
           path: engine-results.json
       - name: Record the release as tested
-        # a run that stopped before it produced results (a setup failure) leaves the release untested, so the next poll tries again
-        if: always() && hashFiles('engine-results.json') != ''
         shell: bash
         run: |
           git config user.name "github-actions"
@@ -100,8 +137,8 @@ jobs:
           git push origin "engine-tested/${{ matrix.version }}" || true
 
   report:
-    needs: [discover, test]
-    if: always() && needs.test.result != 'skipped'
+    needs: [discover, collect]
+    if: always() && needs.collect.result == 'success'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -148,8 +185,8 @@ jobs:
           body: ${{ steps.text.outputs.body }}
 
   propose:
-    needs: [discover, test]
-    if: always() && needs.test.result != 'skipped'
+    needs: [discover, collect]
+    if: always() && needs.collect.result == 'success'
     runs-on: ubuntu-latest
     environment: engine-release-approval # a person approves before any range is raised
     permissions:

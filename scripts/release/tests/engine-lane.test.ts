@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import YAML from "yaml";
-import { checkCommand, failedTitles, runEngineChecks } from "../engine-run.js";
+import { checkCommand, DRIFT, engineLegs, failedTitles, mergeLegResults, runEngineChecks, runLeg } from "../engine-run.js";
+import { readLegFiles } from "../merge-engine-results.js";
 import { engineRunReport, type RunResult } from "../engine-run-report.js";
 import { untestedReleases } from "../engine-releases.js";
 import { raiseEngineRange } from "../raise-engine-range.js";
@@ -48,19 +49,101 @@ describe("the engine-release lane's commands", () => {
     expect(checkCommand("@relate/contrib-react-admin", "root:test:react-admin-browsers")).toEqual(["pnpm", "run", "test:react-admin-browsers"]);
   });
 
-  it("builds every package before it runs their checks", () => {
+  it("builds every package before it runs a leg's checks", () => {
     const steps = (wf.jobs.test.steps as any[]).map((x) => x.run ?? "");
     const build = steps.findIndex((r) => r.includes("pnpm -r build"));
     const run = steps.findIndex((r) => r.includes("engine-run.ts"));
     expect(build).toBeGreaterThan(-1);
     expect(build).toBeLessThan(run);
   });
+
+  it("runs the legs as parallel jobs with their own time limit, one failing without stopping the rest", () => {
+    expect(wf.jobs.test.strategy["fail-fast"]).toBe(false);
+    expect(wf.jobs.test.strategy["max-parallel"]).toBeUndefined();
+    expect(wf.jobs.test["timeout-minutes"]).toBeLessThanOrEqual(60);
+    expect(wf.jobs.test.strategy.matrix.leg).toContain("needs.discover.outputs.legs");
+  });
+});
+
+describe("the legs of an engine run", () => {
+  const withBrowsers = (): Fixture => {
+    const f = makeFixture();
+    for (const [folder, name] of [["packages/astro", "@relate/contrib-astro"], ["packages/web", "@relate/contrib-web"]] as const) {
+      const m = JSON.parse(readFileSync(join(f.root, folder, "package.json"), "utf8"));
+      m.scripts = { ...m.scripts, [name === "@relate/contrib-web" ? "test:browsers" : "test:astro-browsers"]: "playwright test" };
+      f.write(folder, m);
+    }
+    return f;
+  };
+
+  it("are a unit leg per package, a leg per browser for the packages with browser checks, and the drift check last", () => {
+    fx = withBrowsers();
+    const legs = engineLegs(fx.root).map((l) => l.id);
+    expect(legs).toContain("web-units");
+    expect(legs.filter((l) => l.startsWith("astro-"))).toEqual(["astro-units", "astro-chromium", "astro-firefox", "astro-webkit"]);
+    expect(legs.filter((l) => l.startsWith("phaser-"))).toEqual(["phaser-units"]); // no browser checks: no browser legs
+    expect(legs.at(-1)).toBe("drift");
+  });
+
+  it("a browser leg runs only the browser scripts, in its browser; a unit leg runs the rest", () => {
+    fx = withBrowsers();
+    const legs = engineLegs(fx.root);
+    const seen: string[][] = [];
+    const run = (cmd: string[]) => (seen.push(cmd), { status: 0 });
+    runLeg(fx.root, "0.17.0", legs.find((l) => l.id === "astro-firefox")!, run);
+    expect(seen).toEqual([["pnpm", "--filter", "@relate/contrib-astro", "run", "test:astro-browsers", "--project=firefox"]]);
+    seen.length = 0;
+    runLeg(fx.root, "0.17.0", legs.find((l) => l.id === "astro-units")!, run);
+    expect(seen.map((c) => c[4])).toEqual(["test:astro"]);
+    expect(seen.flat().join(" ")).not.toContain("--project");
+  });
+
+  it("name what failed: the browser and script for a browser leg", () => {
+    fx = withBrowsers();
+    const leg = engineLegs(fx.root).find((l) => l.id === "astro-webkit")!;
+    const part = runLeg(fx.root, "0.17.0", leg, () => ({ status: 1 }));
+    expect(part.results).toEqual([{ package: "@relate/contrib-astro", passed: false, failures: ["test:astro-browsers (webkit)"] }]);
+  });
+
+  it("join into one result in release order; a package passes only if every leg of it passed", () => {
+    fx = withBrowsers();
+    const legs = engineLegs(fx.root);
+    const order = ["@relate/contrib-web", "@relate/contrib-astro"];
+    const parts: Record<string, any> = {};
+    for (const l of legs) parts[l.id] = { version: "0.17.0", results: [{ package: l.package, passed: !["astro-firefox", "astro-webkit"].includes(l.id), failures: l.browser && !["chromium"].includes(l.browser) ? [`x (${l.browser})`] : [] }] };
+    const { missing, result } = mergeLegResults("0.17.0", legs, parts, order);
+    expect(missing).toEqual([]);
+    expect(result.results.find((r) => r.package === "@relate/contrib-astro")).toEqual({ package: "@relate/contrib-astro", passed: false, failures: ["x (firefox)", "x (webkit)"] });
+    expect(result.results.find((r) => r.package === "@relate/contrib-web")!.passed).toBe(true);
+    expect(result.results.at(-1)!.package).toBe(DRIFT);
+  });
+
+  it("an incomplete run names the legs that have no result", () => {
+    fx = withBrowsers();
+    const legs = engineLegs(fx.root);
+    const parts: Record<string, any> = {};
+    for (const l of legs.filter((x) => x.id !== "astro-webkit")) parts[l.id] = { version: "0.17.0", results: [{ package: l.package, passed: true, failures: [] }] };
+    expect(mergeLegResults("0.17.0", legs, parts, ["@relate/contrib-web"]).missing).toEqual(["astro-webkit"]);
+  });
+
+  it("are read from one leg-result.json in each artifact folder", () => {
+    fx = makeFixture();
+    const dir = join(fx.root, "legs", "engine-leg-0.17.0-web-units");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "leg-result.json"), JSON.stringify({ leg: { id: "web-units", package: "@relate/contrib-web", browser: "" }, version: "0.17.0", results: [] }));
+    expect(Object.keys(readLegFiles(join(fx.root, "legs")))).toEqual(["web-units"]);
+  });
 });
 
 describe("the engine-release lane's decisions", () => {
-  it("records a release as tested only when the run produced results", () => {
-    const step = (wf.jobs.test.steps as any[]).find((x) => x.name === "Record the release as tested");
-    expect(step.if).toContain("hashFiles('engine-results.json')");
+  it("records a release as tested only after the legs were joined into one result", () => {
+    const names = (wf.jobs.collect.steps as any[]).map((x) => x.name ?? x.run ?? x.uses);
+    const join = names.findIndex((n) => n.includes("Join the legs"));
+    const record = names.findIndex((n) => n.includes("Record the release as tested"));
+    expect(join).toBeGreaterThan(-1);
+    expect(record).toBeGreaterThan(join); // a step runs only if the earlier ones passed
+    expect(wf.jobs.test.steps.some((x: any) => /git tag|engine-tested/.test(x.run ?? ""))).toBe(false);
+    for (const job of ["report", "propose"]) expect(wf.jobs[job].if).toContain("needs.collect.result == 'success'");
   });
 
   it("a release whose tests pass raises every package's range by a recorded change; one whose tests fail raises none and reports", () => {
@@ -124,15 +207,16 @@ describe("the engine-release workflow", () => {
     expect(wf["on"].schedule[0].cron).toMatch(/^\d+ \* \* \* \*$/);
   });
 
-  it("tests each release once, in order, and never cancels a run that is testing one", () => {
-    expect(wf["jobs"].test.strategy["max-parallel"]).toBe(1);
+  it("tests each release once, and never cancels a run that is testing one", () => {
+    expect(wf["jobs"].test.strategy.matrix.version).toContain("needs.discover.outputs.versions");
+    expect(wf["jobs"].collect.strategy.matrix.version).toContain("needs.discover.outputs.versions");
     expect(wf["concurrency"]["cancel-in-progress"]).toBe(false);
     expect(wf["jobs"].test.if).toContain("versions != '[]'");
   });
 
   it("holds the proposal at an approval environment and runs the report only on a failure's text", () => {
     expect(wf["jobs"].propose.environment).toBe("engine-release-approval");
-    expect(wf["jobs"].propose.needs).toContain("test");
+    expect(wf["jobs"].propose.needs).toContain("collect");
     expect(wf["jobs"].test.environment).toBeUndefined();
     expect(wf["jobs"].report.environment).toBeUndefined();
     const text = wf["jobs"].report.steps.find((s: any) => s.uses === "./.github/actions/report-failure");
