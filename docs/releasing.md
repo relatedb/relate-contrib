@@ -78,7 +78,7 @@ The engine is released from its own repository. When it publishes a release, the
 `repository_dispatch` event of type `engine-release` with the version in its payload, or, if that event is missed, by an hourly look at the
 registry that finds engine releases not yet tested. Each engine release is tested once; its result is recorded as the tag `engine-tested/<version>`.
 
-The run installs that engine release and runs every package's unit tests, its engine-assumptions (canary) tests, the conformance checks and the drift check.
+The run installs that engine release, builds every package, and runs every package's unit tests, its engine-assumptions (canary) tests, the conformance checks and the drift check. The work is split into parallel jobs, one per package's unit checks, one per package and browser, and one for the drift check; a collect job joins their results. If a job produces no result (it timed out or was cancelled), the collect job fails naming it, the release stays untested, and the next hourly look tries again.
 
 - **If everything passes**, the run waits at the **engine-release-approval** environment. When a reviewer approves, it raises the newest supported engine in each engine-loading package's range and opens a pull request with a recorded change for each. Merging it and tagging the packages is an ordinary release.
 - **If anything fails**, an issue titled `Engine release <version> breaks packages` is opened (or commented on, if one is open) naming the engine release and the failing tests. No range changes, so installed packages keep working with the engine releases already supported.
