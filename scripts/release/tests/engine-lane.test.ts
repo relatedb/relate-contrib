@@ -21,12 +21,12 @@ const wf = YAML.parse(readFileSync(join(repoRoot(), ".github/workflows/engine-re
 const runner = (failing: string[]) => (command: string[]) => ({ status: failing.some((p) => command.includes(p)) ? 1 : 0 });
 
 describe("pointing a checkout at an engine release", () => {
-  it("removes the override that links the vendored build, sets the catalog entry, and keeps everything else", () => {
+  it("replaces the override that links the vendored build with the release, sets the catalog entry, and keeps everything else", () => {
     fx = makeFixture();
     writeFileSync(join(fx.root, "pnpm-workspace.yaml"), 'packages:\n  - "packages/*"\ncatalog:\n  \"@relate/relate-wasm\": 0.16.1\nallowBuilds:\n  esbuild: true\noverrides:\n  "@relate/relate-wasm": "link:vendor/relate-wasm/pkg"\n');
     useEngine(fx.root, "0.17.0");
     const doc = YAML.parse(readFileSync(join(fx.root, "pnpm-workspace.yaml"), "utf8"));
-    expect(doc.overrides).toBeUndefined();
+    expect(doc.overrides).toEqual({ "@relate/relate-wasm": "0.17.0" });
     expect(doc.catalog["@relate/relate-wasm"]).toBe("0.17.0");
     expect(doc.allowBuilds).toEqual({ esbuild: true });
     expect(() => useEngine(fx!.root, "0.17.1-rc.1")).toThrow(/not a release/);
@@ -39,6 +39,7 @@ describe("pointing a checkout at an engine release", () => {
     useEngine(fx.root, "0.17.0"); // twice: no duplicate entry
     const doc = YAML.parse(readFileSync(join(fx.root, "pnpm-workspace.yaml"), "utf8"));
     expect(doc.catalog["@relate/relate-wasm"]).toBe("0.17.0");
+    expect(doc.overrides).toEqual({ "@relate/relate-wasm": "0.17.0" }); // one engine for every package, including those that only peer on it
     expect(doc.minimumReleaseAgeExclude).toEqual(["@relate/relate-wasm@0.16.1", "@relate/relate-wasm@0.17.0"]);
   });
 });
