@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import YAML from "yaml";
-import { failedTitles, runEngineChecks } from "../engine-run.js";
+import { checkCommand, failedTitles, runEngineChecks } from "../engine-run.js";
 import { engineRunReport, type RunResult } from "../engine-run-report.js";
 import { untestedReleases } from "../engine-releases.js";
 import { raiseEngineRange } from "../raise-engine-range.js";
@@ -39,6 +39,21 @@ describe("pointing a checkout at an engine release", () => {
     const doc = YAML.parse(readFileSync(join(fx.root, "pnpm-workspace.yaml"), "utf8"));
     expect(doc.catalog["@relate/relate-wasm"]).toBe("0.17.0");
     expect(doc.minimumReleaseAgeExclude).toEqual(["@relate/relate-wasm@0.16.1", "@relate/relate-wasm@0.17.0"]);
+  });
+});
+
+describe("the engine-release lane's commands", () => {
+  it("runs a package's own script through the package, and a root: entry through the workspace root", () => {
+    expect(checkCommand("@relate/contrib-astro", "test:astro")).toEqual(["pnpm", "--filter", "@relate/contrib-astro", "run", "test:astro"]);
+    expect(checkCommand("@relate/contrib-react-admin", "root:test:react-admin-browsers")).toEqual(["pnpm", "run", "test:react-admin-browsers"]);
+  });
+
+  it("builds every package before it runs their checks", () => {
+    const steps = (wf.jobs.test.steps as any[]).map((x) => x.run ?? "");
+    const build = steps.findIndex((r) => r.includes("pnpm -r build"));
+    const run = steps.findIndex((r) => r.includes("engine-run.ts"));
+    expect(build).toBeGreaterThan(-1);
+    expect(build).toBeLessThan(run);
   });
 });
 
