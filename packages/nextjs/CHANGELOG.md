@@ -1,5 +1,11 @@
 # @relate/contrib-nextjs
 
+## 0.1.6
+
+### Patch Changes
+
+- 2ec8d79: Supports engine 1.5.0.
+
 ## 0.1.5
 
 ### Patch Changes
