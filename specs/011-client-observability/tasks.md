@@ -38,7 +38,7 @@
 
 - [X] T017 [P] Playwright spec `tests/observability/browser/observe.spec.ts` against the real worker in Chromium, Firefox and WebKit: events and revision for a scripted sequence, info for the three kinds (SC-001, SC-002, SC-005); config `playwright.observability.config.ts`
 - [X] T018 [P] Add to `tests/unit/engine-assumptions.test.ts` the behaviour used: `dbms.components()` returns a `Relate` row with a version, and stats counters move on a write
-- [X] T019 [P] Cost check `tests/observability/unit/cost.test.ts`: the page-side rule against a statement's round trip, and the worker's tap over a 5,000-page load; figures in research.md R7 (SC-003, one environment)
+- [X] T019 [P] Cost check `tests/observability/perf/cost.test.ts`: the page-side rule against a statement's round trip, and the worker's tap over a 5,000-page load; figures in research.md R7 (SC-003, one environment)
 - [X] T020 [P] Document the additions, the write rule and its limit, and the params opt-in in `packages/web/README.md` (FR-012); a changeset for `@relate/contrib-web` (a patch, as the package is below 1.0)
 - [X] T021 Wire the new commands into `.github/workflows/full.yml` (web suite scripts), `scripts/release/checks-for.ts` if it lists suites, and the root `CLAUDE.md` command list
 - [X] T022 Run the whole set: `pnpm -r build`, `pnpm test:unit`, `pnpm test:observability`, `pnpm test:observability-trace`, the core's existing suites; fix regressions (FR-011, SC-006)

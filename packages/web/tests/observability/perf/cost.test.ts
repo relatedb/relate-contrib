@@ -1,4 +1,5 @@
 // covers-obs: SC-003
+// @perf: a time depends on the machine, so the nightly performance workflow runs this file (`pnpm test:perf`); no merge, `full` or release waits for it.
 // The cost of the feature when nobody uses it, measured in this process (one environment, one run: a figure, not a promise).
 //  - the page: the work added to each statement is the write rule over the engine's counters;
 //  - the worker: each statement it runs by itself is parsed once more, to count writes (the load of a 20,000-page graph is
@@ -9,7 +10,7 @@ import { isWrite } from "../../../src/client/statements.js";
 import { loadGraph, prepare } from "../../../src/worker/loader.js";
 import { Engine } from "../../../src/worker/engine.js";
 import { generateGraph } from "../../fixtures/generate-graph.js";
-import { boot, client, newEngine, ready_ } from "./harness.js";
+import { boot, client, newEngine, ready_ } from "../unit/harness.js";
 
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 

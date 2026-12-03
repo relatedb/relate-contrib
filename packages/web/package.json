@@ -57,7 +57,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:unit": "vitest run --reporter=default --reporter=json --outputFile.json=reports/vitest.json",
     "test:browsers": "playwright test --grep-invert \"@conformance|@perf\"",
-    "test:perf": "REL_REPORT=reports/perf.json playwright test --grep @perf",
+    "test:perf": "REL_REPORT=reports/perf.json playwright test --grep @perf && vitest run --config vitest.perf.config.ts",
     "test:conformance": "REL_REPORT=reports/conformance.json playwright test --grep @conformance",
     "test:package": "vitest run --config vitest.package.config.ts --reporter=default --reporter=json --outputFile.json=reports/package.json",
     "test:trace": "tsx tests/trace/check-trace.ts",
