@@ -62,7 +62,7 @@ What the first staged release (2026-12-03, five packages) showed about the regis
 - The staging step prints the tarball details, the provenance statement's transparency-log link and one line, `package <name>@<version> has been staged with tag latest`. It does not print a stage identifier. Find it with `npm stage list <package>` or on the package's "Staged Packages" page, and approve there.
 - A package can sit in the registry's review after approval before it is public (nextjs did). The after-release workflow only acts on public versions, so run it by hand once the last version is public rather than waiting for the hourly run.
 
-Still open: whether an unapproved stage expires. The registry does not document it, and nothing has yet been left unapproved long enough to show.
+Open items: whether an unapproved stage expires (the registry does not document it, and nothing has yet been left unapproved long enough to show), and a printed stage identifier, which the staging command does not offer.
 
 ## Settings that are not files
 
