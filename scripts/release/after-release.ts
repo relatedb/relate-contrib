@@ -3,6 +3,7 @@
 // the blog issue for a minor or major version, and creates the Release last, so that a rerun after a partial failure completes what
 // is missing. A tag whose version is still not public after seven days is noted once on a tracking issue.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
 import { entryFor } from "./lib/changelog.js";
@@ -37,16 +38,18 @@ export interface Deps {
   now?: Date;
   dryRun?: boolean;
   /** The package's manifest and changelog as they were at the tag. */
+  /** Tags to leave alone: versions published by hand before automated publishing, which have no provenance to verify. */
+  skip?: ReadonlySet<string>;
   readAtTag: (tag: string, folder: string, file: "package.json" | "CHANGELOG.md") => string | null;
   verify?: (input: Parameters<typeof verifyPublished>[0]) => Promise<Finding[]>;
 }
 
 export async function reconcile(deps: Deps): Promise<Result> {
-  const { host, repo, registry = DEFAULT_REGISTRY, fetchImpl, now = new Date(), dryRun = false, readAtTag, verify = verifyPublished } = deps;
+  const { host, repo, registry = DEFAULT_REGISTRY, fetchImpl, now = new Date(), dryRun = false, readAtTag, verify = verifyPublished, skip = new Set<string>() } = deps;
   const out: Result = { created: [], failures: [], awaiting: [] };
   for (const { name: tag, sha } of await host.listTags("@relate/contrib-")) {
     const m = TAG.exec(tag);
-    if (!m) continue;
+    if (!m || skip.has(tag)) continue;
     const [pkg, version] = [m[1]!, m[2]!];
     if (!(await host.isOnMain(sha))) continue;
     if (await host.hasRelease(tag)) continue;
@@ -111,6 +114,7 @@ async function main(): Promise<void> {
       registry: flag("--registry"),
       now: flag("--now") ? new Date(flag("--now")!) : new Date(),
       dryRun: args.includes("--dry-run"),
+      skip: new Set(JSON.parse(readFileSync(new URL("./legacy-tags.json", import.meta.url), "utf8")) as string[]),
       readAtTag: gitShow(repoRoot()),
     });
     console.log(args.includes("--json") ? JSON.stringify(result) : `created: ${result.created.join(", ") || "none"}\nfailures: ${result.failures.map((f) => f.tag).join(", ") || "none"}\nawaiting: ${result.awaiting.join(", ") || "none"}`);
