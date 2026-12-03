@@ -237,6 +237,12 @@ describe("the engine-release workflow", () => {
     expect(setup.with.browsers).toContain("matrix.leg.browser");
   });
 
+  it("commits the proposal from the manifests and the recorded changes only, not the downloaded results", () => {
+    const step = wf["jobs"].propose.steps.find((s: any) => s.name === "Open a pull request with the recorded changes");
+    expect(step.run).not.toMatch(/git add (-A|--all|\.\s)/);
+    expect(step.run).toContain("git add .changeset 'packages/*/package.json'");
+  });
+
   it("does not start a release and publishes nothing: no id-token permission and no publish step anywhere", () => {
     const text = readFileSync(join(repoRoot(), ".github/workflows/engine-release.yml"), "utf8");
     expect(text).not.toMatch(/id-token|npm publish|pnpm publish/);
