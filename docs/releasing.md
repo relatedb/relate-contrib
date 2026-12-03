@@ -45,7 +45,7 @@ The release workflow refuses any package that is not yet on the registry and say
 4. A maintainer **approves** the staged version, which makes it public. Approving needs publish access to the package and two-factor authentication: on the package's page at the registry (the "Staged Packages" tab), or with `npm stage list` and `npm stage approve <stage-id>`. `npm stage reject <stage-id>` discards it; a rejected version needs a new version and a new tag.
 5. The **after-release** workflow (hourly, or run it by hand) finds the public version and records it: see "After a release".
 
-One tag releases one package. Push the tag of the core and the tags of its dependents together: each dependent's run waits for the core to be public, which happens when the core is approved. The wait polls once a minute for up to 180 minutes (set the repository variable `PEER_WAIT_MINUTES` to change it). If it gives up, the run fails and names the peer; approve the peer, then re-run the failed run.
+One tag releases one package. Push the tag of the core and the tags of its dependents together: each dependent's run waits for the core to be public, which happens when the core is approved. The wait polls once a minute for up to 180 minutes (set the repository variable `PEER_WAIT_MINUTES` to change it). If it gives up, the run fails and names the peer; approve the peer, then re-run the failed run. Push the tags in batches of at most three: GitHub starts no workflow runs when more than three tags arrive in one push. If a batch was larger, no run started; delete those tags from the remote and push them again in smaller batches (nothing had been staged).
 
 ## After a release
 
@@ -57,7 +57,12 @@ The **after-release** workflow runs hourly and by hand. Approval happens at the 
 
 A failed check opens an issue titled `Release <tag> failed verification` (label `release-verification`), or comments on the open one, and creates no Release; the next run tries again. A tag whose version is still not public seven days after the tag gets one comment on the issue `Releases awaiting approval` (label `release-awaiting-approval`): approve it, or it was rejected. A run that finds nothing to do changes nothing.
 
-Open items, to be settled by the first release under this flow, and then recorded here: what the staging command prints (the stage identifier is not documented) and whether an unapproved stage expires (not documented either).
+What the first staged release (2026-12-03, five packages) showed about the registry:
+
+- The staging step prints the tarball details, the provenance statement's transparency-log link and one line, `package <name>@<version> has been staged with tag latest`. It does not print a stage identifier. Find it with `npm stage list <package>` or on the package's "Staged Packages" page, and approve there.
+- A package can sit in the registry's review after approval before it is public (nextjs did). The after-release workflow only acts on public versions, so run it by hand once the last version is public rather than waiting for the hourly run.
+
+Still open: whether an unapproved stage expires. The registry does not document it, and nothing has yet been left unapproved long enough to show.
 
 ## Settings that are not files
 
@@ -80,7 +85,8 @@ registry that finds engine releases not yet tested. Each engine release is teste
 
 The run installs that engine release, builds every package, and runs every package's unit tests, its engine-assumptions (canary) tests, the conformance checks and the drift check. The work is split into parallel jobs, one per package's unit checks, one per package and browser, and one for the drift check; a collect job joins their results. If a job produces no result (it timed out or was cancelled), the collect job fails naming it, the release stays untested, and the next hourly look tries again.
 
-- **If everything passes**, the run waits at the **engine-release-approval** environment. When a reviewer approves, it raises the newest supported engine in each engine-loading package's range and opens a pull request with a recorded change for each. Merging it and tagging the packages is an ordinary release.
+- **If everything passes**, the run waits at the **engine-release-approval** environment. When a reviewer approves, it raises the newest supported engine in each engine-loading package's range and opens a pull request with a recorded change for each and the updated lockfile. Merging it and tagging the packages is an ordinary release.
+- **A result is recorded once per engine release**: the tag `engine-tested/<version>` is created when the legs have all reported, whether they passed or not, and a tested release is not tested again. After fixing a defect in the lane or in a test (not in a package), delete that tag from the remote (`git push origin --delete engine-tested/<version>`) and start the workflow by hand with the version; otherwise the run finds nothing to test. Check the collected results, not the run's colour: a run can finish green with failing legs, because the issue and the proposal are what report them.
 - **If anything fails**, an issue titled `Engine release <version> breaks packages` is opened (or commented on, if one is open) naming the engine release and the failing tests. No range changes, so installed packages keep working with the engine releases already supported.
 
 The engine's release job should send the dispatch event when it publishes: from the engine repository, `gh api repos/relatedb/relate-contrib/dispatches -f event_type=engine-release -f 'client_payload[version]=<version>'` with a token that may do so. Until it does, the hourly look finds each release within the hour.
