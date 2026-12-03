@@ -81,7 +81,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           engine-version: ${{ matrix.version }}
-          browsers: ${{ matrix.leg.browser || 'chromium' }}
+          # the drift check runs every browser's conformance checks in this one job; the other legs run one browser or none
+          browsers: ${{ matrix.leg.id == 'drift' && 'chromium firefox webkit' || matrix.leg.browser || 'chromium' }}
       - name: Build every package against this engine release
         # the packages' browser and conformance checks run the built output, as they do in the full workflow
         run: pnpm -r build

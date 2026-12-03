@@ -231,6 +231,12 @@ describe("the engine-release workflow", () => {
     expect(text.with.label).toBe("engine-release");
   });
 
+  it("installs every browser for the drift leg, which runs all of the conformance checks, and one for a browser leg", () => {
+    const setup = wf["jobs"].test.steps.find((s: any) => s.uses === "./.github/actions/setup");
+    expect(setup.with.browsers).toContain("matrix.leg.id == 'drift' && 'chromium firefox webkit'");
+    expect(setup.with.browsers).toContain("matrix.leg.browser");
+  });
+
   it("does not start a release and publishes nothing: no id-token permission and no publish step anywhere", () => {
     const text = readFileSync(join(repoRoot(), ".github/workflows/engine-release.yml"), "utf8");
     expect(text).not.toMatch(/id-token|npm publish|pnpm publish/);
