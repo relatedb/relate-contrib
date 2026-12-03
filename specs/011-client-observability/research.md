@@ -40,7 +40,7 @@ Each entry: what was found in the code, the decision, the alternative.
 
 ## R7. Measured cost with no listener (SC-003)
 
-One run on one developer machine (macOS, Node 24, engine 1.4.0, loopback transport, real engine); a figure, not a promise. `tests/observability/unit/cost.test.ts` records it on every run.
+One run on one developer machine (macOS, Node 24, engine 1.4.0, loopback transport, real engine); a figure, not a promise. `tests/observability/perf/cost.test.ts` records it on every nightly performance run (`pnpm test:perf`).
 
 - Page: the write rule over the engine's 11 counters took about 230 ns per statement; a statement's round trip through the client took about 74 µs; the added work is about 0.3 %.
 - Worker: loading a generated 5,000-page graph (its node and link batches, each parsed once more to read the counters) took within 1 % of the load without the tap (a 20,000-page load measured 6,812 ms without and 6,828 ms with, 0.2 %).
