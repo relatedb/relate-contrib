@@ -23,7 +23,7 @@ const defaultRunner: Runner = (command, cwd) => ({ status: spawnSync(command[0]!
 
 /** The scripts that run a package's tests against the engine: its unit command and its conformance command, if it has them. */
 export function engineScripts(root: string, pkg: Pkg): string[] {
-  const unit = checksFor(root, pkg.name).filter((s) => !s.endsWith("-package") && !s.endsWith("-trace"));
+  const unit = checksFor(root, pkg.name).filter((s) => !s.endsWith("-package") && phaseOf(s) !== "trace");
   const folder = pkg.folder.replace("packages/", "");
   const scripts = (pkg.manifest["scripts"] as Record<string, string> | undefined) ?? {};
   const conformance = [`test:${folder}-conformance`, "test:conformance"].find((s) => scripts[s] !== undefined);

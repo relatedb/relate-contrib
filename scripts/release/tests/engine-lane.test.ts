@@ -3,13 +3,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import YAML from "yaml";
-import { checkCommand, DRIFT, engineLegs, failedTitles, mergeLegResults, runEngineChecks, runLeg } from "../engine-run.js";
+import { checkCommand, DRIFT, engineLegs, engineScripts, failedTitles, mergeLegResults, runEngineChecks, runLeg } from "../engine-run.js";
 import { readLegFiles } from "../merge-engine-results.js";
 import { engineRunReport, type RunResult } from "../engine-run-report.js";
 import { untestedReleases } from "../engine-releases.js";
 import { raiseEngineRange } from "../raise-engine-range.js";
 import { useEngine } from "../use-engine.js";
-import { repoRoot } from "../lib/workspace.js";
+import { loadPackages, repoRoot } from "../lib/workspace.js";
 import { makeFixture, type Fixture } from "./helpers/fixture-workspace.js";
 
 let fx: Fixture | undefined;
@@ -84,6 +84,12 @@ describe("the legs of an engine run", () => {
     expect(legs.filter((l) => l.startsWith("astro-"))).toEqual(["astro-units", "astro-chromium", "astro-firefox", "astro-webkit"]);
     expect(legs.filter((l) => l.startsWith("phaser-"))).toEqual(["phaser-units"]); // no browser checks: no browser legs
     expect(legs.at(-1)).toBe("drift");
+  });
+
+  it("no leg runs a traceability check, whether its script is named test:trace (the core) or test:<folder>-trace", () => {
+    fx = makeFixture();
+    const pkgs = loadPackages(fx.root);
+    for (const pkg of pkgs) expect(engineScripts(fx.root, pkg).filter((s) => /trace$/.test(s))).toEqual([]);
   });
 
   it("a browser leg runs only the browser scripts, in its browser; a unit leg runs the rest", () => {
