@@ -237,10 +237,13 @@ describe("the engine-release workflow", () => {
     expect(setup.with.browsers).toContain("matrix.leg.browser");
   });
 
-  it("commits the proposal from the manifests and the recorded changes only, not the downloaded results", () => {
+  it("commits the proposal from the manifests, the recorded changes and the lockfile only, not the downloaded results", () => {
     const step = wf["jobs"].propose.steps.find((s: any) => s.name === "Open a pull request with the recorded changes");
     expect(step.run).not.toMatch(/git add (-A|--all|\.\s)/);
-    expect(step.run).toContain("git add .changeset 'packages/*/package.json'");
+    expect(step.run).toContain("git add .changeset 'packages/*/package.json' pnpm-lock.yaml");
+    // the lockfile records the peer ranges, so it is updated before it is staged
+    expect(step.run.indexOf("pnpm install --lockfile-only --no-frozen-lockfile")).toBeGreaterThan(-1);
+    expect(step.run.indexOf("pnpm install --lockfile-only")).toBeLessThan(step.run.indexOf("git add"));
   });
 
   it("does not start a release and publishes nothing: no id-token permission and no publish step anywhere", () => {
