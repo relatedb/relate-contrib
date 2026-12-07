@@ -78,6 +78,17 @@ export interface Run {
   id: string;
 }
 
+/** The options of `query` and `run`. */
+export interface CallOptions {
+  /** Milliseconds after which the statement is ended by replacing the instance; `null` means none (for `run`, instead of the visitor timeout). */
+  timeoutMs?: number | null;
+  priority?: Priority;
+  /** A string a tool chooses so that a page can tell its statements from the tool's (specs/015). */
+  label?: string;
+  /** With `priority: "low"`: after this many milliseconds held, the statement is sent as a normal one would be (specs/016). */
+  maxWaitMs?: number;
+}
+
 /** What a ready client is (ADR-001 amendment 2026-11-27). */
 export interface ClientInfo {
   /** The store's name (`app-<name>`, `rel-<id>`); null for a graph that lives in memory only. */
@@ -102,8 +113,8 @@ export interface Client {
    * `priority: "low"` holds the statement until the page has nothing else in flight or waiting; it cannot interrupt a
    * statement already running. A `timeoutMs` replaces the instance when it fires, which discards a graph held in memory.
    */
-  query(statement: string, params?: object | null, opts?: { timeoutMs?: number; priority?: Priority; label?: string }): Promise<Stamped>;
-  run(statement: string, params?: object | null, opts?: { timeoutMs?: number; priority?: Priority; label?: string }): Run;
+  query(statement: string, params?: object | null, opts?: CallOptions): Promise<Stamped>;
+  run(statement: string, params?: object | null, opts?: CallOptions): Run;
   subscribe(statement: string, params: object | null, listener: (update: Update) => void): Unsubscribe;
   onGeneration(listener: (generation: number) => void | Promise<void>): Unsubscribe;
   addScoped(document: GraphDocument, scope: string): Promise<void>;

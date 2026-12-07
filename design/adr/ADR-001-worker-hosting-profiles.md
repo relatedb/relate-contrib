@@ -3,7 +3,7 @@ id: ADR-001
 title: Dedicated-Worker Hosting with Two Navigation Profiles
 status: accepted
 rfcs: [RFC-001]
-specs: [specs/001-core-package, specs/011-client-observability, specs/013-low-priority-lane, specs/015-statement-attribution]
+specs: [specs/001-core-package, specs/011-client-observability, specs/013-low-priority-lane, specs/015-statement-attribution, specs/016-call-bounds]
 created: 2026-11-01
 ---
 
@@ -164,3 +164,5 @@ Where the `.wasm` binary is served from and how it is handed to the worker, how 
   4. **A caution to document.** With continuous normal traffic and a `maxWaitMs`, background work still runs, at the cost of delaying the statements that arrive behind it by its whole duration; a bound turns starvation into bounded delay, not into no delay.
 
   **Not decided here.** A client-wide switch for the visitor timeout, aging of held statements by the lane itself, and the row cap (#94) and the registry (#25) stay separate. The specification that implements this amendment tags each requirement and names this ADR.
+
+- 2026-12-07 (implemented, specs/016-call-bounds): the second amendment above is built in the page-side client, with the worker, protocol and engine unchanged. Decided in the specification: a non-number, non-`null` `timeoutMs` and an invalid or misplaced `maxWaitMs` fail with a `TypeError` before anything is sent, as a bad `priority` does; the bound is a timer on the held statement that the lane clears when it sends, removes or rejects it, so a stop, a replacement and `destroy` need no separate handling; the timer starts when the statement is held, after the client is ready.

@@ -78,7 +78,10 @@
     "test:lane-trace": "tsx tests/lane/trace/check-trace-lane.ts",
     "test:attribution": "vitest run --config vitest.attribution.config.ts --reporter=default --reporter=json --outputFile.json=reports/attribution-vitest.json",
     "test:attribution-browsers": "playwright test --config playwright.attribution.config.ts",
-    "test:attribution-trace": "tsx tests/attribution/trace/check-trace-attribution.ts"
+    "test:attribution-trace": "tsx tests/attribution/trace/check-trace-attribution.ts",
+    "test:bounds": "vitest run --config vitest.bounds.config.ts --reporter=default --reporter=json --outputFile.json=reports/bounds-vitest.json",
+    "test:bounds-browsers": "playwright test --config playwright.bounds.config.ts",
+    "test:bounds-trace": "tsx tests/bounds/trace/check-trace-bounds.ts"
   },
   "peerDependencies": {
     "@relate/relate-wasm": ">=1.3.0 <1.6.0"

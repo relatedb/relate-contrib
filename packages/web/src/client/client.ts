@@ -13,11 +13,12 @@ import { diagnosticMessage } from "./diagnostic.js";
 import { Emitter, type Events, type ListenOptions } from "./events.js";
 import { isWrite, paramFields, recordOf, type Origin, type StatementEvent, type StatementRecord } from "./statements.js";
 import { FailureCounter } from "./failure.js";
+import { readMaxWait, readTimeout } from "./bounds.js";
 import { readLabel } from "./label.js";
 import { Lane, readPriority, type Held, type Priority } from "./lane.js";
 import { StatusMachine, type Status } from "./status.js";
 import { Registry, type Unsubscribe, type Update } from "./subscriptions.js";
-import type { Client, ClientInfo, ClientOptions, Diagnostic, Run, Stamped } from "./types.js";
+import type { CallOptions, Client, ClientInfo, ClientOptions, Diagnostic, Run, Stamped } from "./types.js";
 
 interface Pending {
   resolve: (value: Envelope) => void;
@@ -192,12 +193,15 @@ class GraphClient implements Client {
   }
 
   // ---- queries -----------------------------------------------------------------------------------------------
-  async query(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority; label?: string } = {}): Promise<Stamped> {
-    const low = readPriority(opts.priority) === "low";
+  async query(statement: string, params: object | null = null, opts: CallOptions = {}): Promise<Stamped> {
+    const priority = readPriority(opts.priority);
+    const low = priority === "low";
+    const timeoutMs = readTimeout(opts.timeoutMs) ?? undefined; // null is the same as none
+    const maxWaitMs = readMaxWait(opts.maxWaitMs, priority);
     const ident = { statementId: this.newStatementId(), label: readLabel(opts.label) };
     if (low) {
       await this.whenReady();
-      return this.hold(statement, params, opts.timeoutMs, "query", ident).promise as Promise<Stamped>;
+      return this.hold(statement, params, timeoutMs, "query", ident, maxWaitMs).promise as Promise<Stamped>;
     }
     this.normalWaiting++;
     try {
@@ -205,7 +209,7 @@ class GraphClient implements Client {
     } finally {
       this.normalWaiting--;
     }
-    const sent = this.execute(statement, params, opts.timeoutMs, "query", ident);
+    const sent = this.execute(statement, params, timeoutMs, "query", ident);
     this.drain();
     return sent as Promise<Stamped>;
   }
@@ -214,10 +218,14 @@ class GraphClient implements Client {
    * A statement typed by a visitor. It has a timeout (the visitor timeout when none is given) and a stop control;
    * both end by replacing the instance, since a running statement can only be ended by ending its worker.
    */
-  run(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority; label?: string } = {}): Run {
-    const low = readPriority(opts.priority) === "low";
+  run(statement: string, params: object | null = null, opts: CallOptions = {}): Run {
+    const priority = readPriority(opts.priority);
+    const low = priority === "low";
+    const maxWaitMs = readMaxWait(opts.maxWaitMs, priority);
     const ident = { statementId: this.newStatementId(), label: readLabel(opts.label) };
-    const timeoutMs = opts.timeoutMs ?? this.options.visitorTimeoutMs ?? VISITOR_TIMEOUT_MS;
+    const given = readTimeout(opts.timeoutMs);
+    // `null` asks for none; an omitted value is the visitor timeout
+    const timeoutMs = given === null ? undefined : (given ?? this.options.visitorTimeoutMs ?? VISITOR_TIMEOUT_MS);
     const call: { id: number | null; stopped: boolean; held: Held | null } = { id: null, stopped: false, held: null };
     const paramsJson = params ? encodeParams(params) : null;
     if (!low) this.normalWaiting++;
@@ -228,7 +236,7 @@ class GraphClient implements Client {
           throw new GraphError("stopped");
         }
         if (low) {
-          const held = this.hold(statement, params, timeoutMs, "run", ident, (id) => (call.id = id));
+          const held = this.hold(statement, params, timeoutMs, "run", ident, maxWaitMs, (id) => (call.id = id));
           call.held = held.entry;
           return held.promise;
         }
@@ -640,6 +648,7 @@ class GraphClient implements Client {
     timeoutMs: number | undefined,
     origin: Origin,
     ident: { statementId: string; label: string | null },
+    maxWaitMs: number | undefined,
     onSent?: (id: number | null) => void,
   ): { entry: Held; promise: Promise<Envelope> } {
     const paramsJson = params ? encodeParams(params) : null;
@@ -648,6 +657,8 @@ class GraphClient implements Client {
       entry = { statement, paramsJson, timeoutMs, origin, ...ident, resolve, reject, onSent };
     });
     this.lane.push(entry);
+    // the bound counts from now, when the statement is held; the lane clears it when it sends, removes or rejects the statement
+    if (maxWaitMs !== undefined) entry.timer = setTimeout(() => this.promote(entry), maxWaitMs);
     this.drain();
     return { entry, promise };
   }
@@ -656,7 +667,18 @@ class GraphClient implements Client {
   private drain(): void {
     if (this.status !== "ready" || !this.worker || this.pending.size > 0 || this.normalWaiting > 0) return;
     const next = this.lane.shift();
-    if (!next) return;
+    if (next) this.send(next);
+  }
+
+  /** A held statement has waited its `maxWaitMs`: send it as a normal statement arriving now would be (specs/016). */
+  private promote(entry: Held): void {
+    entry.timer = undefined;
+    if (this.status !== "ready" || !this.worker) return;
+    if (this.lane.remove(entry)) this.send(entry);
+  }
+
+  /** Hand a held statement to the worker. */
+  private send(next: Held): void {
     const { statement, paramsJson } = next;
     const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), next.timeoutMs, {
       statement,
