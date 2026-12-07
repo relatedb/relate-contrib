@@ -3,7 +3,7 @@ id: ADR-001
 title: Dedicated-Worker Hosting with Two Navigation Profiles
 status: accepted
 rfcs: [RFC-001]
-specs: [specs/001-core-package, specs/011-client-observability, specs/013-low-priority-lane]
+specs: [specs/001-core-package, specs/011-client-observability, specs/013-low-priority-lane, specs/015-statement-attribution]
 created: 2026-11-01
 ---
 
