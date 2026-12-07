@@ -140,7 +140,7 @@ describe("the host client", () => {
   });
   it("leaves a legacy tag alone: no verification, no issue, no Release", async () => {
     const host = new FakeHost([{ name: "@relate/contrib-web@0.1.1", sha: "a" }]);
-    const r = await reconcile(deps(host, { "@relate/contrib-web": ["0.1.1"] }, { skip: new Set(["@relate/contrib-web@0.1.1"]), verify: async () => [{ check: "provenance", detail: "none" }] }));
+    const r = await reconcile(deps(host, { "@relate/contrib-web": ["0.1.1"] }, { skip: new Set(["@relate/contrib-web@0.1.1"]), verify: async () => [{ check: "provenance-missing", detail: "none" }] }));
     expect(r).toEqual({ created: [], failures: [], awaiting: [] });
     expect(host.releases.size).toBe(0);
   });
