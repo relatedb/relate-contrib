@@ -12,6 +12,8 @@ export interface Held {
   paramsJson: string | null;
   timeoutMs: number | undefined;
   origin: Origin;
+  statementId: string;
+  label: string | null;
   resolve: (value: Envelope) => void;
   reject: (reason: GraphError) => void;
   /** Told the request id when the statement is sent, so that a stop can reach it. */

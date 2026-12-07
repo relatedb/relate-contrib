@@ -3,7 +3,7 @@
 import { validateDescriptor } from "../data/descriptor.js";
 import type { Descriptor, Envelope, GraphDocument, IndexSpec } from "../data/types.js";
 import { APP_STORE_PREFIX, STORE_PREFIX, VISITOR_TIMEOUT_MS } from "../config.js";
-import { GraphError } from "../errors.js";
+import { GraphError, type Cause } from "../errors.js";
 import { encodeParams } from "../worker/encode.js";
 import type { ClientMessage, InitFailReason, InitMessage, Timings, WorkerMessage } from "../worker/protocol.js";
 import type { ExportEnvelope, LossReport, StorageStatus } from "../application/types.js";
@@ -13,17 +13,18 @@ import { diagnosticMessage } from "./diagnostic.js";
 import { Emitter, type Events, type ListenOptions } from "./events.js";
 import { isWrite, paramFields, recordOf, type Origin, type StatementEvent, type StatementRecord } from "./statements.js";
 import { FailureCounter } from "./failure.js";
+import { readLabel } from "./label.js";
 import { Lane, readPriority, type Held, type Priority } from "./lane.js";
 import { StatusMachine, type Status } from "./status.js";
 import { Registry, type Unsubscribe, type Update } from "./subscriptions.js";
-import type { Client, ClientInfo, ClientOptions, Diagnostic, Run } from "./types.js";
+import type { Client, ClientInfo, ClientOptions, Diagnostic, Run, Stamped } from "./types.js";
 
 interface Pending {
   resolve: (value: Envelope) => void;
   reject: (reason: GraphError) => void;
   timer: ReturnType<typeof setTimeout> | undefined;
   /** What a statement the page sent is, so that its reply can be reported (specs/011). */
-  meta?: { statement: string; origin: Origin; paramsJson: string | null; priority?: Priority };
+  meta?: { statement: string; origin: Origin; paramsJson: string | null; priority?: Priority; statementId: string; label: string | null };
 }
 
 /** A start-up problem found on the page before the worker was asked to do anything. */
@@ -54,6 +55,8 @@ class GraphClient implements Client {
   private worker: Worker | null = null;
   private readonly pending = new Map<number, Pending>();
   private nextId = 0;
+  /** The ids statements carry (ADR-001 amendment 2026-12-07); a counter of its own, kept for the client's whole life. */
+  private nextStatementId = 0;
   private readonly failures = new FailureCounter();
   /** Why the instance now starting replaces a ready one; reported when the replacement is ready. */
   private replacing: Events["replaced"]["reason"] | null = null;
@@ -189,10 +192,12 @@ class GraphClient implements Client {
   }
 
   // ---- queries -----------------------------------------------------------------------------------------------
-  async query(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority } = {}): Promise<Envelope> {
-    if (readPriority(opts.priority) === "low") {
+  async query(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority; label?: string } = {}): Promise<Stamped> {
+    const low = readPriority(opts.priority) === "low";
+    const ident = { statementId: this.newStatementId(), label: readLabel(opts.label) };
+    if (low) {
       await this.whenReady();
-      return this.hold(statement, params, opts.timeoutMs, "query").promise;
+      return this.hold(statement, params, opts.timeoutMs, "query", ident).promise as Promise<Stamped>;
     }
     this.normalWaiting++;
     try {
@@ -200,17 +205,18 @@ class GraphClient implements Client {
     } finally {
       this.normalWaiting--;
     }
-    const sent = this.execute(statement, params, opts.timeoutMs, "query");
+    const sent = this.execute(statement, params, opts.timeoutMs, "query", ident);
     this.drain();
-    return sent;
+    return sent as Promise<Stamped>;
   }
 
   /**
    * A statement typed by a visitor. It has a timeout (the visitor timeout when none is given) and a stop control;
    * both end by replacing the instance, since a running statement can only be ended by ending its worker.
    */
-  run(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority } = {}): Run {
+  run(statement: string, params: object | null = null, opts: { timeoutMs?: number; priority?: Priority; label?: string } = {}): Run {
     const low = readPriority(opts.priority) === "low";
+    const ident = { statementId: this.newStatementId(), label: readLabel(opts.label) };
     const timeoutMs = opts.timeoutMs ?? this.options.visitorTimeoutMs ?? VISITOR_TIMEOUT_MS;
     const call: { id: number | null; stopped: boolean; held: Held | null } = { id: null, stopped: false, held: null };
     const paramsJson = params ? encodeParams(params) : null;
@@ -222,12 +228,12 @@ class GraphClient implements Client {
           throw new GraphError("stopped");
         }
         if (low) {
-          const held = this.hold(statement, params, timeoutMs, "run", (id) => (call.id = id));
+          const held = this.hold(statement, params, timeoutMs, "run", ident, (id) => (call.id = id));
           call.held = held.entry;
           return held.promise;
         }
         this.normalWaiting--;
-        const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin: "run", paramsJson });
+        const started = this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin: "run", paramsJson, ...ident });
         call.id = started.id;
         this.drain();
         return started.promise;
@@ -238,7 +244,8 @@ class GraphClient implements Client {
       },
     );
     return {
-      result,
+      result: result as Promise<Stamped>,
+      id: ident.statementId,
       stop: () => {
         call.stopped = true;
         if (call.held) {
@@ -462,7 +469,8 @@ class GraphClient implements Client {
     this.infoValue = { ...this.infoBase, readOnly: this.inspecting !== null, engine };
     this.machine.markReady();
     const generation = this.generation;
-    for (const record of startup.records) this.reportRecord(record, "internal");
+    let running = 0;
+    for (const record of startup.records) this.reportRecord(record, "internal", (running += record.write ? 1 : 0));
     if (startup.writes > 0) this.emitter.emit("revision", () => ({ revision: this.revisionCount, generation }));
     this.syncObserve();
     if (this.replacing) {
@@ -484,7 +492,9 @@ class GraphClient implements Client {
     if (this.destroyed || this.status !== "ready") return;
     this.replacing = reason;
     this.terminateWorker();
-    this.rejectPending(new GraphError("lost", "the instance was replaced"));
+    const lost = new GraphError("lost", "the instance was replaced");
+    lost.cause = reason satisfies Cause;
+    this.rejectPending(lost);
     this.machine.markRecovering();
     void this.start();
   }
@@ -516,17 +526,30 @@ class GraphClient implements Client {
 
   /** A statement the page sent has been answered. */
   private reportStatement(meta: NonNullable<Pending["meta"]>, envelope: Envelope): void {
+    const write = isWrite(envelope.stats);
+    // the graph state after this statement, taken as its reply is processed, in the order the worker ran the statements
+    const revision = this.revisionCount + (write ? 1 : 0);
+    const generation = this.generation;
+    if (meta.origin === "query" || meta.origin === "run") {
+      // beside the engine's own fields; a name the envelope already uses keeps its engine value
+      if (!("id" in envelope)) envelope.id = meta.statementId;
+      if (!("revision" in envelope)) envelope.revision = revision;
+      if (!("generation" in envelope)) envelope.generation = generation;
+    }
     this.emitter.emit(
       "statement",
-      () => ({ ...recordOf(meta.statement, envelope), origin: meta.origin, priority: meta.priority ?? "normal" }) satisfies StatementEvent,
+      () =>
+        ({ ...recordOf(meta.statement, envelope), id: meta.statementId, label: meta.label, revision, generation, origin: meta.origin, priority: meta.priority ?? "normal" }) satisfies StatementEvent,
       () => paramFields(meta.paramsJson),
     );
-    if (isWrite(envelope.stats)) this.stepRevision(1);
+    if (write) this.stepRevision(1);
   }
 
   /** A statement the worker ran by itself. */
-  private reportRecord(record: StatementRecord, origin: Origin): void {
-    this.emitter.emit("statement", () => ({ ...record, origin, priority: "normal" as const }) satisfies StatementEvent);
+  private reportRecord(record: StatementRecord, origin: Origin, revision: number): void {
+    const id = this.newStatementId();
+    const generation = this.generation;
+    this.emitter.emit("statement", () => ({ ...record, id, label: null, revision, generation, origin, priority: "normal" as const }) satisfies StatementEvent);
   }
 
   private stepRevision(by: number): void {
@@ -542,7 +565,8 @@ class GraphClient implements Client {
       if (records) this.startup.records.push(...records);
       return;
     }
-    for (const record of records ?? []) this.reportRecord(record, "internal");
+    let running = this.revisionCount;
+    for (const record of records ?? []) this.reportRecord(record, "internal", (running += record.write ? 1 : 0));
     if (writes > 0) this.stepRevision(writes);
   }
 
@@ -553,9 +577,19 @@ class GraphClient implements Client {
     return new Promise((resolve, reject) => this.waiters.push({ resolve, reject }));
   }
 
-  private execute(statement: string, params: object | null, timeoutMs: number | undefined, origin: Origin): Promise<Envelope> {
+  private newStatementId(): string {
+    return `s${++this.nextStatementId}`;
+  }
+
+  private execute(
+    statement: string,
+    params: object | null,
+    timeoutMs: number | undefined,
+    origin: Origin,
+    ident: { statementId: string; label: string | null } = { statementId: this.newStatementId(), label: null },
+  ): Promise<Envelope> {
     const paramsJson = params ? encodeParams(params) : null;
-    return this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin, paramsJson }).promise;
+    return this.startRequest((id) => ({ type: "query", id, statement, paramsJson }), timeoutMs, { statement, origin, paramsJson, ...ident }).promise;
   }
 
   /** Send one message that is answered by a result or a done message, with an optional timeout. */
@@ -605,12 +639,13 @@ class GraphClient implements Client {
     params: object | null,
     timeoutMs: number | undefined,
     origin: Origin,
+    ident: { statementId: string; label: string | null },
     onSent?: (id: number | null) => void,
   ): { entry: Held; promise: Promise<Envelope> } {
     const paramsJson = params ? encodeParams(params) : null;
     let entry!: Held;
     const promise = new Promise<Envelope>((resolve, reject) => {
-      entry = { statement, paramsJson, timeoutMs, origin, resolve, reject, onSent };
+      entry = { statement, paramsJson, timeoutMs, origin, ...ident, resolve, reject, onSent };
     });
     this.lane.push(entry);
     this.drain();
@@ -628,6 +663,8 @@ class GraphClient implements Client {
       origin: next.origin,
       paramsJson,
       priority: "low",
+      statementId: next.statementId,
+      label: next.label,
     });
     next.onSent?.(started.id);
     started.promise.then(next.resolve, next.reject);

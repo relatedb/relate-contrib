@@ -19,7 +19,10 @@ describe("a client that uses none of it", () => {
     const direct = JSON.parse(newEngine().execute("RETURN 1 AS a, 'x' AS b", null)) as Record<string, unknown>;
     // the same keys and values as the engine wrote, apart from the timings it measured for this very run
     const untimed = (o: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(o).filter(([k]) => !k.endsWith("_ms")));
-    const mine = untimed(reply as Record<string, unknown>);
+    // specs/015 adds `id`, `revision` and `generation` beside the engine's fields; every field the engine wrote is unchanged
+    const { id, revision, generation, ...engineFields } = reply as Record<string, unknown>;
+    expect([typeof id, typeof revision, typeof generation]).toEqual(["string", "number", "number"]);
+    const mine = untimed(engineFields);
     const theirs = untimed(direct);
     expect(mine).toEqual(theirs);
   });

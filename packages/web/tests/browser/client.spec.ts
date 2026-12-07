@@ -42,7 +42,10 @@ test("status goes from loading to ready, and a query resolves with the engine's 
   expect(result.generation).toBe(1);
   expect(result.envelope.rows).toEqual([{ c: 2 }]);
   expect(result.envelope.error).toBeNull();
-  expect(Object.keys(result.envelope).every((k) => ENVELOPE_KEYS.includes(k)), Object.keys(result.envelope).join()).toBe(true);
+  // specs/015 adds `id`, `revision` and `generation` beside the engine's fields; every other key is the engine's
+  const ADDED = ["id", "revision", "generation"];
+  expect(ADDED.every((k) => k in result.envelope)).toBe(true);
+  expect(Object.keys(result.envelope).filter((k) => !ADDED.includes(k)).every((k) => ENVELOPE_KEYS.includes(k)), Object.keys(result.envelope).join()).toBe(true);
   // An engine error arrives in the envelope; the call still resolves.
   expect(typeof result.bad.error).toBe("string");
 });
