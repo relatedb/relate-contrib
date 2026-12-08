@@ -1,3 +1,4 @@
+// covers-dp: SC-003
 // covers-sr: FR-004, FR-005, FR-006, SC-002
 import { describe, expect, it } from "vitest";
 import { waitForPeers } from "../wait-peers.js";
@@ -60,7 +61,7 @@ describe("waiting for the peers of a release", () => {
     expect(r.polls).toEqual({});
   });
 
-  it("reaches staging after a core is approved, for every dependent, with no re-run (SC-002)", async () => {
+  it("reaches the gate once a core is public, for every dependent, with no re-run and no approval in between (SC-002; specs/017 SC-003)", async () => {
     const r = registry({ "@relate/contrib-web": ["absent", ["0.1.5"]] });
     const results = await Promise.all(["astro", "nextjs", "sveltekit"].map(() => waitForPeers({ ...base, peers, fetchImpl: r.fetchImpl })));
     expect(results.every((x) => x.ok)).toBe(true);

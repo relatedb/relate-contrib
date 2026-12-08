@@ -62,7 +62,8 @@ describe("the release workflow", () => {
     const text = readFileSync(join(repoRoot(), ".github/workflows/release.yml"), "utf8");
     expect(text).not.toMatch(/NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.NPM/);
     expect(text).toContain("npm install -g npm@11.15.0");
-    expect(text).toContain("stage-publish.ts --tarball \"$tarball\"");  // staged, not published (ADR-013 amendment 2026-11-30)
+    expect(text).toContain("publish-package.ts --tarball \"$tarball\"");  // published directly (ADR-013 amendment 2026-12-08)
+    expect(text).not.toContain("stage-publish.ts");
     expect(text).toContain("pnpm --filter \"$name\" pack");
   });
 

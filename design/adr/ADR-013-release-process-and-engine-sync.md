@@ -3,7 +3,7 @@ id: ADR-013
 title: The release process for the packages, and how they stay in step with the engine
 status: accepted
 rfcs: [RFC-009]
-specs: [specs/010-release-workflows, specs/014-staged-release-automation]
+specs: [specs/010-release-workflows, specs/014-staged-release-automation, specs/017-direct-publish]
 created: 2026-11-19
 ---
 
@@ -157,3 +157,19 @@ Amends 2.6, 2.2 and 4. The administrator's version tag stays the only manual sta
 - **Open (verify while building).** What `npm stage publish` prints (the stage identifier) is not documented; the workflow's summary records its output and the link to the registry's staged-packages page. An unapproved stage's expiry is not documented either.
 
 Implemented in specs/014-staged-release-automation (2026-11-30). Mechanics settled while building it: the staging command packs its current directory, so the workflow keeps packing with the package manager and the tarball check, extracts the tarball, and stages from the extracted folder; the wait polls once a minute for 180 minutes by default (repository variable `PEER_WAIT_MINUTES`) and ignores the engine, which is the gate's concern; the after-release workflow creates the Release last, after the blog issue, so that a rerun after a partial failure completes what is missing. The stage identifier and the expiry of an unapproved stage remain open until the first real release under this flow.
+
+### 2026-12-08: the tag publishes directly, behind a reviewer's approval in GitHub; staging is kept for an automatic engine-follow lane (specs/017-direct-publish)
+
+Amends the 2026-11-30 amendment, 2.6 and 4. The administrator's version tag stays the only manual start, and one approval stays between the tag and a public version; it moves from the registry to the repository.
+
+- **Publish, not stage.** After the build, checks and gate, the release workflow publishes the tarball with provenance and the registry's trusted publishing (`npm publish <tarball> --access public --provenance`). The version is public when the job ends. The 2026-11-30 reason for staging was that no credential in the repository could make a version public. The first staged releases (2026-12-03, 2026-12-08) showed what that cost: a second approval, with two-factor authentication, at a website outside the repository, for a release a maintainer had already started with a tag.
+- **The gate is the environment's required reviewers.** The `publish` job runs in the `npm-publish` environment, and that environment requires a reviewer's approval before the job starts. The approval is given in GitHub, is recorded with the run, and sits after the checks and the gate, so a reviewer approves a release that has already passed them. The tag ruleset (only an administrator creates `@relate/contrib-*@*` tags, on commits on `main`) and the `full` verification stay as they are. The registry's own protection of the package is the trusted publisher: only this repository, this workflow and this environment can publish.
+- **Staging is kept, for another trigger.** `stage-publish.ts`, its tests and the registry's staged-publishing permission stay in the repository. Staging fits a lane that proposes releases without a person's tag, such as an automatic release that follows each upstream engine release closely: there, a registry approval would be the only human step. That lane is not built, and nothing in the release workflow calls staging.
+- **Wait for the peer, unchanged in kind.** A dependent still waits for its peers to be on the registry before the gate. With direct publishing the core is public as soon as its job ends, so the wait is short, and a run no longer fails because a maintainer has not yet approved.
+- **After-release reconcile, unchanged.** It still verifies each public version and creates the Release and, for a minor or major, the blog issue. Its comment after seven days on a tag with no public version now reads "not published: the approval was not given, or the run failed".
+- **Registry setting.** The package's trusted publisher must allow direct publishing as well as staging (on the package's trusted-publisher page, its allowed actions). A maintainer changes it for each package; nothing in the repository can.
+- **Rejected: required reviewers on the environment and staging together.** Two approvals for one release, with the second one at a place the first cannot see.
+- **Rejected: the tag ruleset alone.** A tag created by mistake, or by a compromised administrator account, would publish with no one else seeing it. A reviewer is cheap here: the job waits for a click.
+
+Implemented in specs/017-direct-publish (2026-12-08).
+
