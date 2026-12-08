@@ -6,9 +6,9 @@ import { repoRoot } from "../lib/workspace.js";
 
 const doc = readFileSync(join(repoRoot(), "docs/releasing.md"), "utf8");
 
-describe("docs/releasing.md describes the staged release", () => {
+describe("docs/releasing.md describes the staged publishing that is kept", () => {
   it("names staging, the approver and both ways to approve", () => {
-    expect(doc).toMatch(/\*\*stages\*\*/);
+    expect(doc).toMatch(/\*\*staged\*\*/);
     expect(doc).toContain("npm stage approve");
     expect(doc).toContain("Staged Packages");
     expect(doc).toContain("two-factor authentication");

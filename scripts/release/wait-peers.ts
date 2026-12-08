@@ -38,7 +38,7 @@ export async function waitForPeers(opts: WaitOptions): Promise<WaitResult> {
     if (missing === 0) return { ok: true, waitedMs: waited };
     if (waited + intervalMs > limitMs) {
       const lines = [...notes].map(([n, why]) => `${n} (needs ${opts.peers[n]}): ${why}`);
-      return { ok: false, message: `gave up after ${Math.round(waited / 60000)} minutes; a peer is not public: ${lines.join("; ")}. Approve its staged release, then re-run this release.` };
+      return { ok: false, message: `gave up after ${Math.round(waited / 60000)} minutes; a peer is not public: ${lines.join("; ")}. Release the peer first, then re-run this release.` };
     }
     await sleep(intervalMs);
   }

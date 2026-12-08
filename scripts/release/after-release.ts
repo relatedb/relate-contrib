@@ -63,8 +63,8 @@ export async function reconcile(deps: Deps): Promise<Result> {
       if (age < 7 * DAY) continue;
       out.awaiting.push(tag);
       if (dryRun) continue;
-      const issue = (await host.findIssue(AWAITING_LABEL, AWAITING_TITLE, "open")) ?? (await host.createIssue(AWAITING_TITLE, "Version tags whose version is not on the registry a week after the tag: awaiting approval at the registry, or rejected.", [AWAITING_LABEL]));
-      if (!(await host.listComments(issue.number)).some((c) => c.includes(`\`${tag}\``))) await host.addComment(issue.number, `\`${tag}\` is not on the registry. It is awaiting approval, or it was rejected (a rejected version needs a new version and tag).`);
+      const issue = (await host.findIssue(AWAITING_LABEL, AWAITING_TITLE, "open")) ?? (await host.createIssue(AWAITING_TITLE, "Version tags whose version is not on the registry a week after the tag: the reviewer's approval was not given, or the run failed.", [AWAITING_LABEL]));
+      if (!(await host.listComments(issue.number)).some((c) => c.includes(`\`${tag}\``))) await host.addComment(issue.number, `\`${tag}\` is not on the registry. Its release run is waiting for a reviewer's approval, was not approved, or failed (a version that failed to publish needs a new version and tag).`);
       continue;
     }
 

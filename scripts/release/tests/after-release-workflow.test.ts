@@ -28,14 +28,15 @@ describe("the after-release workflow", () => {
   });
 });
 
-describe("the release workflow stages", () => {
+describe("the release workflow publishes directly", () => {
   const wf = load("release.yml");
-  it("stages with the staging script and does not publish live", () => {
+  it("publishes with the publish script, not the staging script (specs/017)", () => {
     const publish = JSON.stringify(wf["jobs"].publish);
-    expect(publish).toContain("stage-publish.ts");
+    expect(publish).toContain("publish-package.ts");
+    expect(publish).not.toContain("stage-publish.ts");
     expect(text("release.yml")).not.toMatch(/npm publish/);
   });
-  it("keeps staging behind a real run, the environment and the gate; a rehearsal holds no id-token or environment", () => {
+  it("keeps publishing behind a real run, the environment and the gate; a rehearsal holds no id-token or environment", () => {
     expect(wf["jobs"].publish.if).toBe("needs.resolve.outputs.real == 'true'");
     expect(wf["jobs"].publish.needs).toEqual(["resolve", "checks", "gate"]);
     expect(wf["jobs"].publish.environment).toBe("npm-publish");

@@ -1,3 +1,4 @@
+// covers-dp: FR-008
 // covers-sr: FR-007, FR-008, FR-010, FR-011, FR-012, FR-013, SC-004, SC-005
 import { describe, expect, it } from "vitest";
 import { reconcile, AWAITING_TITLE, type Deps } from "../after-release.js";
@@ -106,6 +107,9 @@ describe("the after-release reconcile", () => {
     expect(r.awaiting).toEqual(["@relate/contrib-web@0.1.5", "@relate/contrib-nextjs@0.1.1"]);
     expect(host.issues.filter((i) => i.title === AWAITING_TITLE)).toHaveLength(1);
     expect(host.comments.get(1)).toHaveLength(2);
+    // the comment names the reviewer's approval and a failed run, not a staged version (specs/017 FR-008)
+    expect(host.comments.get(1)![0]).toMatch(/reviewer/);
+    expect(host.comments.get(1)![0]).not.toMatch(/staged|registry's approval/);
     await reconcile(d);
     expect(host.comments.get(1)).toHaveLength(2);
   });

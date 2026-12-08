@@ -43,3 +43,5 @@ jobs:
         run: pnpm test:release-trace --static
       - name: Every requirement of the staged release has a tagged test
         run: pnpm test:staged-trace --static
+      - name: Every requirement of the direct publish has a tagged test
+        run: pnpm test:direct-trace --static

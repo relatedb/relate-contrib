@@ -6,6 +6,7 @@
 
 **Derived From**: ADR-013 (design/adr/ADR-013-release-process-and-engine-sync.md)
 
+**Superseded in part (2026-12-08)**: the release workflow no longer stages; it publishes directly behind a reviewer's approval (specs/017-direct-publish, ADR-013 amendment 2026-12-08). FR-001, FR-002, FR-003 (staging), FR-014, FR-015, SC-001 and SC-003 describe the staged flow, which `stage-publish.ts` and its tests keep for a later lane; the wait, the after-release workflow and their requirements stand.
 **Status**: Implemented (the real-registry behaviour is proven by the first release under this flow)
 
 **Input**: User description: "ADR-013 (amendment 2026-11-30, accepted): stage a release on the version tag, wait for peers, and reconcile after release."
