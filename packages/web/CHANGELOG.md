@@ -1,5 +1,11 @@
 # @relate/contrib-web
 
+## 0.1.7
+
+### Patch Changes
+
+- Statements can be told apart, related to the graph state, and bounded. `query` and `run` accept a `label`; every statement the client sends gets an `id` (also on the `statement` event, with `label`); `run` returns `{ result, stop, id }`. The result and the `statement` event carry `revision` and `generation`, the graph state after that statement. A statement lost to a worker replacement carries a `cause` (`stopped`, `timeout`, `trap` or `worker-error`) on its `lost` error. `timeoutMs: null` sets no timeout, and `maxWaitMs` with `priority: "low"` bounds how long a held statement waits before it runs anyway. A page that uses none of these sees no change beyond the new fields on results and events. ADR-001, amendments of 2026-12-07 (specs/015, specs/016).
+
 ## 0.1.6
 
 ### Patch Changes
