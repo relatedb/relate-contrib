@@ -35,6 +35,7 @@ jobs:
           name: perf-reports
           path: |
             packages/web/reports/perf.json
+            packages/web/reports/perf-application.json
             packages/web/tests/baselines
           if-no-files-found: ignore
       - name: Report the failure as a GitHub issue

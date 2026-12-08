@@ -1,4 +1,5 @@
 // covers-app: FR-025, SC-007
+// @perf: a comparison of two timings, so the performance workflow runs it (pnpm test:perf); neither a merge nor a release waits for it
 import { generateGraph } from "../../fixtures/generate-graph.js";
 import { expect, test } from "./fixtures.js";
 import { openHarness, record } from "./helpers.js";
@@ -29,7 +30,7 @@ async function visit(page: import("@playwright/test").Page, kind: Kind, descript
 }
 
 for (const size of SIZES) {
-  test(`restoring an application store takes no longer than a content store of the same size (${size} nodes)`, async ({ page }, info) => {
+  test(`@perf restoring an application store takes no longer than a content store of the same size (${size} nodes)`, async ({ page }, info) => {
     test.setTimeout(300_000);
     const g = generateGraph(size, { id: `rest${size}`, revision: "r1", dataUrl: `/data/rest${size}.json` });
     await page.route(`**/data/rest${size}.json`, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(g.document) }));

@@ -5,6 +5,9 @@ const PORT = 5176;
 export default defineConfig({
   testDir: "tests/application/browser",
   testMatch: "**/*.spec.ts",
+  // the @perf tests run in the performance workflow (pnpm test:perf), not here
+  grep: process.env.REL_PERF ? /@perf/ : undefined,
+  grepInvert: process.env.REL_PERF ? undefined : /@perf/,
   timeout: 180_000,
   expect: { timeout: 30_000 },
   workers: 1,
