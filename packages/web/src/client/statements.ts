@@ -15,6 +15,13 @@ export interface StatementRecord {
 }
 
 export interface StatementEvent extends StatementRecord {
+  /** Unique within the client for its whole life (ADR-001 amendment 2026-12-07). The result of `query` and `run` carries the same. */
+  id: string;
+  /** The caller's `label`, or null; always null for the client's own statements and for subscription re-runs. */
+  label: string | null;
+  /** The graph state after this statement: the revision and the generation of the instance that ran it. */
+  revision: number;
+  generation: number;
   origin: Origin;
   /** `"low"` for a statement sent with `priority: "low"`; every other statement is `"normal"`. */
   priority: "normal" | "low";

@@ -12,8 +12,12 @@ export interface Held {
   paramsJson: string | null;
   timeoutMs: number | undefined;
   origin: Origin;
+  statementId: string;
+  label: string | null;
   resolve: (value: Envelope) => void;
   reject: (reason: GraphError) => void;
+  /** The bound on the hold (specs/016): a timer that sends the statement when it has waited this long. */
+  timer?: ReturnType<typeof setTimeout>;
   /** Told the request id when the statement is sent, so that a stop can reach it. */
   onSent?: (id: number | null) => void;
 }
@@ -38,7 +42,9 @@ export class Lane {
   }
 
   shift(): Held | undefined {
-    return this.held.shift();
+    const next = this.held.shift();
+    if (next?.timer !== undefined) clearTimeout(next.timer);
+    return next;
   }
 
   /** Remove one entry; false when it was already sent. */
@@ -46,6 +52,7 @@ export class Lane {
     const i = this.held.indexOf(entry);
     if (i < 0) return false;
     this.held.splice(i, 1);
+    if (entry.timer !== undefined) clearTimeout(entry.timer);
     return true;
   }
 
@@ -53,6 +60,9 @@ export class Lane {
   rejectAll(error: GraphError): void {
     const all = this.held;
     this.held = [];
-    for (const entry of all) entry.reject(error);
+    for (const entry of all) {
+      if (entry.timer !== undefined) clearTimeout(entry.timer);
+      entry.reject(error);
+    }
   }
 }

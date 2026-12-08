@@ -6,7 +6,7 @@
 
 **Derived From**: ADR-001 (design/adr/ADR-001-worker-hosting-profiles.md), amendment of 2026-12-07
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Implement ADR-001's 2026-12-07 amendment for the core package, from relatedb/relate-contrib#90, #91 and #92: a label and an id per statement, the revision and generation a result was produced at, and a cause on a statement lost to a worker replacement. All additive."
 
@@ -85,7 +85,7 @@ Calls without a label, code that ignores `id`, `revision` and `cause`, and every
 
 - A result field the engine's envelope already uses (`id`, `revision` or `generation`) is not overwritten; the spec's tests check the envelope for these names, and a collision is resolved by the client keeping the engine's value and the new value being available on the event.
 - Ids are unique within one client for its whole life, across worker replacements, so a tool that keeps ids across a replacement does not see one reused.
-- A held low-priority statement is given its `id` when it is sent, not while it is held; a `run` that returns before then returns the id it will use.
+- A statement is given its `id` when the call is accepted, not when it is sent, so a held low-priority statement and a `run` that returns before its statement is sent already have the id they will use.
 - A statement rejected before it reaches the worker (the client not ready, `failed`) has an `id` on its error when it was assigned one, and none otherwise.
 - Re-sending pending reads to the new instance after a replacement is not done in this change (see Assumptions).
 
@@ -121,7 +121,7 @@ Calls without a label, code that ignores `id`, `revision` and `cause`, and every
 - **SC-002**: For a scripted sequence of reads and writes whose replies interleave with `client.revision` reads, every result's `revision` equals the number of writes up to and including that statement, in 100 % of runs.
 - **SC-003**: For each of the four replacements, every statement in flight is rejected as `lost` with the matching `cause`, and none with a wrong or missing one.
 - **SC-004**: With no listener and none of the new fields read, the time of a fixed batch of statements is within measurement noise of a client without the feature, as in `specs/011` (SC-003), checked by the nightly performance run.
-- **SC-005**: Every existing suite of the core and of every adapter passes unchanged.
+- **SC-005**: Every existing suite of the core and of every adapter passes unchanged, with two deliberate exceptions: `tests/observability/unit/unchanged.test.ts` and `tests/browser/client.spec.ts` pinned the result as exactly the engine's envelope, which the amendment supersedes. They now check that every field the engine wrote is unchanged and that the three new fields are present.
 - **SC-006**: Every requirement and success criterion has at least one passing, tagged test (`covers-attr:`).
 
 ## Assumptions

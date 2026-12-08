@@ -245,6 +245,39 @@ A low statement is held by the client and sent to the worker only when no normal
 - **Timeouts.** A `timeoutMs` (and the visitor timeout of `run`) counts from when the statement is sent, not while it waits. When it fires it replaces the instance, which discards a graph held in memory; a tool that must not disturb the page sends no timeout. `stop` on a held `run` removes it without replacing the instance.
 - **Observing.** A low statement emits the `statement` event like any other, with `priority: "low"` (every statement carries `"normal"` or `"low"`), and moves `client.revision` if it writes. A worker replacement or `destroy` rejects held statements as it rejects pending ones.
 
+## Bounds on a statement call
+
+Two limits on a call have an explicit form. Both are optional; a page that uses neither sees no change.
+
+```ts
+const run = client.run(statement, null, { timeoutMs: null });   // no timeout, but stop() still works
+await client.query(window, null, { priority: "low", maxWaitMs: 2000 });   // held at most 2 s
+```
+
+- **No timeout.** `timeoutMs: null` means none. `run` replaces an omitted `timeoutMs` with the visitor timeout (10 s by default), so `null` is how a tool keeps `stop()` and drops the timeout; for `query`, which has no timeout unless given, `null` is the same as omitting it. A number keeps its meaning, including `0`; any other value is rejected. The client's `visitorTimeoutMs` option is unchanged.
+- **A bounded wait for the low lane.** `maxWaitMs` goes with `priority: "low"` (anything else is rejected). A low statement still held after that many milliseconds is sent as a normal statement arriving then would be: after what is already sent, before anything that arrives later. The bound counts from when the statement is held, so a statement waiting for the client to be ready spends none of it. The default stays unbounded.
+- **What promotion does not do.** A promoted statement cannot interrupt one already running, so it still waits for that one. Promotion is per statement: other held low statements stay held until their own bound, so a statement with a short bound can run before an earlier one with none. The `statement` event keeps `priority: "low"`. A stop, a worker replacement or `destroy` clears the bound.
+- **A bound is bounded delay, not no delay.** With continuous normal traffic, a promoted statement still delays the statements behind it by its whole duration.
+
+## Telling statements apart
+
+A tool that sends its own statements and also observes a client (a console, a profiler, a devtools panel) can attribute statements, relate a result to the graph, and tell why a statement was lost. All of it is optional, and a page that uses none of it sees no change.
+
+```ts
+const run = client.run(statement, null, { label: "devtools" });
+run.id;                              // known at once
+const result = await run.result;     // { ...the engine's envelope, id, revision, generation }
+client.on("statement", (e) => {
+  if (e.label === "devtools") return; // e.id, e.label, e.revision, e.generation on every statement
+});
+```
+
+- **A label and an id.** `query` and `run` accept `label`, a string of your choice. Every statement the client sends gets an `id`, a string unique within the client, including its own statements and subscription re-runs (their label is `null`). The `statement` event carries `id` and `label`; the result of `query` and `run` carries the same `id`, and `run` returns it at once.
+- **The revision a result was produced at.** The result and the `statement` event carry `revision` and `generation`: the graph state after that statement, taken in the order the worker ran the statements. A read reports the revision it read; a write reports the revision including itself. Reading `client.revision` after the reply may already include a later write. A field the engine's envelope already uses is never overwritten.
+- **The cause of a lost statement.** When the client replaces the worker, each statement it rejects with reason `lost` carries a `cause`: `"stopped"` (a `stop()` on a running statement), `"timeout"`, `"trap"` or `"worker-error"`, the same values as the `replaced` event. A `lost` that is not a replacement (the client destroyed, reset or restored) has no cause. The statement that was stopped or timed out keeps its own reason.
+
+A stop still replaces the worker, so the other statements in flight are rejected; the cause lets a caller tell why and retry what it can. Re-sending pending reads is not done.
+
 ## Observing a client
 
 A page, a test or a tool can see what a client does and what it is. Nothing here costs anything until it is used, and nothing changes for a client that does not use it.
