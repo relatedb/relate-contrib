@@ -220,7 +220,7 @@ const client = createClient({
   inspect: { store: "app-notes" }, // a name as listGraphs() gives it: app-<name> or rel-<id>
 });
 await client.query("MATCH (n) RETURN count(n) AS c");
-client.info; // { name: "app-notes", kind: "application", readOnly: true, engine: "1.4.0" }
+client.info; // { name: "app-notes", kind: "application", readOnly: true, engine: "1.6.0" }
 ```
 
 The client opens the store with the engine's read-only open. It does not seed, migrate or reset anything, and it does not read or write the catalog, so the store and its catalog entry are the same afterwards. It opens a store in any state, including one the owning application would refuse: a newer version, an interrupted seed or import, or no catalog entry. What the catalog says about a store (its state and version) is `listGraphs()`, called beside the client.
@@ -285,7 +285,7 @@ A page, a test or a tool can see what a client does and what it is. Nothing here
 ```ts
 client.on("statement", (s) => console.log(s.origin, s.write, s.ms, s.statement));
 client.on("revision", ({ revision, generation }) => refresh());
-client.info; // { name: "app-notes", kind: "application", readOnly: false, engine: "1.4.0" }, or null before the client is ready
+client.info; // { name: "app-notes", kind: "application", readOnly: false, engine: "1.6.0" }, or null before the client is ready
 ```
 
 **The `statement` event** fires once for each statement the worker runs: `{ statement, ms, error, stats, write, origin }`. `ms`, `error` and `stats` are what the engine reports for the statement. `origin` says why it ran: `query`, `run`, `subscription` (a re-run of a subscribed statement) or `internal` (the client's own load, seed, migration, import, and scoped add and drop). A listener added after the client became ready sees the statements that complete after it was added; to see the load, add the listener when you create the client.
