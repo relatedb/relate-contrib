@@ -1,5 +1,11 @@
 # @relate/contrib-nextjs
 
+## 0.1.7
+
+### Patch Changes
+
+- 9a8d8eb: Support the engine 1.6.0: the `@relate/relate-wasm` peer range is now `>=1.3.0 <1.7.0`, and the tests run against 1.6.0.
+
 ## 0.1.6
 
 ### Patch Changes
