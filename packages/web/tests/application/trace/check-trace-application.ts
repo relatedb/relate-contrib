@@ -69,7 +69,10 @@ if (!staticOnly) {
   }
   for (const [id, files] of tagged) {
     if (!required.has(id)) continue;
-    if (!files.every((f) => passing.get(f) !== false) || !files.some((f) => passing.get(f) === true)) notPassing.push(id);
+    // a file of @perf tests is run by the performance workflow, which no release or merge waits for: it must be tagged, not passing here
+    const perf = (f: string): boolean => /^\/\/ @perf/m.test(readFileSync(join(pkg, f), "utf8"));
+    const gated = files.filter((f) => !perf(f));
+    if (!gated.every((f) => passing.get(f) !== false) || (gated.length === files.length && !files.some((f) => passing.get(f) === true))) notPassing.push(id);
   }
 }
 
