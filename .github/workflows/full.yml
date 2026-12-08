@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false # every suite reports, so a failure names the suite and the others still finish
       matrix:
-        suite: [web, web-application, web-catalog, web-observability, web-inspect, web-lane, astro, next, observable, sveltekit, react-admin]
+        suite: [web, web-application, web-catalog, web-observability, web-inspect, web-lane, web-attribution, web-bounds, astro, next, observable, sveltekit, react-admin]
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
@@ -83,6 +83,8 @@ jobs:
             web-observability) scripts="test:observability-browsers" ;;
             web-inspect) scripts="test:inspect-browsers" ;;
             web-lane) scripts="test:lane-browsers" ;;
+            web-attribution) scripts="test:attribution-browsers" ;;
+            web-bounds) scripts="test:bounds-browsers" ;;
             react-admin) scripts="test:$suite-browsers" ;;
             *) scripts="test:$suite-browsers test:$suite-conformance" ;;
           esac
