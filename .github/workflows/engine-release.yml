@@ -34,13 +34,13 @@ jobs:
       versions: ${{ steps.find.outputs.versions }}
       legs: ${{ steps.find.outputs.legs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
           fetch-tags: true
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -74,7 +74,7 @@ jobs:
         version: ${{ fromJSON(needs.discover.outputs.versions) }}
         leg: ${{ fromJSON(needs.discover.outputs.legs) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
@@ -88,7 +88,7 @@ jobs:
         run: pnpm -r build
       - name: Run this leg's checks against this engine release
         run: pnpm exec tsx scripts/release/engine-run.ts "${{ matrix.version }}" --leg "${{ matrix.leg.id }}" --out leg-result.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: engine-leg-${{ matrix.version }}-${{ matrix.leg.id }}
@@ -108,24 +108,24 @@ jobs:
     permissions:
       contents: write # the tag that records the release as tested
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --filter . --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: engine-leg-${{ matrix.version }}-*
           path: legs
       - name: Join the legs into one result
         # fails, naming the legs, when one has no result: the release stays untested and the next poll tries again
         run: pnpm exec tsx scripts/release/merge-engine-results.ts "${{ matrix.version }}" --dir legs --out engine-results.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: engine-results-${{ matrix.version }}
           path: engine-results.json
@@ -149,16 +149,16 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --filter . --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: engine-results-${{ matrix.version }}
           path: results
@@ -194,17 +194,17 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --filter . --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: engine-results-*
           path: results

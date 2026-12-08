@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0 # the Next adapter's scope test reads commit ranges
@@ -44,7 +44,7 @@ jobs:
         if: always()
         shell: bash
         run: tar czf reports.tgz $(ls -d packages/*/reports demos/*/reports scripts/*/reports 2>/dev/null) 2>/dev/null || tar czf reports.tgz --files-from /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports-units
@@ -61,7 +61,7 @@ jobs:
         suite: [web, web-application, web-catalog, web-observability, web-inspect, web-lane, web-attribution, web-bounds, astro, next, observable, sveltekit, react-admin]
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
@@ -101,14 +101,14 @@ jobs:
         if: always()
         shell: bash
         run: tar czf reports.tgz $(ls -d packages/*/reports demos/*/reports 2>/dev/null) 2>/dev/null || tar czf reports.tgz --files-from /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports-browsers-${{ matrix.suite }}-${{ matrix.browser }}
           path: reports.tgz
           retention-days: 7
       - name: Keep the traces and screenshots of failed tests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: traces-${{ matrix.suite }}-${{ matrix.browser }}
@@ -127,7 +127,7 @@ jobs:
       matrix:
         suite: [web, astro, next, observable, sveltekit, react-admin, phaser]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           fetch-depth: 0
@@ -146,7 +146,7 @@ jobs:
         if: always()
         shell: bash
         run: tar czf reports.tgz $(ls -d packages/*/reports demos/*/reports 2>/dev/null) 2>/dev/null || tar czf reports.tgz --files-from /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports-packages-${{ matrix.suite }}
@@ -158,16 +158,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --filter . --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: reports-*
           path: downloaded
