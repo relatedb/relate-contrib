@@ -1,0 +1,1 @@
+Astro integration for [@relate/contrib-web](https://www.npmjs.com/package/@relate/contrib-web): it puts the embedded graph database into an Astro 7 static site. It serves graphs built from the site's content, carries small graphs inside pages, and ties each page's graph clients to the router.

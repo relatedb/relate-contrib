@@ -110,6 +110,7 @@ jobs:
             pnpm release:check-publishable
           fi
           pnpm release:check-engine-range
+          pnpm release:check-readmes --package "${{ matrix.package }}"
       # The browser, conformance and traceability checks are not run again here: the gate below asks whether `full` passed on this
       # exact commit (ADR-013 2.6).
       - name: The package's unit and clean-install package checks

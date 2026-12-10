@@ -1,0 +1,1 @@
+Next.js (app router) integration for [@relate/contrib-web](https://www.npmjs.com/package/@relate/contrib-web). It publishes graphs built from a site's content as static files, carries small graphs inside pages, and ties each graph's client to React components. Static export and the Node server are supported.

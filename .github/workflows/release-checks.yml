@@ -34,14 +34,20 @@ jobs:
         run: pnpm release:check-publishable
       - name: Engine ranges against the supported engine
         run: pnpm release:check-engine-range
+      - name: The generated READMEs match their sources
+        run: pnpm release:check-readmes
       - name: Recorded changes
         run: pnpm release:check-changes --base "origin/${{ github.base_ref || 'main' }}"
       - name: The scripts' own tests
         run: pnpm test:release
+      - name: The docs scripts' own tests
+        run: pnpm test:docs
       - name: The scripts' traceability (every id is tagged; the full workflow checks that the tests pass)
         if: github.ref == 'refs/heads/main'
         run: pnpm test:release-trace --static
       - name: Every requirement of the staged release has a tagged test
         run: pnpm test:staged-trace --static
+      - name: Every requirement of the documentation site has a tagged test
+        run: pnpm test:docs-trace --static
       - name: Every requirement of the direct publish has a tagged test
         run: pnpm test:direct-trace --static

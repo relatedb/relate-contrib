@@ -1,0 +1,1 @@
+Building blocks for a [Phaser](https://phaser.io) game that keeps its world in the embedded graph: a statement queue, a reply cache the frame loop reads, a throwaway client and a version watcher. Version 0.x: the interface is unstable until a second game has used it.

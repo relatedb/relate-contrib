@@ -1,0 +1,79 @@
+[
+  {
+    "package": "@relate/contrib-web",
+    "slug": "web",
+    "version": "0.1.8",
+    "engineRange": ">=1.3.0 <1.7.0",
+    "coreRange": null,
+    "framework": null,
+    "frameworkRange": null,
+    "testedAgainst": null,
+    "outOfRange": "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works."
+  },
+  {
+    "package": "@relate/contrib-astro",
+    "slug": "astro",
+    "version": "0.1.6",
+    "engineRange": ">=1.3.0 <1.7.0",
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "astro",
+    "frameworkRange": "^7.4.0",
+    "testedAgainst": "7.4.5",
+    "outOfRange": "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works."
+  },
+  {
+    "package": "@relate/contrib-nextjs",
+    "slug": "nextjs",
+    "version": "0.1.7",
+    "engineRange": ">=1.3.0 <1.7.0",
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "next",
+    "frameworkRange": "^16.0.0",
+    "testedAgainst": "16.4.5",
+    "outOfRange": "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works."
+  },
+  {
+    "package": "@relate/contrib-observable",
+    "slug": "observable",
+    "version": "0.1.6",
+    "engineRange": ">=1.3.0 <1.7.0",
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "@observablehq/framework",
+    "frameworkRange": "^1.13.0",
+    "testedAgainst": "1.13.4",
+    "outOfRange": "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works."
+  },
+  {
+    "package": "@relate/contrib-phaser",
+    "slug": "phaser",
+    "version": "0.1.2",
+    "engineRange": null,
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "phaser",
+    "frameworkRange": "^4.0.0",
+    "testedAgainst": "4.2.1",
+    "outOfRange": "The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks."
+  },
+  {
+    "package": "@relate/contrib-react-admin",
+    "slug": "react-admin",
+    "version": "0.1.2",
+    "engineRange": null,
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "react-admin",
+    "frameworkRange": "^5.0.0",
+    "testedAgainst": "5.15.6",
+    "outOfRange": "The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks."
+  },
+  {
+    "package": "@relate/contrib-sveltekit",
+    "slug": "sveltekit",
+    "version": "0.1.6",
+    "engineRange": ">=1.3.0 <1.7.0",
+    "coreRange": ">=0.0.0 <1.0.0",
+    "framework": "@sveltejs/kit",
+    "frameworkRange": "^3.0.0",
+    "testedAgainst": "3.1.1",
+    "outOfRange": "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works."
+  }
+]
