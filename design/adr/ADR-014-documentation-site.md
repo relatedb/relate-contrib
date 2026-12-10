@@ -26,7 +26,7 @@ The site is an Astro 7 project in a new directory, `docs-site/`, a private packa
 
 Its content is: a landing page that names the packages and sends a visitor to the one for their framework; a getting-started per framework (Astro, Next.js, SvelteKit, Observable Framework, react-admin, Phaser) and for the core; the core's client reference; each package's options reference; the support matrix (2.4); and links to runnable examples (the demos and the conformance sites). Each package's section is its own entry in the site, with its guides and reference kept next to the package's code in `packages/<name>/docs/`, so a change to a package and its documentation are one reviewed change.
 
-The site is built with a configurable base path, because the hosting address is not fixed (see 5). Full-text search is a static index produced when the site builds, so it needs no server and works on GitHub Pages. Pagefind is the recommended tool. Graph-backed search is a later increment (2.7).
+The site is built with a configurable base path, because the hosting address is not fixed (see 5). Full-text search is a static index produced when the site builds, so it needs no server and works on GitHub Pages. Pagefind is the recommended tool. Querying the index needs script; the package index and the sitemap are the route for a visitor without it. Graph-backed search is a later increment (2.7).
 
 ### 2.2 Visual language copied from the main website
 
@@ -38,7 +38,7 @@ The page shell follows the main website's base layout: a head with search-engine
 
 ### 2.3 Navigation
 
-The first shape of navigation is: the packages (a section each), the guides by framework, the support matrix, the examples, and a link back to the main website. The header links to the main website's home. The shape is expected to change with use, and no part of it is fixed here beyond the link back. The site is separate from the main website: the main website links to it, and each package's `homepage` and the repository's own presentation (description, topics, homepage URL) point at it once it exists. The main website's `/projects/` page lists repositories discovered by the `relate` topic plus manual curation, and this whole repository appears there as one entry. The packages are not listed individually.
+The first shape of navigation is: the packages (a section each), the guides by framework, the support matrix, the examples, and a link back to the main website. The header links to the main website's home. The shape is expected to change with use, and no part of it is fixed here beyond the link back. The site is separate from the main website: the main website links to it, and each package's `homepage` and the repository's own presentation (description, topics, homepage URL) point at it once it exists. The main website's maintainers list repositories that carry the `relate` topic, and curate the list by hand, so this repository appears on its `/projects/` page as one entry. The decision does not depend on that arrangement. The packages are not listed individually.
 
 ### 2.4 Generated content
 
@@ -49,19 +49,23 @@ Two things are generated from each package's manifest, in a script under `script
 
 ### 2.5 Versioning and publishing
 
-The site shows, for each package, the section for its newest release and for the newest release of its previous minor version. Older documentation is readable in the repository at the release tag, and each package page links to the section for its own version.
+The site shows, for each package, the section for its newest release and for the newest release of its previous minor version. Below 1.0 a "minor" is the `0.x` number, so a package with only `0.1.*` releases shows its newest release alone until a `0.2` exists. Older documentation is readable in the repository at the release tag, and each package page links to the section for its own version.
 
-A package's section is assembled from the package's `docs/` directory at the release tag. The site's own source (layout, landing page, cross-package guides, tokens) is taken from the main branch.
+A package's section is assembled from the package's `docs/` directory at the release tag. The site's own source (layout, landing page, cross-package guides, tokens, and the components a section may use) is taken from the main branch. No release tag carries a `docs/` directory yet, so a package whose newest release has none has its section built from the main branch and labelled "unreleased", until the package is released with a `docs/` directory. The generated README on its npm page serves meanwhile.
 
-A documentation workflow builds and publishes the site in two cases: when the site's source changes on the main branch, and after each release is verified, by the `after-release` workflow that already confirms public versions and creates the GitHub Release. The documentation workflow is not part of the release gate. A failure files a tracking issue through the existing failure-report action and never blocks, delays or reverses a package release.
+A section is Markdown with a small front matter (a title and an order). It may use only the site components named in a list the site publishes, and that list is versioned with the site, so a section from an older tag keeps working when the site's components change. A section that fails to assemble from its tag is reported, and the last good section stays in the published site.
+
+A documentation workflow builds and publishes the site in two cases: when the site's source changes on the main branch, and after a release is verified. The after-release workflow, which runs hourly and confirms that a released version is public and creates its GitHub Release, dispatches the documentation workflow only when it has newly verified a release, handing over the package and tag. A release's documentation therefore appears within about an hour of the release. This adds a dispatch to the after-release workflow and so amends ADR-013.
+
+The documentation workflow is not part of the release gate. A failure files a tracking issue through the failure-report action (the repository's action that opens or updates an issue when a workflow fails) and never blocks, delays or reverses a package release.
 
 ### 2.6 Routing questions and bugs
 
-The repository gets two issue forms, a bug report and a feature request. Each requires a package, chosen from a list, and a version. A small workflow applies the label `pkg:<name>` (for example `pkg:astro`) when an issue opens, from the chosen package. The labels are created for the seven packages. Discussions and a security contact are not offered for now. Whether a question form is included is open (see 5).
+The repository gets two issue forms, a bug report and a feature request. Each requires a package, chosen from a list, and a version. A small workflow applies the label `pkg:<name>` (for example `pkg:astro`) when an issue opens, from the chosen package. The labels are created for the seven packages. The workflow reads the chosen package only as a value from a fixed list and never interpolates an issue's text into a command. Discussions and a security contact are not offered for now. Whether a question form is included is open (see 5).
 
 ### 2.7 The site uses the Astro adapter, as an enhancement
 
-The site uses `@relate/contrib-astro` where it adds value, built from the main branch of the workspace. Every graph feature is progressive enhancement: pages read and navigate with real links and no script, and a failure of the engine or its worker leaves the page intact.
+The site uses `@relate/contrib-astro` where it adds value, built from the main branch of the workspace, so it may run an adapter version newer than the newest release. Every graph feature is progressive enhancement: pages read and navigate with real links and no script, and a failure of the engine or its worker leaves the page intact.
 
 It proceeds in two steps. First the plain site: the landing page, the guides, the generated matrix and the package sections. Then graph features, one at a time:
 
@@ -73,13 +77,14 @@ Friction found while using the adapter is recorded as an issue with a label for 
 
 ## 3. Alternatives Considered
 
-- **A documentation theme (Starlight).** Starlight 0.43.2 supports Astro 7 (it peers on `astro ^7.2.10`, checked 2026-12-10), so compatibility does not rule it out. Rejected for now: the theme's look would have to be bent to the main website's tokens, its versioning does not map to two minor versions kept per independently released package, and the generated matrix and package pages fit a custom layout directly. A theme remains an option if the maintenance of the layout outweighs these.
+- **A documentation theme (Starlight).** Starlight 0.43.2 supports Astro 7 (it peers on `astro ^7.2.10`, checked 2026-12-10), so compatibility does not rule it out. Rejected for now: the theme's look would have to be bent to the main website's tokens, it has no built-in versioning, so the two-minor window would be our own work either way, and the generated matrix and package pages fit a custom layout directly. A theme remains an option if the maintenance of the layout outweighs these.
 - **A generator other than Astro (Docusaurus, VitePress).** Rejected: the site could not use the Astro adapter, which removes the dogfooding exercise, and it would share neither a language nor a version with the main website.
 - **Sharing the tokens as a package now.** Rejected: it needs a published or workspace-shared package and a release path for it before the first page exists. Copying with a stated origin lets the site start, and the names are kept for a later move to a package.
 - **Publishing the documentation inside the release workflow as a gate.** Rejected: a documentation failure would block a package release, and the release workflow would need the site's build tools.
 - **Building the whole site from the main branch.** Rejected: unreleased changes to a package would appear in its section, so the page would describe a version that no one can install.
 - **Building every package's section from every release.** Rejected: seven independently released packages make the version list and the build time grow without bound. Two minors are kept, and older documentation is at the tag.
 - **One issue form per package and per kind.** Rejected: fourteen forms crowd GitHub's issue chooser. A package list in two forms, with a label applied from the choice, gives the same routing.
+- **Generating the README at pack time and not committing it.** Rejected: GitHub's view of a package would show no README, and a reviewer could not see the effect of a manifest change on the page in the diff. The cost is the check that the committed file matches.
 - **Generated blocks inside hand-written READMEs.** Rejected: it mixes generated and written text in one file, and a hand edit inside a generated region is lost without warning.
 
 ## 4. Consequences
@@ -89,7 +94,8 @@ Friction found while using the adapter is recorded as an issue with a label for 
 - The release gains one check that can block a release: the committed README must equal the generated one. A package whose docs build fails does not block its release.
 - The copied tokens and fonts can drift from the main website's. Names are unchanged so drift is visible in a diff, and the origin comment records the commit.
 - Assembling sections from release tags means the site build reads more than one commit. A section that fails to assemble from a tag is reported, and the previous good section is kept in the published site.
-- The site's first graph features make it the adapter's first long-lived consumer inside the project, so its friction will arrive as issues against the adapter.
+- The site is a long-lived consumer of the adapter, so friction found there arrives as issues against the adapter.
+- Follow-up work: `docs/releasing.md` and the release checks describe the new README check; the after-release workflow gains the dispatch (an ADR-013 amendment); the Pages deployment needs its own permissions and environment; the labelling workflow needs `issues: write` and runs on untrusted issue text (2.6). The site, the generation and the workflows are specified and built through Spec Kit, one specification for the plain site and the generation, one for the release and issue workflows, and one per graph feature.
 - A visitor crosses between two sites (the main website and this one) by a link. Documentation keeps each package's release cadence in exchange.
 
 ## 5. Open Items for the Maintainers
