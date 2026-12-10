@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: The package this is about. It sets the `pkg:` label.
+      options:
+        - "@relate/contrib-web"
+        - "@relate/contrib-astro"
+        - "@relate/contrib-nextjs"
+        - "@relate/contrib-observable"
+        - "@relate/contrib-sveltekit"
+        - "@relate/contrib-react-admin"
+        - "@relate/contrib-phaser"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The package version, for example 0.1.8.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe what happens, what you expected, and the smallest steps that show it.
+    validations:
+      required: true

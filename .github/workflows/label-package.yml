@@ -1,0 +1,44 @@
+# Applies the label `pkg:<name>` to a new issue, from the package its issue form names (ADR-014 2.6). The issue's text is read as data
+# from an environment variable and matched against a fixed list; it is never part of a command. The labels are created if missing.
+name: label-package
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # to create the labels and label the issue
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter .
+      - name: Label the issue with its package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          for p in web astro nextjs observable sveltekit react-admin phaser; do
+            gh label create "pkg:$p" --description "The @relate/contrib-$p package" --color 1d76db --force
+          done
+          label=$(pnpm --silent exec tsx scripts/docs/package-label.ts)
+          if [ -n "$label" ]; then
+            gh issue edit "$ISSUE_NUMBER" --add-label "$label"
+          else
+            echo "no package named; nothing to label"
+          fi

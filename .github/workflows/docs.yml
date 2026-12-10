@@ -1,0 +1,135 @@
+# The documentation site (ADR-014 2.5, 2.6): built and published to GitHub Pages when the site's source or a package's docs change on
+# main, and when the after-release workflow has newly verified a release (it dispatches this workflow with the package and tag). The
+# sections of the packages' releases are assembled from the release tags; a section that fails to assemble is reported and the last
+# good one, restored from the cache, stays in the site. This workflow is not part of the release gate: a failure files a tracking
+# issue and never blocks, delays or reverses a package release.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs-site/**"
+      - "scripts/docs/**"
+      - "packages/*/docs/**"
+      - "packages/*/package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: The package whose release was verified (set by the after-release workflow; informational)
+        required: false
+      tag:
+        description: The release tag that was verified (set by the after-release workflow; informational)
+        required: false
+
+concurrency:
+  group: docs-pages
+  cancel-in-progress: false # a deployment that has started finishes
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      assembly-failures: ${{ steps.failures.outputs.has }}
+    env:
+      RELEASE_PACKAGE: ${{ inputs.package }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          fetch-depth: 0
+          fetch-tags: true # the sections are assembled from the release tags
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter . --filter @relate/contrib-docs-site...
+      - name: Restore the last good sections
+        uses: actions/cache@v6
+        with:
+          path: docs-site/.sections
+          key: docs-sections-${{ github.run_id }}
+          restore-keys: docs-sections-
+      - name: Note the release that triggered this run
+        if: env.RELEASE_TAG != ''
+        run: echo "Documentation for ${RELEASE_PACKAGE} at ${RELEASE_TAG}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Assemble the sections
+        run: pnpm docs:assemble
+      - name: Build the site
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
+        run: pnpm --filter @relate/contrib-docs-site exec astro build
+      - name: Sections that failed to assemble
+        id: failures
+        run: |
+          body=$(pnpm --silent exec tsx scripts/docs/failure-body.ts)
+          if [ -n "$body" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs-site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # to deploy to GitHub Pages
+      id-token: write # to verify the deployment's origin
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  report:
+    needs: [build, deploy]
+    if: failure() || needs.build.outputs.assembly-failures == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # the tracking issue
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter .
+      - name: Describe the failure
+        id: describe
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "body<<EOF_BODY"
+            echo "The documentation workflow did not finish cleanly: build ${BUILD_RESULT}, deploy ${DEPLOY_RESULT}. Run: ${RUN_URL}"
+            echo
+            echo "A package release is not affected; this workflow is not part of the release gate."
+            echo "EOF_BODY"
+          } >> "$GITHUB_OUTPUT"
+      - name: Open or comment on the tracking issue
+        uses: ./.github/actions/report-failure
+        with:
+          title: The documentation site did not publish cleanly
+          label: docs-publish
+          description: The documentation workflow failed or a section did not assemble
+          body: ${{ steps.describe.outputs.body }}

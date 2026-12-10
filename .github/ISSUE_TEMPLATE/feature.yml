@@ -1,0 +1,33 @@
+name: Feature request
+description: Something a package should do
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: The package this is about. It sets the `pkg:` label.
+      options:
+        - "@relate/contrib-web"
+        - "@relate/contrib-astro"
+        - "@relate/contrib-nextjs"
+        - "@relate/contrib-observable"
+        - "@relate/contrib-sveltekit"
+        - "@relate/contrib-react-admin"
+        - "@relate/contrib-phaser"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The package version, for example 0.1.8.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe what you want to do and what stops you now.
+    validations:
+      required: true
