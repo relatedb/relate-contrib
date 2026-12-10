@@ -3,6 +3,7 @@ id: ADR-014
 title: The documentation site for the published packages
 status: accepted
 rfcs: [RFC-010]
+specs: [specs/018-docs-site]
 created: 2026-12-10
 ---
 
