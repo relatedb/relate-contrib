@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { build, exists, links, siteRoot, type Built } from "./helpers/build.js";
+import { build, exists, links, scripts, withoutScripts, siteRoot, type Built } from "./helpers/build.js";
 
 const SLUGS = ["web", "astro", "nextjs", "observable", "sveltekit", "react-admin", "phaser"];
 let root: Built;
@@ -88,7 +88,7 @@ describe("the pages", () => {
 
   it("read with no script: the content and every navigation link are in the HTML", () => {
     for (const [path, html] of root.pages) {
-      const text = html.replace(/<script\b[\s\S]*?<\/script>/g, "");
+      const text = withoutScripts(html);
       expect(text, path).toContain("<main");
       expect(/<nav[\s\S]*?<a href=/.test(text), path).toBe(true);
     }
@@ -116,8 +116,7 @@ describe("script", () => {
   it("is only the theme choice; nothing fetches or runs the engine", () => {
     const html = root.pages.get("/")!;
     // the page's scripts are the theme choice and nothing else
-    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]! + m[0]);
-    for (const s of scripts) expect(/localStorage|theme/i.test(s), s.slice(0, 80)).toBe(true);
+    for (const s of scripts(html)) expect(/localStorage|theme/i.test(s.text), s.text.slice(0, 80)).toBe(true);
     expect(html).not.toMatch(/relate_bg|relate-wasm|new Worker/);
   });
 });

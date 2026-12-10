@@ -39,9 +39,23 @@ export function build(base: string): Built {
   return built;
 }
 
+const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+
+/** The page's script elements (any case, any attributes). */
+export function scripts(html: string): { body: string; text: string }[] {
+  return [...html.matchAll(SCRIPT)].map((m) => ({ body: m[0].replace(/^<script\b[^>]*>/i, "").replace(/<\/script\s*>$/i, ""), text: m[0] }));
+}
+
+/** The page with its script elements removed, repeated until none is left. */
+export function withoutScripts(html: string): string {
+  let out = html;
+  for (let prev = ""; prev !== out; ) { prev = out; out = out.replace(SCRIPT, ""); }
+  return out;
+}
+
 /** The internal link targets of a page: every href and src that starts with "/" or is relative, minus anchors, query strings and externals. */
 export function links(html: string): string[] {
-  const body = html.replace(/<script\b[\s\S]*?<\/script>/g, "");
+  const body = withoutScripts(html);
   return [...body.matchAll(/\b(?:href|src)="([^"#?]*)[^"]*"/g)].map((m) => m[1]!).filter((u) => u && !/^[a-z][a-z0-9+.-]*:/i.test(u));
 }
 
