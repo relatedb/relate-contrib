@@ -1,0 +1,2 @@
+# A question arrives as one of the two forms or as a blank issue; there are no Discussions and no security contact for now (ADR-014 2.6).
+blank_issues_enabled: true

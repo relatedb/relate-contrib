@@ -173,3 +173,6 @@ Amends the 2026-11-30 amendment, 2.6 and 4. The administrator's version tag stay
 
 Implemented in specs/017-direct-publish (2026-12-08).
 
+### Amendment 2026-12-10: the after-release workflow starts the documentation workflow
+
+Amends the after-release workflow of the 2026-11-30 amendment, as ADR-014 2.5 foresaw. A run that has newly verified a version, so that it creates that version's GitHub Release, starts the `docs` workflow for it, passing the package and tag. The new job has only the permission to start workflows (`actions: write`) and runs after the reconcile job; the reconcile job's own permissions are unchanged. The documentation workflow is not a release gate: a failure files its own issue and never blocks, delays or reverses a release, and no release workflow depends on it. Implemented in `.github/workflows/after-release.yml` and `.github/workflows/docs.yml`.

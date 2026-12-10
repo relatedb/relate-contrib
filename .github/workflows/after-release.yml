@@ -26,6 +26,7 @@ jobs:
       issues: write # the blog and tracking issues
     outputs:
       failures: ${{ steps.run.outputs.failures }}
+      created: ${{ steps.run.outputs.created }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,6 +49,7 @@ jobs:
           result=$(pnpm exec tsx scripts/release/after-release.ts --json)
           echo "$result" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "failures=$(printf '%s' "$result" | node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).failures))")" >> "$GITHUB_OUTPUT"
+          echo "created=$(printf '%s' "$result" | node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).created))")" >> "$GITHUB_OUTPUT"
 
   report:
     needs: reconcile
@@ -71,3 +73,28 @@ jobs:
           label: release-verification
           description: A public version that does not match the repository
           body: ${{ matrix.failure.body }}
+
+  # A release that this run newly verified has documentation to publish (ADR-014 2.5, an amendment of ADR-013). The docs workflow is
+  # started once per such release with the package and tag; it is not a gate, so a failure here or there never touches the release.
+  docs:
+    needs: reconcile
+    if: needs.reconcile.outputs.created != '[]' && needs.reconcile.outputs.created != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to start the docs workflow
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.reconcile.outputs.created) }}
+    steps:
+      - name: Start the docs workflow for this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ matrix.tag }}
+        run: |
+          set -euo pipefail
+          # the tag is "<package name>@<version>" (for example @relate/contrib-astro@0.1.6)
+          package="${RELEASE_TAG%@*}"
+          gh workflow run docs.yml --ref main -f "package=${package}" -f "tag=${RELEASE_TAG}"

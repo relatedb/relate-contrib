@@ -58,6 +58,16 @@ The **after-release** workflow runs hourly and by hand. Approval happens at the 
 
 A failed check opens an issue titled `Release <tag> failed verification` (label `release-verification`), or comments on the open one, and creates no Release; the next run tries again. A tag whose version is still not public seven days after the tag gets one comment on the issue `Releases awaiting approval` (label `release-awaiting-approval`): the reviewer's approval was not given, or the run failed. A run that finds nothing to do changes nothing.
 
+A run that newly verified one or more versions then starts the **docs** workflow once for each, with the package and tag (the `docs` job of `after-release`, which has only `actions: write`). The documentation is not part of the release gate: it never blocks or reverses a release, and its failures are tracked on their own issue (see "The documentation site").
+
+## The documentation site
+
+The **docs** workflow builds the site in `docs-site/` and publishes it to GitHub Pages. It runs when the site's source or a package's `docs/` directory changes on `main`, when the after-release workflow dispatches it for a newly verified version, and by hand. It assembles each package's sections from the release tags (the newest release and the newest of the previous minor), restores the last good sections from the cache so that a section that fails to assemble keeps its previous version, and builds with the base path `/<repository name>/`.
+
+A failed run, or a section that failed to assemble, opens an issue titled `The documentation site did not publish cleanly` (label `docs-publish`), or comments on the open one. Nothing about a package release waits on it.
+
+Issues are routed by the issue forms (`.github/ISSUE_TEMPLATE/`, a bug report and a feature request, each requiring a package and a version). The **label-package** workflow applies `pkg:<name>` from the package chosen in the form; it reads the issue's text only as data and matches it against the fixed list of packages.
+
 ## Staged publishing, kept for a later lane
 
 The first releases (2026-12-03, five packages; 2026-12-08, the core) were **staged**: the registry held each version privately until a maintainer approved it with two-factor authentication (`npm stage approve <stage-id>`, or the package's "Staged Packages" tab). That second approval, outside the repository, was dropped on 2026-12-08 for the reviewer's approval above. `scripts/release/stage-publish.ts` and the registry's staged-publishing permission (`--allow-stage-publish`) are kept for a lane that proposes releases without a person's tag, such as an automatic release that follows each upstream engine release; there the registry approval would be the only human step. The release workflow does not call them. What the staged releases showed about the registry:
@@ -78,6 +88,8 @@ An administrator of the repository sets these on GitHub and on the registry. Not
 - **Environment `engine-release-approval`**: required reviewers (see below).
 - **Repository variable `PUBLISHING_ENABLED`**: `true` once the first releases are done and the maintainers want tag pushes to publish. Unset or any other value makes every run a rehearsal.
 - **Each package's trusted publisher on the registry**: repository `relatedb/relate-contrib`, workflow `release.yml`, environment `npm-publish`, and **direct publishing allowed**, which the release workflow needs (the package's trusted-publisher page, its allowed actions; a configuration made only for staging, `--allow-stage-publish`, does not allow it, and the publish then fails with the registry's message). Staged publishing may stay allowed for the later lane. Added after a package's first release (above); change it for each package once.
+- **GitHub Pages**: Settings, Pages, Source "GitHub Actions". The first run of the docs workflow creates the `github-pages` environment; its default rule (deploy from `main`) is right. The site is then at `https://relatedb.github.io/relate-contrib/`.
+- **The repository's own details** (once the site is live): its description, topics and homepage URL point at the site (ADR-014 2.7).
 - **Repository variable `PEER_WAIT_MINUTES`** (optional): how long a dependent's release waits for its peers; 180 if unset.
 
 ## Every engine release is tested
