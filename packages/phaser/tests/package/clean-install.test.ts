@@ -117,12 +117,14 @@ describe("the packed package in a clean project", () => {
     expect(() => run("pnpm", ["exec", "tsc", "-p", "tsconfig.json"], consumer)).not.toThrow();
   });
 
-  it("has a README with the example, what stays in the game, and the limits of the first release", () => {
-    expect(readme).toContain("## What stays in your game");
-    expect(readme).toContain("## Limits of the first release");
-    expect(readme).toMatch(/Unstable below 1\.0/);
-    expect(readme).toMatch(/Statements\.\*\* The package ships none/);
-    expect(readme).toMatch(/not enforce it/);
+  it("has a generated README with the example, and the documentation keeps what stays in the game and the limits of the first release", () => {
+    expect(readme).toContain("## Example");
+    const docs = readdirSync(join(pkg, "docs")).map((f) => readFileSync(join(pkg, "docs", f), "utf8")).join("\n");
+    expect(docs).toContain("## What stays in your game");
+    expect(docs).toContain("## Limits of the first release");
+    expect(docs).toMatch(/Unstable below 1\.0/);
+    expect(docs).toMatch(/Statements\.\*\* The package ships none/);
+    expect(docs).toMatch(/not enforce it/);
     expect(example).toContain("cache.act");
   });
 });
