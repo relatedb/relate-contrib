@@ -49,6 +49,10 @@ th, td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: 
 .legal-copy a { color: inherit; text-underline-offset: 3px; }
 .legal-copy a:hover { color: var(--fg); }
 .social { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg); }
+.themesw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.themesw button { width: 44px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: var(--fg-muted); cursor: pointer; padding: 0; transition: background-color .15s, color .15s; }
+.themesw button:hover { color: var(--fg); }
+.themesw button[aria-pressed="true"] { background: var(--surface-3); color: var(--fg); }
 @media (max-width: 900px) {
   .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fcell:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }

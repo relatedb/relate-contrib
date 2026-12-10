@@ -58,8 +58,8 @@ describe("theme", () => {
     expect(run("dark")).toBe("dark");
     expect(run(null)).toBeUndefined();
     expect(run("purple")).toBeUndefined();
-    const header = readFileSync(join(siteRoot, "src/components/Header.astro"), "utf8");
-    expect(header).toContain('localStorage.setItem("theme"');
+    const picker = readFileSync(join(siteRoot, "src/components/ThemeSwitch.astro"), "utf8");
+    expect(picker).toContain("localStorage.setItem('theme'");
   });
 });
 
