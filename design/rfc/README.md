@@ -72,4 +72,4 @@ Use `/rfc-review` before moving a draft to `review`/`accepted`.
 | [RFC-007](RFC-007-client-graph-catalog.md) | The Client-Side Graph Catalog | accepted | ADR-010 |
 | [RFC-008](RFC-008-phaser-integration-package.md) | A Shared Package for Using the Engine from Phaser Games | draft | ADR-012 |
 | [RFC-009](RFC-009-publishing-and-engine-sync.md) | Publishing the Packages and Keeping Them in Step with the Engine | draft | ADR-013 |
-| [RFC-010](RFC-010-package-docs-and-support.md) | Finding, Learning and Getting Help with the Published Packages | draft | — |
+| [RFC-010](RFC-010-package-docs-and-support.md) | Finding, Learning and Getting Help with the Published Packages | review | — |
