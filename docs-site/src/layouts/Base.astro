@@ -34,7 +34,7 @@ const fontCss = `
     <script is:inline>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
     <slot name="head" />
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     {chrome === "section" ? <slot name="header"><Header /></slot> : <Header />}
     <div class="wrap"><div id="search"></div></div>

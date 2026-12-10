@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "cd .. && tsx scripts/docs/assemble.ts && cd docs-site && astro dev --port 4321",
     "build": "cd .. && tsx scripts/docs/assemble.ts && cd docs-site && astro build && pagefind --site dist",
     "build:subpath": "DOCS_BASE=/relate-contrib/ pnpm build",
     "test": "vitest run --reporter=default --reporter=json --outputFile.json=reports/vitest.json"
