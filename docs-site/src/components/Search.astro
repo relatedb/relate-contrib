@@ -1,0 +1,35 @@
+---
+import { href } from "../lib/site.ts";
+---
+<button class="btn" type="button" id="search-open" hidden>Search</button>
+<noscript><a href={href("sitemap/")}>Search needs script: see the sitemap</a></noscript>
+<script>
+  // Pagefind's index is built with the site; its UI loads only when the visitor opens search (FR-009).
+  const open = document.getElementById("search-open") as HTMLButtonElement;
+  const base = document.documentElement.dataset.base ?? "/";
+  open.hidden = false;
+  let loaded = false;
+  open.addEventListener("click", async () => {
+    const box = document.getElementById("search")!;
+    box.classList.toggle("on");
+    if (loaded || !box.classList.contains("on")) return;
+    loaded = true;
+    try {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = `${base}pagefind/pagefind-ui.css`;
+      document.head.append(css);
+      await new Promise<void>((ok, bad) => {
+        const s = document.createElement("script");
+        s.src = `${base}pagefind/pagefind-ui.js`;
+        s.onload = () => ok();
+        s.onerror = () => bad(new Error("no search index"));
+        document.head.append(s);
+      });
+      // @ts-expect-error PagefindUI is defined by the script just loaded
+      new PagefindUI({ element: "#search", showSubResults: true, baseUrl: base });
+    } catch {
+      box.textContent = "Search is not available; use the package index or the sitemap.";
+    }
+  });
+</script>

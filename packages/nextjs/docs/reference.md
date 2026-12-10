@@ -1,5 +1,5 @@
 ---
-title: @relate/contrib-nextjs reference
+title: "@relate/contrib-nextjs reference"
 order: 2
 ---
 
@@ -7,7 +7,7 @@ order: 2
 
 Next.js (app router) integration for `@relate/contrib-web`. It publishes graphs built from a site's content as revision-named static files, carries small graphs inside pages, and ties each graph's client to React components. The core does the rest: the worker, loading, faults, status.
 
-Implements [ADR-005](../../design/adr/ADR-005-next-adapter.md). Needs Next 16, React 19, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). Static export and the Node server are supported; the pages router, edge and serverless runtimes are not.
+Implements [ADR-005](https://github.com/relatedb/relate-contrib/blob/main/design/adr/ADR-005-next-adapter.md). Needs Next 16, React 19, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). Static export and the Node server are supported; the pages router, edge and serverless runtimes are not.
 
 ## Rules worth knowing
 

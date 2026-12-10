@@ -1,11 +1,11 @@
 ---
-title: @relate/contrib-astro reference
+title: "@relate/contrib-astro reference"
 order: 2
 ---
 
 ## Overview
 
-Astro integration for [`@relate/contrib-web`](../web/README.md): it puts the embedded
+Astro integration for [`@relate/contrib-web`](https://www.npmjs.com/package/@relate/contrib-web): it puts the embedded
 graph database into an Astro 7 static site. It serves graphs built from the site's content, carries small graphs inside
 pages, and ties each page's graph clients to the router's arrival and departure. Instances, faults, loading and
 navigation profiles are the core's; this package only wires them into Astro. Decisions: `design/adr/ADR-004-astro-adapter.md`.

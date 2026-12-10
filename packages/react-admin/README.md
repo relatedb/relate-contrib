@@ -42,7 +42,7 @@ The engine is reached through the core, so the engine range is the core's row. A
 
 ## Documentation and help
 
-- Documentation: https://relatedb.github.io/relate-contrib/packages/react-admin/
+- Documentation: https://relatedb.github.io/relate-contrib/packages/react-admin/0.1.2/
 - Examples: https://relatedb.github.io/relate-contrib/examples/
 - Changelog: https://github.com/relatedb/relate-contrib/blob/main/packages/react-admin/CHANGELOG.md
 - Questions and bugs: https://github.com/relatedb/relate-contrib/issues/new?labels=pkg%3Areact-admin

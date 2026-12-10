@@ -1,17 +1,17 @@
 ---
-title: @relate/contrib-react-admin reference
+title: "@relate/contrib-react-admin reference"
 order: 2
 ---
 
 ## Overview
 
-A [react-admin](https://marmelab.com/react-admin/) data provider over a client of [`@relate/contrib-web`](../web/README.md): lists with sorting,
+A [react-admin](https://marmelab.com/react-admin/) data provider over a client of [`@relate/contrib-web`](https://www.npmjs.com/package/@relate/contrib-web): lists with sorting,
 filters and paging, records with references, and writes, all as parameterised statements over the embedded graph. A team that
 declares its resources gets react-admin's lists, filters, edit forms and relation pickers over a graph, with no server.
 
 The package holds no interface components and no hosting code. It works over any client of the core (`createClient`,
 `createSiteClient`, or an adapter's helper). The decisions are in `design/adr/ADR-008`; the specification is
-`specs/008-react-admin-provider/`; a runnable use is [`demos/react-admin`](../../demos/react-admin/README.md).
+`specs/008-react-admin-provider/`; a runnable use is [`demos/react-admin`](https://github.com/relatedb/relate-contrib/blob/main/demos/react-admin/README.md).
 
 ## Reads
 
@@ -71,7 +71,7 @@ replaces a crashed worker itself.
 
 ## Figures
 
-[`figures.json`](figures.json) records what was measured, each as a single run on one machine (Apple silicon, Node 24) with its method:
+[`figures.json`](https://github.com/relatedb/relate-contrib/blob/main/packages/react-admin/figures.json) records what was measured, each as a single run on one machine (Apple silicon, Node 24) with its method:
 
 - **Statements.** Once the constraints exist a list costs two statements (the page and the count) and a lookup by `id` one; the first call
   of a provider over three resources adds three constraint statements.

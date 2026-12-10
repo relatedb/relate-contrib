@@ -40,7 +40,7 @@ A version outside a range is not covered by the release checks: installing it ma
 
 ## Documentation and help
 
-- Documentation: https://relatedb.github.io/relate-contrib/packages/astro/
+- Documentation: https://relatedb.github.io/relate-contrib/packages/astro/0.1.6/
 - Examples: https://relatedb.github.io/relate-contrib/examples/
 - Changelog: https://github.com/relatedb/relate-contrib/blob/main/packages/astro/CHANGELOG.md
 - Questions and bugs: https://github.com/relatedb/relate-contrib/issues/new?labels=pkg%3Aastro

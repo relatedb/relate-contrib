@@ -1,5 +1,5 @@
 ---
-title: @relate/contrib-web reference
+title: "@relate/contrib-web reference"
 order: 2
 ---
 

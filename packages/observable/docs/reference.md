@@ -1,11 +1,11 @@
 ---
-title: @relate/contrib-observable reference
+title: "@relate/contrib-observable reference"
 order: 2
 ---
 
 ## Overview
 
-Implements [ADR-006](../../design/adr/ADR-006-observable-adapter.md). Needs Observable Framework 1.x, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). Static builds and the preview server are supported.
+Implements [ADR-006](https://github.com/relatedb/relate-contrib/blob/main/design/adr/ADR-006-observable-adapter.md). Needs Observable Framework 1.x, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). Static builds and the preview server are supported.
 
 Framework has no plugin interface, so the package is three entries you call from your own files:
 

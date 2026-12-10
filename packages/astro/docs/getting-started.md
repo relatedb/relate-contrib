@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-astro
+title: "Getting started with @relate/contrib-astro"
 order: 1
 ---
 

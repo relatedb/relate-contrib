@@ -1,0 +1,44 @@
+---
+// The page shell (FR-013): search-engine metadata, a skip link, header, footer, search, and a `chrome` option that lets a
+// section replace the header (the slot named "header").
+import "../styles/tokens.css";
+import "../styles/base.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { href } from "../lib/site.ts";
+interface Props { title: string; description?: string; chrome?: "site" | "section" }
+const { title, description = "Documentation for the relate contrib packages: embedding the relate graph database in web frameworks.", chrome = "site" } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const font = (name: string) => href(`fonts/${name}.woff2`);
+const fontCss = `
+@font-face { font-family: 'Relate Sans'; font-style: normal; font-weight: 100 900; src: url("${font("relate-sans")}") format('woff2'); font-display: swap; }
+@font-face { font-family: 'Relate Mono'; font-style: normal; font-weight: 100 900; src: url("${font("relate-mono")}") format('woff2'); font-display: swap; }
+@font-face { font-family: 'Relate Pixel'; font-style: normal; font-weight: 500; src: url("${font("relate-pixel")}") format('woff2'); font-display: swap; }`;
+---
+<!doctype html>
+<html lang="en" data-base={href()}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · relate contrib</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href={href("favicon.svg")} type="image/svg+xml" />
+    <link rel="preload" href={font("relate-sans")} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontCss}></style>
+    <script is:inline>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {chrome === "section" ? <slot name="header"><Header /></slot> : <Header />}
+    <div class="wrap"><div id="search"></div></div>
+    <main id="main"><div class="wrap"><slot /></div></main>
+    <Footer />
+  </body>
+</html>

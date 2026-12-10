@@ -59,7 +59,7 @@ export function renderReadme(pkg: Pkg, row: MatrixRow, description: string, exam
     "",
     "## Documentation and help",
     "",
-    `- Documentation: ${DOCS_URL}packages/${slug}/`,
+    `- Documentation: ${DOCS_URL}packages/${slug}/${row.version}/`,
     `- Examples: ${DOCS_URL}examples/`,
     `- Changelog: ${REPO_URL}/blob/main/${pkg.folder}/CHANGELOG.md`,
     `- Questions and bugs: ${REPO_URL}/issues/new?labels=pkg%3A${slug}`,

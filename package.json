@@ -61,7 +61,7 @@
     "test:bounds-browsers": "pnpm --filter @relate/contrib-web test:bounds-browsers",
     "test:bounds-trace": "pnpm --filter @relate/contrib-web test:bounds-trace",
     "typecheck": "pnpm -r typecheck && tsc -p scripts/release/tsconfig.json && tsc -p scripts/docs/tsconfig.json",
-    "test:units": "pnpm run test:unit && pnpm run test:application && pnpm run test:catalog && pnpm run test:observability && pnpm run test:inspect && pnpm run test:lane && pnpm run test:attribution && pnpm run test:bounds && pnpm run test:astro && pnpm run test:next && pnpm run test:observable && pnpm run test:sveltekit && pnpm run test:react-admin && pnpm run test:phaser && pnpm run test:release && pnpm run test:docs",
+    "test:units": "pnpm run test:unit && pnpm run test:application && pnpm run test:catalog && pnpm run test:observability && pnpm run test:inspect && pnpm run test:lane && pnpm run test:attribution && pnpm run test:bounds && pnpm run test:astro && pnpm run test:next && pnpm run test:observable && pnpm run test:sveltekit && pnpm run test:react-admin && pnpm run test:phaser && pnpm run test:release && pnpm run test:docs && pnpm run test:docs-site",
     "test:conformance-all": "pnpm run test:conformance && pnpm run test:astro-conformance && pnpm run test:next-conformance && pnpm run test:observable-conformance && pnpm run test:sveltekit-conformance",
     "test:drift": "pnpm run build && pnpm run typecheck && pnpm run test:units && pnpm run test:conformance-all",
     "test:browsers-all": "pnpm run test:browsers && pnpm run test:application-browsers && pnpm run test:catalog-browsers && pnpm run test:observability-browsers && pnpm run test:inspect-browsers && pnpm run test:lane-browsers && pnpm run test:attribution-browsers && pnpm run test:bounds-browsers && pnpm run test:astro-browsers && pnpm run test:next-browsers && pnpm run test:observable-browsers && pnpm run test:sveltekit-browsers && pnpm run test:react-admin-browsers",
@@ -85,7 +85,9 @@
     "docs:assemble": "tsx scripts/docs/assemble.ts",
     "release:check-readmes": "tsx scripts/docs/check-readmes.ts",
     "test:docs": "vitest run --root scripts/docs --reporter=default --reporter=json --outputFile.json=reports/vitest.json",
-    "test:docs-trace": "tsx scripts/docs/trace/check-trace.ts"
+    "test:docs-trace": "tsx scripts/docs/trace/check-trace.ts",
+    "test:docs-site": "pnpm --filter @relate/contrib-docs-site test",
+    "docs:build": "pnpm --filter @relate/contrib-docs-site build"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-observable
+title: "Getting started with @relate/contrib-observable"
 order: 1
 ---
 

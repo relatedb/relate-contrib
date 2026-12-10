@@ -43,7 +43,7 @@ jobs:
       - name: Keep the reports
         if: always()
         shell: bash
-        run: tar czf reports.tgz $(ls -d packages/*/reports demos/*/reports scripts/*/reports 2>/dev/null) 2>/dev/null || tar czf reports.tgz --files-from /dev/null
+        run: tar czf reports.tgz $(ls -d packages/*/reports demos/*/reports scripts/*/reports docs-site/reports 2>/dev/null) 2>/dev/null || tar czf reports.tgz --files-from /dev/null
       - uses: actions/upload-artifact@v7
         if: always()
         with:

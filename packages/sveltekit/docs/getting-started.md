@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-sveltekit
+title: "Getting started with @relate/contrib-sveltekit"
 order: 1
 ---
 

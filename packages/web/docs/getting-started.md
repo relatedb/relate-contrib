@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-web
+title: "Getting started with @relate/contrib-web"
 order: 1
 ---
 

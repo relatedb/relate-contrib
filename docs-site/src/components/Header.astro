@@ -1,0 +1,36 @@
+---
+import { href, MAIN_SITE } from "../lib/site.ts";
+import Search from "./Search.astro";
+const path = Astro.url.pathname;
+const items = [
+  { label: "Packages", to: href("packages/") },
+  { label: "Support matrix", to: href("matrix/") },
+  { label: "Examples", to: href("examples/") },
+  { label: "Sitemap", to: href("sitemap/") },
+];
+---
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href={href()}>relate contrib</a>
+    <nav aria-label="Main">
+      {items.map((i) => <a href={i.to} aria-current={path.startsWith(i.to) ? "page" : undefined}>{i.label}</a>)}
+      <a href={MAIN_SITE}>relatedb.ai ↗</a>
+    </nav>
+    <div class="tools">
+      <Search />
+      <button class="btn" type="button" id="theme-toggle" hidden aria-label="Switch between Night and Day">Theme</button>
+    </div>
+  </div>
+</header>
+<script>
+  // The theme choice is the only script besides search (FR-009): saved in localStorage, applied before paint by the inline script in the layout.
+  const btn = document.getElementById("theme-toggle") as HTMLButtonElement;
+  btn.hidden = false;
+  btn.addEventListener("click", () => {
+    const root = document.documentElement;
+    const current = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    const next = current === "light" ? "dark" : "light";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* storage may be blocked */ }
+  });
+</script>

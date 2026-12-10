@@ -1,11 +1,11 @@
 ---
-title: @relate/contrib-sveltekit reference
+title: "@relate/contrib-sveltekit reference"
 order: 2
 ---
 
 ## Overview
 
-Implements [ADR-007](../../design/adr/ADR-007-sveltekit-adapter.md). Needs SvelteKit 3, Svelte 5, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). The static and Node adapters are supported; edge and serverless adapters, SvelteKit 2 and hash routing are not.
+Implements [ADR-007](https://github.com/relatedb/relate-contrib/blob/main/design/adr/ADR-007-sveltekit-adapter.md). Needs SvelteKit 3, Svelte 5, `@relate/contrib-web` and `@relate/relate-wasm` (all peer dependencies). The static and Node adapters are supported; edge and serverless adapters, SvelteKit 2 and hash routing are not.
 
 Two entries:
 

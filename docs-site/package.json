@@ -1,0 +1,19 @@
+{
+  "name": "@relate/contrib-docs-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "cd .. && tsx scripts/docs/assemble.ts && cd docs-site && astro build && pagefind --site dist",
+    "build:subpath": "DOCS_BASE=/relate-contrib/ pnpm build",
+    "test": "vitest run --reporter=default --reporter=json --outputFile.json=reports/vitest.json"
+  },
+  "dependencies": {
+    "astro": "^7.4.7"
+  },
+  "devDependencies": {
+    "pagefind": "^1.4.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

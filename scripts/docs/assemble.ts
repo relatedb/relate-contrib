@@ -49,6 +49,10 @@ export interface AssembleReport {
   failures: Failure[];
 }
 
+/** The two files a package's README is generated from; they are not pages of its section. */
+export const README_SOURCES = new Set(["description.md", "example.md"]);
+const isPage = (p: string): boolean => p.endsWith(".md") && !README_SOURCES.has(basename(p));
+
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 interface Release {
   tag: string;
@@ -112,9 +116,9 @@ export function assembleSections(opts: { root: string; out: string; components: 
     };
     const fromTag = (r: Release) => () => {
       const dir = `${pkg.folder}/docs`;
-      return git.files(r.tag, dir).filter((p) => p.endsWith(".md")).map((p) => ({ file: basename(p), text: git.show(r.tag, p) }));
+      return git.files(r.tag, dir).filter(isPage).map((p) => ({ file: basename(p), text: git.show(r.tag, p) }));
     };
-    const hasDocsAt = (r: Release): boolean => git.files(r.tag, `${pkg.folder}/docs`).some((p) => p.endsWith(".md"));
+    const hasDocsAt = (r: Release): boolean => git.files(r.tag, `${pkg.folder}/docs`).some(isPage);
     for (const r of releases) {
       if (r === newest && !hasDocsAt(r)) {
         build({ tag: null, version: pkg.manifest.version ?? r.version }, () => workingTree(pkg));
@@ -132,7 +136,7 @@ export function assembleSections(opts: { root: string; out: string; components: 
 function workingTree(pkg: Pkg): { file: string; text: string }[] {
   const dir = join(pkg.dir, "docs");
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => ({ file: f, text: readFileSync(join(dir, f), "utf8") }));
+  return readdirSync(dir).filter(isPage).map((f) => ({ file: f, text: readFileSync(join(dir, f), "utf8") }));
 }
 
 function main(): void {

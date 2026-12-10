@@ -13,7 +13,7 @@ export type Validation = { ok: true; section: Section } | { ok: false; reason: s
 
 /** Component names used as `<Name` outside fenced code blocks. */
 export function componentsUsed(body: string): string[] {
-  const outside = body.replace(/^(```|~~~)[\s\S]*?^\1/gm, "").replace(/`[^`\n]*`/g, "");
+  const outside = body.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, "").replace(/`[^`\n]*`/g, "");
   return [...new Set([...outside.matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>]/g)].map((m) => m[1]!))];
 }
 

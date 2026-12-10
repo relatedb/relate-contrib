@@ -1,0 +1,6 @@
+---
+import { href } from "../lib/site.ts";
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<a href={href(`packages/${slug}/`)}><slot /></a>

@@ -1,0 +1,6 @@
+dist/
+.sections/
+.astro/
+reports/
+dist-test-root/
+dist-test-sub/

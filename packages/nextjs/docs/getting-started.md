@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-nextjs
+title: "Getting started with @relate/contrib-nextjs"
 order: 1
 ---
 

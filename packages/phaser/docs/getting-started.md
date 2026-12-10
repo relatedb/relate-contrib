@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-phaser
+title: "Getting started with @relate/contrib-phaser"
 order: 1
 ---
 

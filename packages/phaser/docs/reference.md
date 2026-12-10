@@ -1,5 +1,5 @@
 ---
-title: @relate/contrib-phaser reference
+title: "@relate/contrib-phaser reference"
 order: 2
 ---
 

@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../../../layouts/Base.astro";
+import { href, rows, sections, pageSlug, sectionDir } from "../../../../lib/site.ts";
+export async function getStaticPaths() {
+  const entries = await getCollection("sections");
+  const paths: { params: { slug: string; version: string; page: string | undefined }; props: { slug: string; version: string; file?: string } }[] = [];
+  // a released section wins over an unreleased one of the same version
+  const seen = new Set<string>();
+  for (const s of [...sections()].sort((a, b) => Number(a.unreleased) - Number(b.unreleased))) {
+    const key = `${s.slug}/${s.version}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    paths.push({ params: { slug: s.slug, version: s.version, page: undefined }, props: { slug: s.slug, version: s.version } });
+    for (const p of s.pages) paths.push({ params: { slug: s.slug, version: s.version, page: pageSlug(p.file) }, props: { slug: s.slug, version: s.version, file: p.file } });
+  }
+  void entries;
+  return paths;
+}
+const { slug, version, file } = Astro.props;
+const info = sections().find((s) => s.slug === slug && s.version === version && !s.unreleased) ?? sections().find((s) => s.slug === slug && s.version === version)!;
+const row = rows.find((r) => r.slug === slug)!;
+const base = `packages/${slug}/${version}/`;
+let Content: any = null;
+let title = `${row.package} ${version}`;
+if (file) {
+  const entries = await getCollection("sections");
+  const entry = entries.find((e) => e.id === `${slug}/${sectionDir(info)}/${pageSlug(file)}`)!;
+  Content = (await render(entry)).Content;
+  title = `${info.pages.find((p) => p.file === file)!.title} · ${row.package} ${version}`;
+}
+---
+<Base title={title}>
+  <div class="layout">
+    <nav class="side" aria-label="This section">
+      <p><a href={href(`packages/${slug}/`)}><code>{row.package}</code></a><br /><span class="muted">{version}</span>{info.unreleased && <span class="badge">unreleased</span>}</p>
+      <ul>{info.pages.map((p) => <li><a href={href(`${base}${pageSlug(p.file)}/`)} aria-current={p.file === file ? "page" : undefined}>{p.title}</a></li>)}</ul>
+    </nav>
+    <article>
+      {Content ? <Content /> : (
+        <>
+          <h1><code>{row.package}</code> {version}</h1>
+          {info.unreleased && <p class="callout">This documentation describes the main branch, ahead of the release.</p>}
+          <ul>{info.pages.map((p) => <li><a href={href(`${base}${pageSlug(p.file)}/`)}>{p.title}</a></li>)}</ul>
+        </>
+      )}
+    </article>
+  </div>
+</Base>

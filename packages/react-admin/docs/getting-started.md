@@ -1,5 +1,5 @@
 ---
-title: Getting started with @relate/contrib-react-admin
+title: "Getting started with @relate/contrib-react-admin"
 order: 1
 ---
 

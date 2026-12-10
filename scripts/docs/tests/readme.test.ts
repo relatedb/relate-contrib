@@ -53,7 +53,7 @@ describe("generated READMEs", () => {
   it("lose no sentence of the previous READMEs: each is in the generated README or in the package's docs/", () => {
     const fixtures = join(fileURLToPath(new URL(".", import.meta.url)), "fixtures/old-readmes");
     const out = generateReadmes(repoRoot());
-    const norm = (s: string) => s.replace(/\s+/g, " ").replace(/[`*_]/g, "");
+    const norm = (s: string) => s.replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, " ").replace(/[`*_]/g, "");
     for (const n of NAMES) {
       const slug = n.replace("@relate/contrib-", "");
       const pkgDir = join(repoRoot(), "packages", slug);

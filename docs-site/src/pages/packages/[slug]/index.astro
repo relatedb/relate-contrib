@@ -1,0 +1,35 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { href, rows, sections, currentSection, pageSlug } from "../../../lib/site.ts";
+import { firstSentence } from "../../../lib/descriptions.ts";
+export function getStaticPaths() {
+  return rows.map((r) => ({ params: { slug: r.slug }, props: { row: r } }));
+}
+const { row } = Astro.props;
+const current = currentSection(row.slug);
+const all = sections().filter((s) => s.slug === row.slug);
+---
+<Base title={row.package} description={firstSentence(row.slug)}>
+  <h1><code>{row.package}</code></h1>
+  <p>{firstSentence(row.slug)}</p>
+  {current && (
+    <>
+      <h2>Documentation for {current.version}{current.unreleased && <span class="badge">unreleased</span>}</h2>
+      <ul>
+        {current.pages.map((p) => <li><a href={href(`packages/${row.slug}/${current.version}/${pageSlug(p.file)}/`)}>{p.title}</a></li>)}
+      </ul>
+    </>
+  )}
+  <h2>Supported versions</h2>
+  <ul>
+    <li>Engine: <code>{row.engineRange ?? "through the core"}</code></li>
+    {row.framework && <li>{row.framework}: <code>{row.frameworkRange}</code>, tested against <code>{row.testedAgainst}</code></li>}
+  </ul>
+  <p class="muted">{row.outOfRange}</p>
+  {all.length > 1 && (
+    <>
+      <h2>Other versions</h2>
+      <ul>{all.map((s) => <li><a href={href(`packages/${row.slug}/${s.version}/`)}>{s.version}{s.unreleased ? " (unreleased)" : ""}</a></li>)}</ul>
+    </>
+  )}
+</Base>
