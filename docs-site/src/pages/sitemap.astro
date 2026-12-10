@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, rows, sections, pageSlug } from "../lib/site.ts";
+---
+<Base title="Sitemap" description="Every page of the relate contrib documentation.">
+  <h1>Sitemap</h1>
+  <ul>
+    <li><a href={href()}>Landing page</a></li>
+    <li><a href={href("packages/")}>Package index</a></li>
+    <li><a href={href("matrix/")}>Support matrix</a></li>
+    <li><a href={href("examples/")}>Examples</a></li>
+  </ul>
+  <h2>Packages</h2>
+  {rows.map((r) => (
+    <>
+      <h3><a href={href(`packages/${r.slug}/`)}><code>{r.package}</code></a></h3>
+      <ul>
+        {sections().filter((s) => s.slug === r.slug).map((s) => (
+          <li><a href={href(`packages/${r.slug}/${s.version}/`)}>{s.version}{s.unreleased ? " (unreleased)" : ""}</a>
+            <ul>{s.pages.map((p) => <li><a href={href(`packages/${r.slug}/${s.version}/${pageSlug(p.file)}/`)}>{p.title}</a></li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+</Base>

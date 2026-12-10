@@ -1,0 +1,171 @@
+/* Design tokens, copied from the main website (ADR-014 2.2; copied, not imported, until a shared package exists).
+   Origin: https://github.com/relatedb/relate-web, file src/styles/base.css (the "Tokens" section), commit 0824d92a9a19e58ece4001165dbbed68289fb789.
+   Night is the default; Day applies via data-theme="light" or, when no theme is chosen, prefers-color-scheme: light. */
+/* ---------- Tokens ---------- */
+/* The design system's names (surface-*, ink, brand, line, term-*) are the source of truth,
+   taken from the "Relate Home" design. Night is the default; Day applies via
+   data-theme="light" or, when no theme is chosen, prefers-color-scheme: light.
+   The older names (--bg, --fg, --accent, --code-*, ...) are aliases of them, so existing
+   pages keep working while they migrate. */
+:root {
+  --font: 'Relate Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Relate Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --pixel: 'Relate Pixel', var(--mono);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --cw: 1280px;
+
+  /* Night */
+  --surface-0: #101013;
+  --surface-1: #101013;
+  --surface-2: #18181C;
+  --surface-3: #212126;
+  --line: #26262B;
+  --line-strong: #3A3A40;
+  --ink: #F1F1F3;
+  --ink-muted: #9B9BA3;
+  --brand: #8FE3E8;
+  --on-brand: #04202A;
+  --brand-soft: #0E2A31;
+  --brand-line: #1F5961;
+  --brand-hover: #D6F7F8;
+  --rel: #9AAAFF;
+  --success: #90CB62;
+  --danger: #FF8E6A;
+  --focus: #8FE3E8;
+  --term-bg: #101013;
+  --term-ink: #DCDCE0;
+  --term-dim: #80808A;
+  --term-kw: #8FE3E8;
+  --term-str: #FF8E6A;
+  --term-node: #DADFE0;
+  --term-ok: #90CB62;
+  --logo: #FFFFFF;
+  --hl: #D6F7F8;   /* logomark: lit edge */
+  --md: #8FE3E8;   /* logomark: body */
+  --sh: #4C99A4;   /* logomark: shadowed edge */
+  --win: #101013;
+  --win-2: #18181C;
+  --ui-shadow: none;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .28);
+  color-scheme: dark;
+
+  /* Aliases for the names the pages already use */
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+  --bg: var(--surface-0);
+  --bg-alt: var(--surface-2);
+  --bg-inset: var(--surface-3);
+  --fg: var(--ink);
+  --fg-muted: var(--ink-muted);
+  --fg-faint: var(--term-dim);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --accent: var(--brand);
+  --accent-hover: var(--brand-hover);
+  --on-accent: var(--on-brand);
+  --discovery: var(--rel);
+  --highlight: #FAFF00;        /* a FILL only, never text */
+  --on-highlight: #181414;
+  --bg-code: var(--surface-2);
+  --code-bg: var(--surface-2);
+  --code-fg: var(--term-ink);
+  --code-comment: var(--term-dim);
+  --code-keyword: var(--term-kw);
+  --code-string: var(--term-str);
+  --code-fn: var(--term-node);
+  --code-num: var(--rel);
+  --code-flag: var(--term-str);
+  --terminal-prompt: var(--term-ok);
+  --terminal-cursor: var(--brand);
+  --forest-40: var(--success);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .3);
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, .5);
+}
+
+/* Day */
+:root[data-theme="light"] {
+  --surface-0: #FAFAFA;
+  --surface-1: #FAFAFA;
+  --surface-2: #F2F2F2;
+  --surface-3: #E8E8E8;
+  --line: #E4E7E8;
+  --line-strong: #C9CED0;
+  --ink: #0A1114;
+  --ink-muted: #59656A;
+  --brand: #0A6190;
+  --on-brand: #FFFFFF;
+  --brand-soft: #E4F1F6;
+  --brand-line: #A8D0E0;
+  --brand-hover: #014063;
+  --rel: #3B4FD0;
+  --success: #145439;
+  --danger: #B02A00;
+  --focus: #0A6190;
+  --term-bg: #FAFAFA;
+  --term-ink: #1B2225;
+  --term-dim: #5F6A6E;
+  --term-kw: #0A6190;
+  --term-str: #B02A00;
+  --term-node: #3B4FD0;
+  --term-ok: #145439;
+  --logo: #010609;
+  --hl: #4C99A4;
+  --md: #0A6190;
+  --sh: #014063;
+  --win: #FFFFFF;
+  --win-2: #FFFFFF;
+  --ui-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 24px -16px rgba(0, 0, 0, .07);
+  --shadow: 0 1px 2px rgba(10, 17, 20, .06), 0 8px 24px rgba(10, 17, 20, .08);
+  --shadow-raised: 0 1px 2px rgba(10, 17, 20, .08), 0 1px 3px rgba(10, 17, 20, .05);
+  --shadow-overlay: 0 4px 16px rgba(10, 17, 20, .14);
+  color-scheme: light;
+}
+
+/* No theme chosen: follow the system when it asks for Day */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --surface-0: #FAFAFA;
+    --surface-1: #FAFAFA;
+    --surface-2: #F2F2F2;
+    --surface-3: #E8E8E8;
+    --line: #E4E7E8;
+    --line-strong: #C9CED0;
+    --ink: #0A1114;
+    --ink-muted: #59656A;
+    --brand: #0A6190;
+    --on-brand: #FFFFFF;
+    --brand-soft: #E4F1F6;
+    --brand-line: #A8D0E0;
+    --brand-hover: #014063;
+    --rel: #3B4FD0;
+    --success: #145439;
+    --danger: #B02A00;
+    --focus: #0A6190;
+    --term-bg: #FAFAFA;
+    --term-ink: #1B2225;
+    --term-dim: #5F6A6E;
+    --term-kw: #0A6190;
+    --term-str: #B02A00;
+    --term-node: #3B4FD0;
+    --term-ok: #145439;
+    --logo: #010609;
+    --hl: #4C99A4;
+    --md: #0A6190;
+    --sh: #014063;
+    --win: #FFFFFF;
+    --win-2: #FFFFFF;
+    --ui-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 24px -16px rgba(0, 0, 0, .07);
+    --shadow: 0 1px 2px rgba(10, 17, 20, .06), 0 8px 24px rgba(10, 17, 20, .08);
+    --shadow-raised: 0 1px 2px rgba(10, 17, 20, .08), 0 1px 3px rgba(10, 17, 20, .05);
+    --shadow-overlay: 0 4px 16px rgba(10, 17, 20, .14);
+    color-scheme: light;
+  }
+}
+
+/* Promo: a campaign surface that keeps its own fill in both themes (the hackathon banner,
+   ADR-0065), so it never follows the theme the way --brand or --success do. */
+:root {
+  --promo: #8FCB62;      /* the banner's fill; its text and button invert it */
+  --on-promo: #0A1114;   /* near-black on the fill: 10:1, where white is 1.9:1 */
+}
+

@@ -1,0 +1,18 @@
+{
+  "name": "@relate/contrib-docs-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd .. && tsx scripts/docs/assemble.ts && cd docs-site && astro dev --port 4321",
+    "build": "cd .. && tsx scripts/docs/assemble.ts && cd docs-site && astro build",
+    "build:subpath": "DOCS_BASE=/relate-contrib/ pnpm build",
+    "test": "vitest run --reporter=default --reporter=json --outputFile.json=reports/vitest.json"
+  },
+  "dependencies": {
+    "astro": "^7.4.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

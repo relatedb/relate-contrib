@@ -21,6 +21,16 @@
         "dev"
       ],
       "port": 5190
+    },
+    {
+      "name": "docs-site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@relate/contrib-docs-site",
+        "dev"
+      ],
+      "port": 4321
     }
   ]
 }

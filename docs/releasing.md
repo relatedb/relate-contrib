@@ -17,6 +17,7 @@ not yet on the registry. They all also need the engine, `@relate/relate-wasm`, t
 ```sh
 pnpm release:check-publishable --release --package <name>   # the package is fit to publish (private removed, license, repository, ...)
 pnpm release:check-engine-range                             # engine ranges agree with the supported engine
+pnpm release:check-readmes                                  # each package's README equals the one generated from its manifest and docs/ (`pnpm docs:generate` rewrites them)
 pnpm release:plan --all --rehearsal                         # what would be published, in order, with each gate verdict
 pnpm -r build
 pnpm run test:units && pnpm run test:packages-all && pnpm run test:traces-all

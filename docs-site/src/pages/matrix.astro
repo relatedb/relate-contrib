@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, rows } from "../lib/site.ts";
+---
+<Base title="Support matrix" description="The engine and framework versions each relate contrib package supports.">
+  <h1>Support matrix</h1>
+  <p>Generated from each package's manifest and the lockfile of the project that exercises it. A version outside a range is not covered
+    by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.</p>
+  <table>
+    <thead><tr><th>Package</th><th>Version</th><th>Engine</th><th>Core</th><th>Framework</th><th>Range</th><th>Tested against</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={href(`packages/${r.slug}/`)}><code>{r.package}</code></a></td>
+          <td>{r.version}</td>
+          <td><code>{r.engineRange ?? "via the core"}</code></td>
+          <td>{r.coreRange ? <code>{r.coreRange}</code> : "—"}</td>
+          <td>{r.framework ?? "—"}</td>
+          <td>{r.frameworkRange ? <code>{r.frameworkRange}</code> : "—"}</td>
+          <td>{r.testedAgainst ?? "—"}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Base>

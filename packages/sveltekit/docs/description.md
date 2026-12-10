@@ -1,0 +1,1 @@
+SvelteKit 3 integration for [@relate/contrib-web](https://www.npmjs.com/package/@relate/contrib-web): it publishes graphs built from a site's content from a prerendered route, carries small graphs inside pages, and ties graph clients to Svelte components. The static and Node adapters are supported.

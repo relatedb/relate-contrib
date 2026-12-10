@@ -1,0 +1,44 @@
+---
+import ThemeSwitch from "./ThemeSwitch.astro";
+import { href, MAIN_SITE, REPO } from "../lib/site.ts";
+// Footer after the main website's: link columns, then a legal row (copyright, licence).
+const GH = "https://github.com/relatedb";
+const cols = [
+  { title: "Build", links: [
+    { href: href("packages/"), label: "Packages" },
+    { href: href("matrix/"), label: "Support matrix" },
+    { href: href("examples/"), label: "Examples" },
+    { href: href("sitemap/"), label: "Sitemap" },
+    { href: `${MAIN_SITE}cookbook/`, label: "Cookbook", external: true },
+  ] },
+  { title: "Community", links: [
+    { href: REPO, label: "GitHub", external: true },
+    { href: `${REPO}/issues/new/choose`, label: "Report a bug or ask a question", external: true },
+    { href: `${REPO}/releases`, label: "Releases", external: true },
+    { href: `${GH}/relate`, label: "The engine, relate", external: true },
+  ] },
+  { title: "Project", links: [
+    { href: MAIN_SITE, label: "relatedb.ai", external: true },
+    { href: `${MAIN_SITE}docs/`, label: "Engine docs", external: true },
+    { href: `${REPO}/blob/main/LICENSE`, label: "License (Apache-2.0)", external: true },
+    { href: "#top", label: "Back to top" },
+  ] },
+];
+---
+<footer class="foot" id="footer">
+  <div class="fgrid">
+    {cols.map((c) => (
+      <nav class="fcell" aria-label={c.title}>
+        <h3>{c.title}</h3>
+        {c.links.map((l) => (
+          <a href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined}>{l.label}{l.external && <span class="sr-only"> (opens in new tab)</span>}</a>
+        ))}
+      </nav>
+    ))}
+  </div>
+  <div class="legal">
+    <span class="legal-copy">&copy; 2026 <a href="https://neo4j.com" target="_blank" rel="noopener">Neo4j, Inc.<span class="sr-only"> (opens in new tab)</span></a> · <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener">Apache-2.0<span class="sr-only"> (opens in new tab)</span></a></span>
+    <a class="social" href={REPO} target="_blank" rel="noopener" aria-label="GitHub (opens in new tab)"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.4 1.100.2 1.900.1 2.100.5.6.8 1.300.8 2.100 0 3.100-1.900 3.800-3.600 4 .3.3.5.8.5 1.500v2.200c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg></a>
+    <ThemeSwitch />
+  </div>
+</footer>

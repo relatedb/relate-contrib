@@ -8,7 +8,7 @@ const pkg = join(import.meta.dirname, "../../..");
 const repo = join(pkg, "../..");
 
 describe("the package documentation of the catalog (FR-026)", () => {
-  const readme = readFileSync(join(pkg, "README.md"), "utf8");
+  const readme = readdirSync(join(pkg, "docs")).sort().map((f) => readFileSync(join(pkg, "docs", f), "utf8")).join("\n");
   const section = readme.slice(readme.indexOf("## The catalog"), readme.indexOf("## Supported browsers"));
 
   it("describes the file, the lock, the entry states, store-lost, the three calls, what a full clear looks like and the empty-seed limit", () => {

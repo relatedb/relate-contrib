@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, rows, sections } from "../../lib/site.ts";
+import { firstSentence } from "../../lib/descriptions.ts";
+---
+<Base title="Packages">
+  <h1>Packages</h1>
+  <p>Every published package, with the documentation sections available for it.</p>
+  <table>
+    <thead><tr><th>Package</th><th>What it is</th><th>Documentation</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={href(`packages/${r.slug}/`)}><code>{r.package}</code></a></td>
+          <td>{firstSentence(r.slug)}</td>
+          <td>{sections().filter((s) => s.slug === r.slug).map((s) => <a href={href(`packages/${r.slug}/${s.version}/`)}>{s.version}{s.unreleased ? " (unreleased)" : ""} </a>)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Base>

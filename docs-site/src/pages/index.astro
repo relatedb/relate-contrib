@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, rows, currentSection } from "../lib/site.ts";
+import { firstSentence } from "../lib/descriptions.ts";
+const framework: Record<string, string> = { web: "Any web page (the core)", astro: "Astro", nextjs: "Next.js", observable: "Observable Framework", sveltekit: "SvelteKit", "react-admin": "react-admin", phaser: "Phaser" };
+---
+<Base title="Documentation">
+  <h1>Embed relate in your web framework</h1>
+  <p>relate is an embedded graph database that runs in the browser. These packages put it into a web page, a site or an application, in
+    the framework you already use. Pick yours to get started.</p>
+  <ul class="cards">
+    {rows.map((r) => {
+      const s = currentSection(r.slug);
+      return (
+        <li>
+          <h3><a href={href(`packages/${r.slug}/`)}>{framework[r.slug]}</a></h3>
+          <p class="muted"><code>{r.package}</code></p>
+          <p>{firstSentence(r.slug)}</p>
+          {s && <p><a href={href(`packages/${r.slug}/${s.version}/getting-started/`)}>Getting started</a></p>}
+        </li>
+      );
+    })}
+  </ul>
+  <p>The <a href={href("matrix/")}>support matrix</a> lists the engine and framework versions each package supports, and
+    <a href={href("examples/")}>examples</a> links to runnable projects.</p>
+</Base>

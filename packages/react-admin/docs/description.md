@@ -1,0 +1,1 @@
+A [react-admin](https://marmelab.com/react-admin/) data provider over a client of [@relate/contrib-web](https://www.npmjs.com/package/@relate/contrib-web): lists with sorting, filters and paging, records with references, and writes, as parameterised statements over the embedded graph, with no server.

@@ -1,0 +1,1 @@
+Observable Framework helpers for [@relate/contrib-web](https://www.npmjs.com/package/@relate/contrib-web): loaders that place the engine and its worker and publish graph data, a call that ties a graph client to a cell, and result shaping for Framework's components. Static builds and the preview server are supported.

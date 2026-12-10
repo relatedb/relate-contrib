@@ -1,0 +1,67 @@
+/* The docs site's own styles, on the copied tokens (tokens.css). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: var(--font-sans); font-size: 17px; line-height: 1.55; color: var(--fg); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; padding: 8px 14px; background: var(--accent); color: var(--on-accent); z-index: 10; }
+.skip:focus { left: 8px; top: 8px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.nav { border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; min-height: 64px; }
+.lockup { position: relative; display: inline-flex; align-items: center; color: var(--fg); text-decoration: none; }
+.lockup .lk-art { display: block; height: 22px; width: auto; overflow: visible; }
+.lockup .lk-relate, .lk-word { transition: opacity .18s ease; }
+/* "contrib" sits where the word "relate" is (it starts 51.6 of the artwork's 158 units in) and replaces it on hover or focus. */
+.lk-word { position: absolute; left: 32.7%; top: 50%; transform: translateY(-52%); opacity: 0; font: 500 22px/1 var(--font); letter-spacing: -.01em; white-space: nowrap; }
+.lockup:hover .lk-relate, .lockup:focus-visible .lk-relate { opacity: 0; }
+.lockup:hover .lk-word, .lockup:focus-visible .lk-word { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .lockup .lk-relate, .lk-word { transition: none; } }
+.nav nav { display: flex; flex-wrap: wrap; gap: 6px 18px; flex: 1; }
+.nav nav a { color: var(--fg-muted); text-decoration: none; }
+.nav nav a:hover, .nav nav a[aria-current] { color: var(--fg); }
+.tools { display: flex; align-items: center; gap: 10px; }
+.btn { font: inherit; color: var(--fg); background: var(--bg-alt); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+main { padding: 40px 0 72px; min-height: 60vh; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: 2.1rem; margin: 0 0 .5em; }
+h2 { margin-top: 2em; }
+code, pre { font-family: var(--font-mono); font-size: .92em; }
+pre { background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+:not(pre) > code { background: var(--bg-alt); padding: 1px 5px; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+th, td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 0; list-style: none; }
+.cards li { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: var(--bg-alt); }
+.cards h3 { margin: 0 0 6px; }
+.muted { color: var(--fg-muted); }
+.badge { font-size: .8rem; border: 1px solid var(--brand-line); background: var(--brand-soft); color: var(--accent); border-radius: 999px; padding: 1px 9px; margin-left: 8px; }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-alt); padding: 8px 16px; border-radius: 0 8px 8px 0; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+.side ul { list-style: none; margin: 0; padding: 0; position: sticky; top: 16px; }
+.side a { display: block; padding: 4px 0; color: var(--fg-muted); text-decoration: none; }
+.side a[aria-current] { color: var(--fg); font-weight: 600; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .side ul { position: static; } }
+.foot { margin-top: 72px; border-top: 1px solid var(--line); color: var(--fg); }
+.fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1232px; margin: 0 auto; }
+.fcell { display: flex; flex-direction: column; min-width: 0; padding: 32px 24px 36px; }
+.fcell + .fcell { border-left: 1px solid var(--line); }
+.fcell h3 { margin: 0 0 12px; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-muted); }
+.fcell a { display: flex; align-items: center; min-height: 36px; color: var(--fg); text-decoration: none; font-size: 15px; line-height: 24px; }
+.fcell a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.legal { display: flex; align-items: center; gap: 20px; padding: 12px 24px; border-top: 1px solid var(--line); max-width: 1232px; margin: 0 auto; }
+.legal-copy { margin-right: auto; font: 400 12px/16px var(--mono); color: var(--fg-muted); }
+.legal-copy a { color: inherit; text-underline-offset: 3px; }
+.legal-copy a:hover { color: var(--fg); }
+.social { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg); }
+.themesw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.themesw button { width: 44px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: var(--fg-muted); cursor: pointer; padding: 0; transition: background-color .15s, color .15s; }
+.themesw button:hover { color: var(--fg); }
+.themesw button[aria-pressed="true"] { background: var(--surface-3); color: var(--fg); }
+@media (max-width: 900px) {
+  .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fcell:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) { .fgrid { grid-template-columns: 1fr; } .fcell + .fcell { border-left: 0; border-top: 1px solid var(--line); } .legal { flex-wrap: wrap; } }

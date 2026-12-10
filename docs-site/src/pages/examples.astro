@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { REPO } from "../lib/site.ts";
+const tree = (p: string) => `${REPO}/tree/main/${p}`;
+const examples = [
+  { name: "react-admin demo", path: "demos/react-admin", note: "A Vite and React application over an application graph that keeps what the visitor writes." },
+  { name: "Astro conformance site", path: "packages/astro/conformance-site", note: "The site every Astro release is checked against." },
+  { name: "Next.js conformance site", path: "packages/nextjs/conformance-site", note: "Static export and the Node server, both bundlers." },
+  { name: "Observable Framework conformance site", path: "packages/observable/conformance-site", note: "A Framework project with the loaders in place." },
+  { name: "SvelteKit conformance site", path: "packages/sveltekit/conformance-site", note: "Static and Node outputs, with and without a base path." },
+];
+---
+<Base title="Examples">
+  <h1>Runnable examples</h1>
+  <p>Each is a project in the repository that you can clone and run.</p>
+  <ul>
+    {examples.map((e) => <li><a href={tree(e.path)}>{e.name}</a>: {e.note}</li>)}
+    <li><a href="https://github.com/akollegger/hextant">hextant</a>: a Phaser game that runs on the published packages.</li>
+  </ul>
+</Base>

@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "demos/*"
+  - "docs-site"
   - "packages/nextjs/conformance-site"
   - "packages/observable/conformance-site"
   - "packages/sveltekit/conformance-site"
