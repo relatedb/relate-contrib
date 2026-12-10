@@ -27,7 +27,7 @@ The site is an Astro 7 project in a new directory, `docs-site/`, a private packa
 
 Its content is: a landing page that names the packages and sends a visitor to the one for their framework; a getting-started per framework (Astro, Next.js, SvelteKit, Observable Framework, react-admin, Phaser) and for the core; the core's client reference; each package's options reference; the support matrix (2.4); and links to runnable examples (the demos and the conformance sites). Each package's section is its own entry in the site, with its guides and reference kept next to the package's code in `packages/<name>/docs/`, so a change to a package and its documentation are one reviewed change.
 
-The site is served at the repository's default GitHub Pages address, a path under the organisation's address, so it is built with a base path. The base path is a setting, so a move to a custom domain later changes the setting and the packages' `homepage` fields, not the site. Full-text search is a static index produced when the site builds, so it needs no server and works on GitHub Pages. Pagefind is the recommended tool. Querying the index needs script; the package index and the sitemap are the route for a visitor without it. Graph-backed search is a later increment (2.7).
+The site is served at the repository's default GitHub Pages address, a path under the organisation's address, so it is built with a base path. The base path is a setting, so a move to a custom domain later changes the setting and the packages' `homepage` fields, not the site. The site has no full-text search: seven packages and a handful of pages are reached through the package index, the sitemap and the browser's own find (amended 2026-12-10; the first version of this decision chose a static Pagefind index, dropped as not worth its script and build step). Graph-backed navigation is a later increment (2.7).
 
 ### 2.2 Visual language copied from the main website
 
@@ -35,7 +35,7 @@ The site's look is the main website's. The design tokens in `relate-web/src/styl
 
 The fonts are Geist, Geist Mono and Pixelify Sans, all under the SIL Open Font License 1.1, which allows embedding, subsetting and redistribution. The copied `LICENSES.md` keeps their copyright notices, and the fonts are carried under the main website's names, so the two sites' CSS stays identical.
 
-The page shell follows the main website's base layout: a head with search-engine metadata, a skip link, a header, the page, a footer, site search, and a `chrome` option that lets a section replace the header. Moving from copied tokens to a shared package that both sites import is a later option, not decided here.
+The page shell follows the main website's base layout: a head with search-engine metadata, a skip link, a header, the page, a footer, and a `chrome` option that lets a section replace the header. Moving from copied tokens to a shared package that both sites import is a later option, not decided here.
 
 ### 2.3 Navigation
 

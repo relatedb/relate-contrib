@@ -64,9 +64,9 @@ describe("theme", () => {
 });
 
 describe("the page shell", () => {
-  it("has search-engine metadata, a skip link, a header, a footer and search", () => {
+  it("has search-engine metadata, a skip link, a header and a footer", () => {
     const html = root.pages.get("/matrix/")!;
-    for (const part of ['<meta name="description"', 'rel="canonical"', 'property="og:title"', 'class="skip" href="#main"', "<header", "<footer", 'id="search"', 'id="search-open"', 'id="main"']) expect(html, part).toContain(part);
+    for (const part of ['<meta name="description"', 'rel="canonical"', 'property="og:title"', 'class="skip" href="#main"', "<header", "<footer", 'id="main"']) expect(html, part).toContain(part);
   });
 
   it("lets a section replace the header through the chrome option", () => {

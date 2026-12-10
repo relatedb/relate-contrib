@@ -1,5 +1,5 @@
 ---
-// The page shell (FR-013): search-engine metadata, a skip link, header, footer, search, and a `chrome` option that lets a
+// The page shell (FR-013): search-engine metadata, a skip link, header, footer, and a `chrome` option that lets a
 // section replace the header (the slot named "header").
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -37,7 +37,6 @@ const fontCss = `
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     {chrome === "section" ? <slot name="header"><Header /></slot> : <Header />}
-    <div class="wrap"><div id="search"></div></div>
     <main id="main"><div class="wrap"><slot /></div></main>
     <Footer />
   </body>

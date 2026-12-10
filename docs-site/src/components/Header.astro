@@ -1,13 +1,11 @@
 ---
 import { href, MAIN_SITE } from "../lib/site.ts";
 import Lockup from "./Lockup.astro";
-import Search from "./Search.astro";
 const path = Astro.url.pathname;
 const items = [
   { label: "Packages", to: href("packages/") },
   { label: "Support matrix", to: href("matrix/") },
   { label: "Examples", to: href("examples/") },
-  { label: "Sitemap", to: href("sitemap/") },
 ];
 ---
 <header class="nav">
@@ -18,7 +16,6 @@ const items = [
       <a href={MAIN_SITE}>relatedb.ai ↗</a>
     </nav>
     <div class="tools">
-      <Search />
     </div>
   </div>
 </header>

@@ -31,7 +31,7 @@ describe("the site is a static Astro project with its own layout", () => {
 
 describe("the base path", () => {
   for (const [name, get] of [["a root base", () => root], ["a sub-path base", () => sub]] as const) {
-    it(`resolves every internal link, asset and search entry under ${name}`, () => {
+    it(`resolves every internal link, asset under ${name}`, () => {
       const b = get();
       const broken: string[] = [];
       for (const [path, html] of b.pages) {
@@ -43,8 +43,6 @@ describe("the base path", () => {
       }
       expect(broken).toEqual([]);
       expect(b.pages.size).toBeGreaterThan(20);
-      // the search UI is found under the base too
-      expect(readFileSync(join(b.dir, "pagefind/pagefind-entry.json"), "utf8")).toContain("version");
       expect(b.pages.get("/")!).toContain(`data-base="${b.base}"`);
     });
   }
@@ -84,7 +82,6 @@ describe("the pages", () => {
 
   it("link to the main website from every page's header", () => {
     for (const [path, html] of root.pages) {
-      if (path.startsWith("/pagefind")) continue;
       expect(/<header[\s\S]*?https:\/\/relatedb\.ai\/[\s\S]*?<\/header>/.test(html), path).toBe(true);
     }
   });
@@ -100,7 +97,7 @@ describe("the pages", () => {
 
   it("publish a package index and a sitemap that list every page, and every page is reachable from the package index by links alone", () => {
     const listed = new Set(links(root.pages.get("/sitemap/")!));
-    const pages = [...root.pages.keys()].filter((p) => !p.startsWith("/pagefind"));
+    const pages = [...root.pages.keys()];
     for (const p of pages) if (p !== "/404/") expect(listed.has(p) || p === "/sitemap/", `sitemap lacks ${p}`).toBe(true);
     const seen = new Set<string>();
     const queue = ["/packages/"];
@@ -115,13 +112,12 @@ describe("the pages", () => {
   });
 });
 
-describe("search", () => {
-  it("is a static index built with the site, and the only script besides the theme choice", () => {
-    expect(readFileSync(join(root.dir, "pagefind/pagefind-entry.json"), "utf8")).toContain("languages");
+describe("script", () => {
+  it("is only the theme choice; nothing fetches or runs the engine", () => {
     const html = root.pages.get("/")!;
-    // the page's scripts are the theme choice, the search loader and nothing else; neither fetches or runs the engine
+    // the page's scripts are the theme choice and nothing else
     const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]! + m[0]);
-    for (const s of scripts) expect(/localStorage|pagefind|PagefindUI|theme/i.test(s), s.slice(0, 80)).toBe(true);
+    for (const s of scripts) expect(/localStorage|theme/i.test(s), s.slice(0, 80)).toBe(true);
     expect(html).not.toMatch(/relate_bg|relate-wasm|new Worker/);
   });
 });

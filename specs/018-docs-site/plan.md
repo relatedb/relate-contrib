@@ -5,9 +5,9 @@ Implements ADR-014 (accepted) 2.1 to 2.5, with the later 2.6 to 2.7 and the work
 ## Technical context
 
 - Language and tools: TypeScript run with `tsx`, tests with Vitest (as `scripts/release`), `yaml` (already a root dev dependency) to read `pnpm-lock.yaml`.
-- The site: Astro 7 with the MDX integration, static output, Pagefind (a dev dependency of `docs-site`) for the search index. No docs theme, no UI framework.
+- The site: Astro 7 with the MDX integration, static output. No docs theme, no UI framework.
 - Storage: none; the generator and the assembly read files and a git repository, and write files.
-- Constraints: pages need no script except search and the theme choice (constitution III); no new runtime dependency in any published package; the release gate is unchanged.
+- Constraints: pages need no script except the theme choice (constitution III); no new runtime dependency in any published package; the release gate is unchanged.
 
 ## Layout
 
@@ -46,4 +46,4 @@ Implements ADR-014 (accepted) 2.1 to 2.5, with the later 2.6 to 2.7 and the work
 
 ## Constitution check
 
-I (decisions before code): implements ADR-014, cites it. II: no package code changes; the core's README is regenerated like the others. III: the pages work without script; search and theme are the only script. V: every requirement gets a tagged test; the trace script checks it. VI: untouched. The release gate and tag rules are unchanged; one check is added (FR-018).
+I (decisions before code): implements ADR-014, cites it. II: no package code changes; the core's README is regenerated like the others. III: the pages work without script; the theme is the only script. V: every requirement gets a tagged test; the trace script checks it. VI: untouched. The release gate and tag rules are unchanged; one check is added (FR-018).

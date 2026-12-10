@@ -5,7 +5,7 @@ Implements ADR-014. Tests carry `covers-docs: <ID>` in their first lines. Order:
 ## Phase 1: Setup
 
 - [X] T001 Add `scripts/docs/` with `vitest.config.ts`, `package.json` scripts `test:docs`, `docs:generate`, `docs:assemble`, `docs:build`, `test:docs-site`, `test:docs-trace`, `release:check-readmes`; add `docs-site` to `pnpm-workspace.yaml`.
-- [X] T002 [P] Create `docs-site/` (package.json private, Astro 7, MDX, Pagefind, tsconfig, `.gitignore` for `.sections/` and `dist/`).
+- [X] T002 [P] Create `docs-site/` (package.json private, Astro 7, MDX, tsconfig, `.gitignore` for `.sections/` and `dist/`).
 
 ## Phase 2: The matrix and the README generator (US2, US3)
 
@@ -27,9 +27,9 @@ Implements ADR-014. Tests carry `covers-docs: <ID>` in their first lines. Order:
 ## Phase 5: The site (US1, US5)
 
 - [X] T011 [P] Copy tokens, fonts and `LICENSES.md` from `../relate-web` into `docs-site/` with the origin comment; add `base.css` (FR-010, FR-011).
-- [X] T012 `docs-site/src/layouts/Base.astro`, Header, Footer, Search, theme script; tests of the theme logic and the shell (FR-012, FR-013, FR-006).
+- [X] T012 `docs-site/src/layouts/Base.astro`, Header, Footer, theme script; tests of the theme logic and the shell (FR-012, FR-013, FR-006).
 - [X] T013 Pages: landing, package index, matrix, examples, section routes, sitemap; base path helper (FR-001 to FR-003, FR-005, FR-008, FR-002).
-- [X] T014 Build script with Pagefind; site tests over the built HTML: no-script links, base-path link check at root and sub-path, search index present, package index reaches every page (FR-007, FR-009, SC-001, SC-005, SC-007).
+- [X] T014 Build script; site tests over the built HTML: no-script links, base-path link check at root and sub-path, package index reaches every page (FR-007, FR-009, SC-001, SC-005, SC-007).
 
 ## Phase 6: Trace and polish
 

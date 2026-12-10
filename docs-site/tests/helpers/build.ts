@@ -25,7 +25,6 @@ export function build(base: string): Built {
   const { BASE_URL: _b, MODE: _m, DEV: _d, PROD: _p, SSR: _s, VITEST: _v, ...inherited } = process.env;
   const env = { ...inherited, DOCS_BASE: base };
   execFileSync("pnpm", ["exec", "astro", "build", "--outDir", dir], { cwd: siteRoot, env, stdio: "ignore" });
-  execFileSync("pnpm", ["exec", "pagefind", "--site", dir], { cwd: siteRoot, env, stdio: "ignore" });
   const pages = new Map<string, string>();
   const walk = (d: string): void => {
     for (const name of readdirSync(d)) {

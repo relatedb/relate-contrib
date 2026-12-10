@@ -79,22 +79,21 @@ A maintainer keeps a package's guides and reference next to its code. The site b
 
 ### User Story 5 - The site looks like the project and works without script (Priority: P3)
 
-The site uses the main website's visual language (Night by default, Day by choice or system setting), a page shell with a skip link, header, footer and search, and is readable and navigable with no script. Search and the theme choice are the only parts that use script.
+The site uses the main website's visual language (Night by default, Day by choice or system setting), a page shell with a skip link, header and footer, and is readable and navigable with no script. The theme choice is the only part that uses script.
 
 **Why this priority**: It makes the site read as one project and keeps it usable when scripts or the engine fail.
 
-**Independent Test**: Build the site, load pages with scripting disabled and enabled, toggle the theme, and run the search index.
+**Independent Test**: Build the site, load pages with scripting disabled and enabled, and toggle the theme.
 
 **Acceptance Scenarios**:
 
 1. **Given** a visitor with no theme chosen and a system preference for light, **When** a page loads, **Then** it shows Day; with a stored choice, it shows the choice.
 2. **Given** scripting disabled, **When** a visitor uses the site, **Then** the package index and the sitemap give a route to every page.
-3. **Given** the built site, **When** the search index is queried for a term in a guide, **Then** the page is found.
 
 ### Edge Cases
 
 - A package's `docs/` directory has a file with no front matter, a duplicate order, or a component the published list does not name: the assembly reports it and does not publish that section.
-- The base path is empty (served at a root) or a sub-path: every internal link, asset and the search index still resolve.
+- The base path is empty (served at a root) or a sub-path: every internal link and asset still resolve.
 - A package has no conformance site (Phaser, react-admin): the tested-against version comes from the documented fallback, and a missing fallback fails the matrix and names the package.
 - A package manifest has no engine peer range (react-admin and Phaser declare `*`): the matrix says the package does not load the engine itself and shows its peer on the core.
 - A package has only one release: the site shows that one.
@@ -107,21 +106,21 @@ The site uses the main website's visual language (Night by default, Day by choic
 #### The site
 
 - **FR-001**: A private workspace package `docs-site/` MUST build a static site with its own layout and no documentation theme.
-- **FR-002**: The site MUST be buildable with a base path set by a setting; every internal link, asset and search entry MUST resolve under a root base and under a sub-path base.
+- **FR-002**: The site MUST be buildable with a base path set by a setting; every internal link and asset MUST resolve under a root base and under a sub-path base.
 - **FR-003**: The site MUST have a landing page naming the seven published packages with one sentence each and a link to each package's section.
 - **FR-004**: The site MUST have, for the core and for each of Astro, Next.js, SvelteKit, Observable Framework, react-admin and Phaser, a getting-started that states the install command with its peers and a minimal example.
 - **FR-005**: The site MUST have the core client reference and a reference for each package's options, and links to runnable examples (the demo and the conformance sites).
 - **FR-006**: The site MUST link to the main website from every page's header.
 - **FR-007**: Every page MUST be readable and every link in its navigation and body MUST work with no script running.
 - **FR-008**: The site MUST publish a package index page and a sitemap that list every page.
-- **FR-009**: The site MUST include a static full-text search index built when the site is built; the search MUST be the only part of the page, besides the theme choice, that needs script.
+- **FR-009**: The site MUST have no full-text search (dropped by the 2026-12-10 amendment of ADR-014); the package index and the sitemap are the route to every page, and the theme choice MUST be the only part of the page that needs script.
 
 #### The visual language
 
 - **FR-010**: The design tokens MUST be copied from the main website into `docs-site/src/styles/tokens.css`, with a header comment naming the origin repository, the file path and the commit, and with the token names unchanged.
 - **FR-011**: The three fonts (Relate Sans, Relate Mono, Relate Pixel) MUST be copied with their `LICENSES.md` unchanged.
 - **FR-012**: Night MUST be the default theme; Day MUST apply when the visitor chose it or, with no choice, when the system asks for it; a choice MUST be saved and applied before the page paints.
-- **FR-013**: The page shell MUST have search-engine metadata, a skip link, a header, a footer, search, and a `chrome` option that lets a section replace the header.
+- **FR-013**: The page shell MUST have search-engine metadata, a skip link, a header, a footer, and a `chrome` option that lets a section replace the header.
 
 #### The generation
 

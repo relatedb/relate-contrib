@@ -87,7 +87,7 @@ pnpm test:release              # the release scripts' unit tests (fixtures and a
 pnpm test:release-trace        # every requirement and success criterion of specs/010 has a passing, tagged test (tags are `covers-rel:`)
 pnpm test:staged-trace         # the same for specs/014, the staged release and the after-release workflow (tags are `covers-sr:`)
 pnpm test:docs                 # the docs scripts: matrix, generated READMEs, the README check, section assembly (Node)
-pnpm test:docs-site            # builds the site at a root base and a sub-path base; links, no-script reading, search index, theme, shell
+pnpm test:docs-site            # builds the site at a root base and a sub-path base; links, no-script reading, theme, shell
 pnpm test:docs-trace           # every requirement of specs/018 has a passing, tagged test (tags are `covers-docs:`)
 pnpm docs:generate             # rewrite each package's README and docs-site/src/data/matrix.json
 pnpm test:engine-assumptions   # each package's engine-assumptions test (the engine behaviours it relies on) against the supported engine
