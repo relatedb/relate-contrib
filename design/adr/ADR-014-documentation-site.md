@@ -1,7 +1,7 @@
 ---
 id: ADR-014
 title: The documentation site for the published packages
-status: proposed
+status: accepted
 rfcs: [RFC-010]
 created: 2026-12-10
 ---
@@ -26,13 +26,13 @@ The site is an Astro 7 project in a new directory, `docs-site/`, a private packa
 
 Its content is: a landing page that names the packages and sends a visitor to the one for their framework; a getting-started per framework (Astro, Next.js, SvelteKit, Observable Framework, react-admin, Phaser) and for the core; the core's client reference; each package's options reference; the support matrix (2.4); and links to runnable examples (the demos and the conformance sites). Each package's section is its own entry in the site, with its guides and reference kept next to the package's code in `packages/<name>/docs/`, so a change to a package and its documentation are one reviewed change.
 
-The site is built with a configurable base path, because the hosting address is not fixed (see 5). Full-text search is a static index produced when the site builds, so it needs no server and works on GitHub Pages. Pagefind is the recommended tool. Querying the index needs script; the package index and the sitemap are the route for a visitor without it. Graph-backed search is a later increment (2.7).
+The site is served at the repository's default GitHub Pages address, a path under the organisation's address, so it is built with a base path. The base path is a setting, so a move to a custom domain later changes the setting and the packages' `homepage` fields, not the site. Full-text search is a static index produced when the site builds, so it needs no server and works on GitHub Pages. Pagefind is the recommended tool. Querying the index needs script; the package index and the sitemap are the route for a visitor without it. Graph-backed search is a later increment (2.7).
 
 ### 2.2 Visual language copied from the main website
 
 The site's look is the main website's. The design tokens in `relate-web/src/styles/base.css` are copied once into `docs-site/src/styles/tokens.css`, together with the three fonts (Relate Sans, Relate Mono, Relate Pixel) and their `LICENSES.md`. The copied file begins with a comment naming its origin (the `relate-web` repository, the path, and the commit it was copied at). The token names stay unchanged (`surface-0` to `surface-3`, `ink`, `ink-muted`, `brand`, `line`, `rel`, `term-*`), so a later change to the main website's tokens can be compared with a plain diff. Night is the default theme; Day applies through `data-theme="light"` or the system setting, and a chosen theme is saved in `localStorage`, as on the main website.
 
-The fonts are Geist, Geist Mono and Pixelify Sans, all under the SIL Open Font License 1.1, which allows embedding, subsetting and redistribution. The copied `LICENSES.md` keeps their copyright notices.
+The fonts are Geist, Geist Mono and Pixelify Sans, all under the SIL Open Font License 1.1, which allows embedding, subsetting and redistribution. The copied `LICENSES.md` keeps their copyright notices, and the fonts are carried under the main website's names, so the two sites' CSS stays identical.
 
 The page shell follows the main website's base layout: a head with search-engine metadata, a skip link, a header, the page, a footer, site search, and a `chrome` option that lets a section replace the header. Moving from copied tokens to a shared package that both sites import is a later option, not decided here.
 
@@ -44,7 +44,7 @@ The first shape of navigation is: the packages (a section each), the guides by f
 
 Two things are generated from each package's manifest, in a script under `scripts/docs/`.
 
-- **The support matrix.** One row per package: the engine range, the framework peer range, and what a version outside the range means. It is written into the site and into each package's page. A framework's "tested against" versions need a source other than the peer range; the conformance sites' lockfiles are the candidate (see 5).
+- **The support matrix.** One row per package: the engine range, the framework peer range, and what a version outside the range means. It is written into the site and into each package's page. Each row also shows the framework version the package was tested against, which the generator reads from the lockfile of the package's conformance site (the version CI resolved, not a range). Phaser and react-admin have no conformance site, so their source is the react-admin demo's lockfile and the package's resolved development dependency, as the specification settles.
 - **The common parts of each npm package page.** The README of each package is generated from one shared template. It carries, in this order: the package's one-sentence description, the install command with its peers, a minimal example, the package's matrix row, and links to its documentation section, its examples, its changelog and its support route. The package author writes two files, `packages/<name>/docs/description.md` and `packages/<name>/docs/example.md`; everything else on the page comes from the manifest and the template. The existing long READMEs move to the package's documentation section as its guides and reference. The generated README is committed, because npm packs the committed file, and a release check fails when the committed README differs from what the generator produces. That check can block a release, because the README ships in the package tarball; no other documentation check does.
 
 ### 2.5 Versioning and publishing
@@ -61,7 +61,7 @@ The documentation workflow is not part of the release gate. A failure files a tr
 
 ### 2.6 Routing questions and bugs
 
-The repository gets two issue forms, a bug report and a feature request. Each requires a package, chosen from a list, and a version. A small workflow applies the label `pkg:<name>` (for example `pkg:astro`) when an issue opens, from the chosen package. The labels are created for the seven packages. The workflow reads the chosen package only as a value from a fixed list and never interpolates an issue's text into a command. Discussions and a security contact are not offered for now. Whether a question form is included is open (see 5).
+The repository gets two issue forms, a bug report and a feature request. Each requires a package, chosen from a list, and a version. A small workflow applies the label `pkg:<name>` (for example `pkg:astro`) when an issue opens, from the chosen package. The labels are created for the seven packages. The workflow reads the chosen package only as a value from a fixed list and never interpolates an issue's text into a command. Discussions, a security contact and a question form are not offered for now, so a question arrives as one of the two kinds or as a blank issue.
 
 ### 2.7 The site uses the Astro adapter, as an enhancement
 
@@ -98,14 +98,6 @@ Friction found while using the adapter is recorded as an issue with a label for 
 - Follow-up work: `docs/releasing.md` and the release checks describe the new README check; the after-release workflow gains the dispatch (an ADR-013 amendment); the Pages deployment needs its own permissions and environment; the labelling workflow needs `issues: write` and runs on untrusted issue text (2.6). The site, the generation and the workflows are specified and built through Spec Kit, one specification for the plain site and the generation, one for the release and issue workflows, and one per graph feature.
 - A visitor crosses between two sites (the main website and this one) by a link. Documentation keeps each package's release cadence in exchange.
 
-## 5. Open Items for the Maintainers
-
-- **The hosting address:** a custom domain or the default GitHub Pages address, which sets the site's base path.
-- **A question form:** whether the issue forms include a question kind, given that Discussions is not offered.
-- **The source of "tested against" framework versions:** the conformance sites' lockfiles are the candidate; a hand-maintained list would be the alternative.
-- **A documentation theme:** Astro 7 compatibility is no longer the question (see 3); whether to prefer a theme over the custom layout is the maintainers' call.
-- **The fonts under the project's names:** the licence permits redistribution; confirm the maintainers are content to carry the fonts under the names "Relate Sans", "Relate Mono" and "Relate Pixel".
-
-## 6. Related
+## 5. Related
 
 - RFCs: RFC-010 (this decision's parent); RFC-009, whose release process the documentation workflow follows (ADR-013); RFC-008, whose rule for a package leaving the repository decides where its documentation would then live; RFC-005, whose community demos are linked as examples.
