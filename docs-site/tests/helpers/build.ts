@@ -39,11 +39,11 @@ export function build(base: string): Built {
   return built;
 }
 
-const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi;
 
 /** The page's script elements (any case, any attributes). */
 export function scripts(html: string): { body: string; text: string }[] {
-  return [...html.matchAll(SCRIPT)].map((m) => ({ body: m[0].replace(/^<script\b[^>]*>/i, "").replace(/<\/script\s*>$/i, ""), text: m[0] }));
+  return [...html.matchAll(SCRIPT)].map((m) => ({ body: m[0].replace(/^<script\b[^>]*>/i, "").replace(/<\/script\b[^>]*>$/i, ""), text: m[0] }));
 }
 
 /** The page with its script elements removed, repeated until none is left. */
