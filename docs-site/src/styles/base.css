@@ -11,7 +11,15 @@ a:hover { color: var(--accent-hover); }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .nav { border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; min-height: 64px; }
-.nav .brand { font-family: var(--pixel); color: var(--fg); text-decoration: none; font-size: 20px; }
+.lockup { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; }
+.lockup .lk-art { display: block; height: 22px; width: auto; overflow: visible; }
+.lk-swap { display: inline-grid; align-items: center; justify-items: start; }
+.lk-swap > * { grid-area: 1 / 1; transition: opacity .18s ease; }
+.lk-word { font: 400 20px/1 var(--pixel); }
+.lk-by { opacity: 0; }
+.lockup:hover .lk-word, .lockup:focus-visible .lk-word { opacity: 0; }
+.lockup:hover .lk-by, .lockup:focus-visible .lk-by { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .lk-swap > * { transition: none; } }
 .nav nav { display: flex; flex-wrap: wrap; gap: 6px 18px; flex: 1; }
 .nav nav a { color: var(--fg-muted); text-decoration: none; }
 .nav nav a:hover, .nav nav a[aria-current] { color: var(--fg); }

@@ -1,5 +1,6 @@
 ---
 import { href, MAIN_SITE } from "../lib/site.ts";
+import Lockup from "./Lockup.astro";
 import Search from "./Search.astro";
 const path = Astro.url.pathname;
 const items = [
@@ -11,7 +12,7 @@ const items = [
 ---
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href={href()}>relate contrib</a>
+    <Lockup href={href()} />
     <nav aria-label="Main">
       {items.map((i) => <a href={i.to} aria-current={path.startsWith(i.to) ? "page" : undefined}>{i.label}</a>)}
       <a href={MAIN_SITE}>relatedb.ai ↗</a>
