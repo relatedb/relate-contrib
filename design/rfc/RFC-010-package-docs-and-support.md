@@ -3,7 +3,7 @@ id: RFC-010
 title: Finding, Learning and Getting Help with the Published Packages
 status: review
 created: 2026-12-10
-adrs: []
+adrs: [ADR-014]
 ---
 
 # RFC-010: Finding, Learning and Getting Help with the Published Packages
@@ -108,4 +108,4 @@ The documentation is a separate site published from this repository on each rele
 
 ## 8. ADRs
 
-_(populated automatically as `/adr-create` links ADRs to this RFC)_
+- [ADR-014](../adr/ADR-014-documentation-site.md): the documentation site for the published packages.
