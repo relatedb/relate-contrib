@@ -1,17 +1,17 @@
 # Survey: agent frameworks and coding agents
 
-This note is about where an embedded graph (relate, the engine behind this repository's `@relate/web-*` packages) could plug into agents, in two groups: the TypeScript and JavaScript frameworks people build agents with, and the coding agents (Claude Code and its peers) that people work with. It says which to look at first. It exists so the survey is not lost. It binds no decision; when it turns into a question that needs an answer, that is an RFC. Written 2026-11-05 from public documentation and announcements found that day, not from trying any framework. Treat details as a snapshot; most of these projects change monthly.
+This note is about where an embedded graph (relate, Relate behind this repository's `@relate/web-*` packages) could plug into agents, in two groups: the TypeScript and JavaScript frameworks people build agents with, and the coding agents (Claude Code and its peers) that people work with. It says which to look at first. It exists so the survey is not lost. It binds no decision; when it turns into a question that needs an answer, that is an RFC. Written 2026-11-05 from public documentation and announcements found that day, not from trying any framework. Treat details as a snapshot; most of these projects change monthly.
 
 The web adapters so far (Astro, Next) are about a browser page. An agent integration is about a program in Node, a worker or a serverless function that uses a graph as a tool, as memory, or as retrieval. That mostly means the native Node package (`@neo4j-labs/cypherlite`) or Bolt and HTTP rather than the browser WASM build, which brings back RFC-001 §7.9 (the two JavaScript APIs differ in shape).
 
 ## What relate already provides
 
-The engine is now `relate` (RelateDB; this repository's vendored copy still carries the old name `cypherlite` in places), and its command-line tool already covers much of the agent side. Read from its repository's documentation (`docs/api/cli`, `docs/api/mcp`, `docs/api/extensions`, at commit `0b596fd8`); the CLI was not run for this note and is not installed on this machine, so check behavior against a release before relying on it.
+Relate is now `relate` (RelateDB; this repository's vendored copy still carries the old name `cypherlite` in places), and its command-line tool already covers much of the agent side. Read from its repository's documentation (`docs/api/cli`, `docs/api/mcp`, `docs/api/extensions`, at commit `0b596fd8`); the CLI was not run for this note and is not installed on this machine, so check behavior against a release before relying on it.
 
 - **MCP server:** `relate serve --database PATH --mcp PORT|stdio` hosts one store over streamable HTTP or stdio, with optional `--read-only`, `--auth`, and a tool-name namespace. Three tools today: `get_schema`, `read_cypher`, `write_cypher` (Neo4j's reference MCP server's vocabulary under Relate names). Results come in the canonical result envelope with plan notifications. Write detection uses `EXPLAIN`.
 - **Skill installation:** `relate skill install|remove|list|check [--agent NAME]` writes a bundle (`<skills dir>/relate`, marked and version-stamped) into the skill directories of the agents it detects, and `check` reports drift against the binary's own bundle.
 - **Agent briefing and agent mode:** `relate agent-context [COMMAND]` prints a compact briefing for agent harnesses, generated from the same command table as `--help`; piped output defaults to a compact format and a row cap; an `agent` build of the CLI exists for sandbox and Docker images (one-shot queries, JSON output, load from a URL, no self-update, no telemetry).
-- **Extensions:** `relate extension init|install|list|remove|check` and `relate run <name>` mount userland commands as MCP stdio children of a host that owns the store. The host keeps the flag grammar, the store, commit policy, caps and trust (first-party channel, GitHub pin, URL, local directory). Authoring is in `sh`, `py`, `ts` or `rust`, or any language that speaks JSON-RPC. First-party examples are `fs-to-graph` and `git-to-graph`. The docs name later strata (callables, starters, engine plugins) that are not built.
+- **Extensions:** `relate extension init|install|list|remove|check` and `relate run <name>` mount userland commands as MCP stdio children of a host that owns the store. The host keeps the flag grammar, the store, commit policy, caps and trust (first-party channel, GitHub pin, URL, local directory). Authoring is in `sh`, `py`, `ts` or `rust`, or any language that speaks JSON-RPC. First-party examples are `fs-to-graph` and `git-to-graph`. The docs name later strata (callables, starters, Relate plugins) that are not built.
 - **Other doors:** Bolt, HTTP, Python and JavaScript clients, JSON snapshots, `--load` from a source.
 
 So the working principle for this repository is to augment these, not to build parallel ones. Anything an agent or a coding agent needs that is generic (run a query, serve MCP, install a skill, see the schema) is relate's to provide, and gaps are raised upstream as RFCs or ADRs here (the project rule), not patched around.
@@ -24,7 +24,7 @@ Across all the frameworks below, the same few seams repeat:
 |---|---|
 | **Tool** | A typed function the model can call: run a read-only Cypher query, describe the schema, expand the neighbourhood of a node. Nearly every framework defines tools with a Zod input schema, so one tool definition ports with little change. |
 | **MCP server** | The lowest common denominator. Every framework below that is not tied to one vendor can consume MCP servers, so relate's MCP server covers all of them at once, at the price of a process boundary. |
-| **Memory or vector store** | A provider that stores and recalls what an agent learned, and answers similarity queries. Only some frameworks define an interface for it (Mastra most clearly). The engine's flat vector scan fits small corpora. |
+| **Memory or vector store** | A provider that stores and recalls what an agent learned, and answers similarity queries. Only some frameworks define an interface for it (Mastra most clearly). Relate's flat vector scan fits small corpora. |
 | **State and durability** | Where an agent's run state lives between steps. A graph is not the right place for the framework's own run state; it is the place for what the agent knows. |
 | **Runtime** | Node, edge, Lambda, a vendor sandbox. It decides whether the native package can run at all (native binaries are platform-specific) or only the WASM build can. |
 
@@ -75,7 +75,7 @@ The fifth place is the least certain. Surveys disagree on who holds it, and Gemi
 Two different things an integration could give a coding agent, and they should not be mixed up:
 
 - **Help adopting the web adapters.** A skill that teaches an agent to add `@relate/web-astro` or `@relate/web-next` to a site correctly: the route file, the provider placement, the rules about inline graphs. This is documentation as a skill, needs no running process, and works in every agent above. It is the cheapest first step.
-- **A graph the agent works with.** The agent queries a graph about the user's project (the site's content, a codebase, notes) or keeps its own memory in one. This is the MCP or CLI route, and it needs the engine to run somewhere the agent can reach, which `relate serve` already does (not a browser).
+- **A graph the agent works with.** The agent queries a graph about the user's project (the site's content, a codebase, notes) or keeps its own memory in one. This is the MCP or CLI route, and it needs Relate to run somewhere the agent can reach, which `relate serve` already does (not a browser).
 
 ## What this suggests (a lean, not a decision)
 
@@ -89,14 +89,14 @@ Relate already ships an MCP server, a CLI and a skill installer, so this reposit
 
 ## Questions this leaves
 
-- Which runtime hosts the engine for an agent? Relate's answer is a process (`relate serve`, stdio or HTTP), which fits agents and coding agents. The browser WASM build and Cloudflare-style runtimes are the cases that process model does not reach. (RFC-001 §7.5 and §7.9 were left open for exactly this.)
+- Which runtime hosts Relate for an agent? Relate's answer is a process (`relate serve`, stdio or HTTP), which fits agents and coding agents. The browser WASM build and Cloudflare-style runtimes are the cases that process model does not reach. (RFC-001 §7.5 and §7.9 were left open for exactly this.)
 - What may an agent do to the graph? Relate offers `--read-only`, `--auth` and a separate `write_cypher` tool, so the policy knob exists; what is open is the default recommendation for a site's graph, since Cypher from a model is a safety question before it is a convenience.
 - Who produces embeddings, and where do they live, so a Mastra memory provider, an MCP tool and the site's navigation element do not each invent their own?
 - Does eve's self-hosting story, and whether it consumes MCP, change whether it is a first-round target?
 - Is a "pack" (tools plus a skill that explains the schema to the model) a better unit to publish than a library? For coding agents the equivalent is one portable plugin; does it stay portable once hooks are involved?
 - For coding agents, the CLI and MCP routes are relate's; is the first deliverable here the adoption skill, the site-to-graph extension, or both?
 - A coding agent's cloud form (Copilot's coding agent in Actions, Codex's cloud tasks) runs in a sandbox; relate's `agent` build and `--load` from a URL look aimed at that. Is it enough, and how does a site's graph get into it?
-- Upstream, to check with the relate repository's owners: can `relate skill install` carry additional bundles; are vector search and neighbourhood expansion meant to be MCP tools (today the three tools are schema, read and write); who generates embeddings; and are the planned extension strata (callables, starters, engine plugins) the home for a content extractor with its own schema?
+- Upstream, to check with the relate repository's owners: can `relate skill install` carry additional bundles; are vector search and neighbourhood expansion meant to be MCP tools (today the three tools are schema, read and write); who generates embeddings; and are the planned extension strata (callables, starters, Relate plugins) the home for a content extractor with its own schema?
 
 ## Sources
 

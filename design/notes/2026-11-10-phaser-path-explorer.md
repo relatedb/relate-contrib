@@ -1,6 +1,6 @@
 # Path explorer: a Phaser demo where exploring is querying
 
-This note sketches a demo game for relate, the embedded openCypher property-graph engine that this repository integrates with web frameworks. The game runs in the browser on Phaser (a 2D game framework), keeps its world in a relate graph hosted in a Web Worker through `@relate/web` (the core package, `packages/web`), and borrows its look from the "Relate by ABK" design system (a design-system artifact that defines pixel hex terrain, round-node hex graph diagrams and 16x16 sprites). It is the "Phaser demo" that RFC-005 (`design/rfc/RFC-005-community-integrations.md`) and the survey in `design/notes/2026-11-08-integration-candidates-survey.md` (§3.2) call for. It replaces an earlier road-building idea. Nothing here is decided: it binds no ADR, and nothing has been measured. "Phaser path explorer" is a working name.
+This note sketches a demo game for relate, the embedded openCypher property-graph database that this repository integrates with web frameworks. The game runs in the browser on Phaser (a 2D game framework), keeps its world in a relate graph hosted in a Web Worker through `@relate/web` (the core package, `packages/web`), and borrows its look from the "Relate by ABK" design system (a design-system artifact that defines pixel hex terrain, round-node hex graph diagrams and 16x16 sprites). It is the "Phaser demo" that RFC-005 (`design/rfc/RFC-005-community-integrations.md`) and the survey in `design/notes/2026-11-08-integration-candidates-survey.md` (§3.2) call for. It replaces an earlier road-building idea. Nothing here is decided: it binds no ADR, and nothing has been measured. "Phaser path explorer" is a working name.
 
 ## 1. The idea
 
@@ -78,7 +78,7 @@ Hexes with a snag carry a `snag` flag, hidden until entered like any `Thing`.
 
 The grid is 440 hexes (22 columns by 20 rows) at first, drawn at 3 screen pixels per lattice cell: in a 1440 by 900 window the whole board fits, the pixel art stays crisp and the towers and cues stay readable (at 2x the sprites get too small, and at 4x the board overflows). The client cache holds only what has been revealed; the rest exists only in the worker. Disclosure is a query result.
 
-Queries, in openCypher. These are the first sketches; the statements in ADR-011 §2.5 supersede them (they add the trail edge, the waymark cost and a one-statement prune), and ADR-011 §2.2 corrects the asset split below: terrain painters are code to port, not data (the statements here are sketches; support for each pattern in the engine is to be confirmed, §10):
+Queries, in openCypher. These are the first sketches; the statements in ADR-011 §2.5 supersede them (they add the trail edge, the waymark cost and a one-statement prune), and ADR-011 §2.2 corrects the asset split below: terrain painters are code to port, not data (the statements here are sketches; support for each pattern in Relate is to be confirmed, §10):
 
 ```cypher
 // Extend: lay trail, reveal neighbours, and return the new cues
@@ -89,25 +89,25 @@ RETURN n.q AS q, n.r AS r, m = n AS own, t.kind AS kind
 
 // Prune: after deleting the TRAIL edge, find what lost its connection to the camp.
 // First sketch: `*0..450`. ADR-011 §2.5 replaces it with `shortestPath`, which needs no bound
-// (see "Checked against the engine").
+// (see "Checked against Relate").
 MATCH (t:Hex {state: 'trail'})
 WHERE NOT (t)-[:TRAIL*0..450]-(:Hex {origin: true})
 RETURN t.q AS q, t.r AS r
 ```
 
-### Checked against the engine
+### Checked against Relate
 
-On 2026-11-10 the statements above were run, with a small seeded graph, against the engine built from `relate` at its `main` (`relate-cli` 0.1.0, in-memory store). Results:
+On 2026-11-10 the statements above were run, with a small seeded graph, against Relate built from `relate` at its `main` (`relate-cli` 0.1.0, in-memory store). Results:
 
 | Pattern | Result |
 |---|---|
 | Extend: `SET` in a `WITH` chain, reveal of neighbours | Works. |
 | Cue: `(n)-[:ADJ*0..1]-(m)<-[:ON]-(t)`, with `m = n AS own` | Works. |
 | Orphan query as first written, `NOT (t)-[:TRAIL*]-(origin)` | **Wrong in two ways.** The camp itself is reported as orphaned (a `*` path needs one hop), and any trail hex more than 32 hops from the camp is falsely orphaned (an unbounded `*` stops at 32 hops, as `docs/limitations.md` says). In a 41-hex chain, hexes 33 to 40 were wrongly returned. |
-| Orphan query with `*0..300` | Correct: returned only the unconnected loop. 300 is within the engine's default 500-hop bound for explicit lengths and above the 224 hexes of the map. |
+| Orphan query with `*0..300` | Correct: returned only the unconnected loop. 300 is within Relate's default 500-hop bound for explicit lengths and above the 224 hexes of the map. |
 | `shortestPath` between hexes in a `MATCH` | Works (5 hops on the seed); it has no hop cap. |
 | Fixed-length loop, `(a)-[:TRAIL*3]-(a)`, and `*1..` back to the start | Work: a three-hex loop is found (counted once per direction). Loop detection is available. |
-| `NOT EXISTS { MATCH p = shortestPath(...) }` as the orphan test | Returned nothing for a genuinely orphaned loop. **This was a mistake in the test, not the engine** (see the run below): the test also said `NOT t.origin`, and a hex with no `origin` property gives null, which drops the row. |
+| `NOT EXISTS { MATCH p = shortestPath(...) }` as the orphan test | Returned nothing for a genuinely orphaned loop. **This was a mistake in the test, not Relate** (see the run below): the test also said `NOT t.origin`, and a hex with no `origin` property gives null, which drops the row. |
 
 Run again on 2026-11-10 for the anchor and thread mechanic, on a durable store with bound parameters (strings and numbers, and an array bound from a file):
 
@@ -120,7 +120,7 @@ Run again on 2026-11-10 for the anchor and thread mechanic, on a durable store w
 | Changing a relationship's type: `CREATE` the new one with the old one's property, then `DELETE` the old | Works. |
 | Skip over secured paths, hasty retreat that deletes the loose thread, and prune over both types in one statement | Work. |
 
-Run again on the same day against the engine commit the repository pins (`vendor/relate` at `31269e3`, Relate 0.16.1), with the revised statements of ADR-011 §2.5 in a scenario of a thread, a secure, a skip, a refused second thread, a snag, a step back, a reel-in, a hasty retreat and a prune. All behaved as described, except one pattern the engine rejects: a relationship cannot be created from a function call such as `startNode(r)` inside `FOREACH`, so securing is its own statement. A prune's list of orphans repeated a hex once per edge until `collect(DISTINCT ...)` was used.
+Run again on the same day against the Relate commit the repository pins (`vendor/relate` at `31269e3`, Relate 0.16.1), with the revised statements of ADR-011 §2.5 in a scenario of a thread, a secure, a skip, a refused second thread, a snag, a step back, a reel-in, a hasty retreat and a prune. All behaved as described, except one pattern Relate rejects: a relationship cannot be created from a function call such as `startNode(r)` inside `FOREACH`, so securing is its own statement. A prune's list of orphans repeated a hex once per edge until `collect(DISTINCT ...)` was used.
 
 With the board at 22 by 20 (440 hexes) the bound was raised to 450 and run at the pinned commit on a 440-hex chain: no orphans while intact, 220 when cut in half. A suggestion to use `shortestPath` instead was then tested on the same chain, with a detached three-hex loop added:
 
@@ -131,11 +131,11 @@ With the board at 22 by 20 (440 hexes) the bound was raised to 450 and run at th
 | The bounded form `*0..450` | The same count; slower (about 0.95 s against about 0.55 s per run, each including process start). |
 | Camp tested against itself | `shortestPath` reports no path, so the camp must be excluded or compared first. |
 
-The whole 25-step scenario (extend, secure, skip, retreat, prune and the rest) gave identical output with `shortestPath` as with the bounded forms. Reachability is therefore asked with `shortestPath` in ADR-011: it needs no bound, so the board size is no longer tied to the engine's 32-hop default for unbounded patterns or its limit of 500 for explicit ones.
+The whole 25-step scenario (extend, secure, skip, retreat, prune and the rest) gave identical output with `shortestPath` as with the bounded forms. Reachability is therefore asked with `shortestPath` in ADR-011: it needs no bound, so the board size is no longer tied to Relate's 32-hop default for unbounded patterns or its limit of 500 for explicit ones.
 
 One game-rule bug found by the first run: the snag hex was marked as path, so a later prune counted it as an orphan and refunded a waymark that the snag had lost. A snag hex is marked `seen` instead.
 
-Not checked: performance, the engine as it runs in WebAssembly (the checks used the native build), and the `ADJ` direction convention (the seed stored one direction per pair and the queries matched undirected).
+Not checked: performance, Relate as it runs in WebAssembly (the checks used the native build), and the `ADJ` direction convention (the seed stored one direction per pair and the queries matched undirected).
 
 Neighbour counting is trivial in JavaScript and does not need the database. The graph earns its place in connectivity (what a prune orphans), reachability (what is next to the trail) and, later, loops and flow.
 
@@ -170,11 +170,11 @@ Mechanically, until a second consumer appears, this is a folder in the demo with
 
 Two open items follow from this. The terrain and sprite drawing code lives today in the design system's React and SVG bundle, so extraction means choosing one source of truth: the library becomes the source and the bundle consumes it, or both are kept in step by golden-image tests. And per-tile `look` needs to exist in the library from the start.
 
-## 8. Engine side
+## 8. Relate side
 
 - **Database bridge.** The pattern from the survey: never await in the frame loop. Queries go to an outbox flushed once per frame, replies patch a plain cache, and the frame loop reads only the cache. Writes are applied to the cache first and confirmed by the reply.
 - **Persistence.** The world seed, the trail and the revealed state persist as an application graph (the `application` option of `createClient`, ADR-009). Nothing but the seed needs to survive a reload if the world is regenerated from it, so the graph holds the player's state and the seed.
-- **Sizing.** A few hundred nodes and edges is far below the engine's limits; nothing needs measuring until the map grows.
+- **Sizing.** A few hundred nodes and edges is far below Relate's limits; nothing needs measuring until the map grows.
 
 ## 9. Prior art
 
@@ -194,7 +194,7 @@ These come from search results and were not opened; verify before citing in an R
 - **Why prune.** If waymarks do not make pruning feel meaningful, what does (exposure, sealing, retreat)?
 - **Consequence.** Health and a return to camp is the simplest failure. It may be too punishing or too soft.
 - **Character.** A generic explorer, or Archie as the camp's guide? The design system allows one Archie per view and says he never carries meaning alone.
-- **Engine support.** Checked on the native build (§5): the patterns work, and reachability uses `shortestPath`. The WebAssembly build was checked too: the statements are tested against it in Node (`demos/phaser-path-explorer/tests/statements.test.ts`).
+- **Relate support.** Checked on the native build (§5): the patterns work, and reachability uses `shortestPath`. The WebAssembly build was checked too: the statements are tested against it in Node (`demos/phaser-path-explorer/tests/statements.test.ts`).
 - **Process.** RFC-005 gives each demo a slim ADR. This note became ADR-011 (`design/adr/ADR-011-phaser-path-explorer.md`), with the library boundary of §7 as its main decision.
 - **Brand.** Terrain, sprites and Archie need Neo4j brand-team review before a public demo.
 

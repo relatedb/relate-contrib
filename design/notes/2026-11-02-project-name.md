@@ -2,20 +2,20 @@
 
 This repository plans how to embed a small property-graph database in web pages and sites (per-page
 graphs, and one site-wide graph behind a navigation element) for several web frameworks. The database
-is CypherLite, Neo4j Labs' embedded openCypher engine, but CypherLite's own name is not settled, and
+is CypherLite, Neo4j Labs' embedded openCypher database, but CypherLite's own name is not settled, and
 the query language (Cypher), the data shape (graphs) and a possible file format (gram) may each end up
 in a name too. The project needs a working name in the meantime, and probably a final one once the
-engine's name is known.
+Relate's name is known.
 
 ## Where things stand
 
 - The repository directory is `graph-web`, and the documents call the work "CypherLite integrations
   with web frameworks". Neither is a decision.
 - Recommendation: keep `graph-web` as the working name. "Graph" is the stable word; it doesn't name
-  the engine, the query language or a file format. It also reads as "the web as a graph", which fits
+  Relate, the query language or a file format. It also reads as "the web as a graph", which fits
   the site-wide graph.
 - Revisit the name when CypherLite's name is settled. A hard dependency it is not: the project can
-  proceed under `graph-web`. But a name that matches the feel of the engine's final name (playful or
+  proceed under `graph-web`. But a name that matches the feel of Relate's final name (playful or
   plain, one word or two, a coinage or an ordinary word) is better than one chosen in isolation, so
   hold off on anything permanent (package scope, domain, public repository name) until then.
 
@@ -24,11 +24,11 @@ engine's name is known.
 CypherLite's current name is easy to find with a global replace, and `cypher*` globs catch the rest.
 To keep that true:
 
-- Use the engine's name only where it names a real thing: the npm packages
-  (`@neo4j-labs/cypherlite-wasm`, `@neo4j-labs/cypherlite`), the `CypherliteDb` API and the engine's
+- Use Relate's name only where it names a real thing: the npm packages
+  (`@neo4j-labs/cypherlite-wasm`, `@neo4j-labs/cypherlite`), the `CypherliteDb` API and Relate's
   repository path.
-- Elsewhere write "the engine" or "the embedded graph", including in titles, summaries and goals.
-- Keep file names free of the engine's name (the current RFC, ADR and spike file names already are).
+- Elsewhere write "Relate" or "the embedded graph", including in titles, summaries and goals.
+- Keep file names free of Relate's name (the current RFC, ADR and spike file names already are).
 
 ## Candidates considered (2026-11-02)
 
@@ -85,7 +85,7 @@ Neo4j community posts also show a horticulture knowledge graph (Hortigraph) and 
 
 CypherLite is to be renamed `relate` upstream; the change has not happened yet. In anticipation, the
 working project name moves from `graph-web` to `related-web` (core package `related-web-core`). It
-echoes the engine's new name and keeps the "web" half of the old one. On npm, `related-web`,
+echoes Relate's new name and keeps the "web" half of the old one. On npm, `related-web`,
 `related-web-core` and the `@related-web` scope were unregistered when checked on 2026-11-03; GitHub and
 PyPI have not been checked.
 
@@ -94,7 +94,7 @@ origin-private store (`related-web/<id>.json`), documents and the constitution. 
 
 - The internal prefix `gw-` (store names `gw-<id>`, `data-gw-*` attributes). It needs a short form.
   `rw-` reads as read/write and `rel-` as "relationship"; `rew-` and others are still open.
-- The repository directory, and every use of the engine's current name, until upstream settles its
+- The repository directory, and every use of Relate's current name, until upstream settles its
   package, repository and API names.
 
 The suggested steps above still apply for the final name, the registry checks and a global replace.

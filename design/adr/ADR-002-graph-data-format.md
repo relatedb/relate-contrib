@@ -75,7 +75,7 @@ The labels, relationship types and properties in the example are illustrative; t
 
 ### 2.5 Property values
 
-A property value is a string, a finite number, a boolean, or a non-empty array whose items are all strings, all numbers or all booleans. An array of numbers is how an embedding is carried. JSON does not distinguish integers from floats, so a number with no fractional part loads as an integer and any other number as a float; integers beyond ±2^53 cannot be represented. An array of numbers in which any item has a fractional part loads as a list of floats, and an array of whole numbers as a list of integers, because the engine rejects a list that mixes the two. A value is fractional when `Number.isInteger` is false; a value written `2.0` parses as `2` and loads as an integer, so a float cannot be forced for a whole number. How an embedding must be typed for vector search is decided with the site-graph schema. `null`, nested objects, arrays of arrays and empty arrays are not accepted: a property that has no value is left out. Dates and other richer values are strings.
+A property value is a string, a finite number, a boolean, or a non-empty array whose items are all strings, all numbers or all booleans. An array of numbers is how an embedding is carried. JSON does not distinguish integers from floats, so a number with no fractional part loads as an integer and any other number as a float; integers beyond ±2^53 cannot be represented. An array of numbers in which any item has a fractional part loads as a list of floats, and an array of whole numbers as a list of integers, because Relate rejects a list that mixes the two. A value is fractional when `Number.isInteger` is false; a value written `2.0` parses as `2` and loads as an integer, so a float cannot be forced for a whole number. How an embedding must be typed for vector search is decided with the site-graph schema. `null`, nested objects, arrays of arrays and empty arrays are not accepted: a property that has no value is left out. Dates and other richer values are strings.
 
 ### 2.6 Validation
 
@@ -85,7 +85,7 @@ A validator in the core package checks a document against these rules and report
 
 A node becomes one graph node with its labels, the entries of `properties`, and the `id` property. A link becomes one relationship of the given type from the source node to the target node, with the entries of `properties`. Labels and relationship types are applied as data (dynamic labels and types), so the loader's statements do not depend on which labels a document uses.
 
-Link endpoints are resolved through the element ids (the engine's internal identifiers for nodes and relationships) that the engine returns for the node batch, the pattern in Relate's own bulk loader (ADR-0155). The loader keeps a map from node `id` to element id for the duration of one load, so no label or index takes part in resolving an endpoint.
+Link endpoints are resolved through the element ids (Relate's internal identifiers for nodes and relationships) that Relate returns for the node batch, the pattern in Relate's own bulk loader (ADR-0155). The loader keeps a map from node `id` to element id for the duration of one load, so no label or index takes part in resolving an endpoint.
 
 The loader creates only the indexes it is told to: those in the descriptor's `indexes` (ADR-003), or those the caller names when the graph has no descriptor. They are created before the nodes are loaded.
 
@@ -102,7 +102,7 @@ The order and size of the loader's batches, chosen at implementation against the
 - **NetworkX node-link form.** Rejected: it also keeps attributes flat beside the structural keys, and its `directed` and `multigraph` flags add nothing here, since links are always directed and may repeat.
 - **JSON Graph Format.** Rejected: it gives each node a single `label`, where a property graph has several labels per node.
 - **Cytoscape elements or graphology's serialization.** Rejected: both are shaped by their visualization libraries and keep properties in tool-specific bags.
-- **Relate's bulk-write row shape** (`labels`, `props`, and the engine's element ids for endpoints). Rejected as the document: a producer cannot know element ids before the load, and the shape has no document-level version or revision. The loader converts a document into these rows internally.
+- **Relate's bulk-write row shape** (`labels`, `props`, and Relate's element ids for endpoints). Rejected as the document: a producer cannot know element ids before the load, and the shape has no document-level version or revision. The loader converts a document into these rows internally.
 - **A Cypher script (or gram, a text notation for graphs that Relate can render results in) as the only input.** Rejected for generated data: a 20,000-page graph becomes a very large script, and a build step that wants to emit nodes and links must format statements. A script remains a possible second way to seed a small, hand-written page graph.
 - **Flat properties with a documented list of reserved keys.** Rejected: the list has to be learned before a document can be read, and a key added to it later would change the meaning of existing data.
 
@@ -113,7 +113,7 @@ The order and size of the loader's batches, chosen at implementation against the
 - The format is verbose: `properties` adds a level per node and `labels` repeats per node. Compression removes most of that; embeddings, when added, dominate the size.
 - Every node has a property named `id`, and an author cannot use that name for something else.
 - ADR-001 2.1 describes an index on the lookup property created before the links are loaded, which assumed a known label. Resolving endpoints through element ids removes that need for loading, so indexes serve queries only, and which labels get an `id` index is the descriptor's choice, or the caller's when there is no descriptor. The loader's first test is that this keeps loading near the figures in ADR-001 (0.6 s at 5,000 pages on the main thread, 1.4 s in the worker).
-- Verified in Node against the engine build used in the spikes (single runs, main thread): dynamic labels and relationship types and the element-id lookup, loading 1,000 pages in 156 ms, 5,000 in 604 ms and 20,000 in 2,484 ms.
+- Verified in Node against the Relate build used in the spikes (single runs, main thread): dynamic labels and relationship types and the element-id lookup, loading 1,000 pages in 156 ms, 5,000 in 604 ms and 20,000 in 2,484 ms.
 - Verified in Chromium, Firefox and WebKit through the core package's tests (single runs, headless, in a worker, the data fetched by the worker): 5,000 pages ready in 632, 730 and 659 ms and 20,000 pages in 2,268, 2,745 and 2,265 ms, with the page's longest unresponsive interval during the 20,000-page load at 4.7, 6.0 and 25 ms.
 - Not verified: the cost of validating a 20,000-node document with embeddings; how Relate's vector search expects an embedding to be stored, which the site-graph RFC has to settle.
 - Follow-up: the site-graph RFC defines its schema as a profile of this format; batch size and order of loading, chosen at implementation once measured; optionally a published JSON Schema for editors and build tools.
@@ -129,5 +129,5 @@ The order and size of the loader's batches, chosen at implementation against the
 
 ## 6. Amendments
 
-- 2026-11-02: stated how arrays of numbers load (2.5); made `revision` a consistency check against a descriptor and nothing more (2.2, ADR-003); recorded the loading mechanism as checked against the engine (4). Planning the core package found that the engine rejects an array that mixes whole and fractional numbers, which embedding arrays routinely do.
+- 2026-11-02: stated how arrays of numbers load (2.5); made `revision` a consistency check against a descriptor and nothing more (2.2, ADR-003); recorded the loading mechanism as checked against Relate (4). Planning the core package found that Relate rejects an array that mixes whole and fractional numbers, which embedding arrays routinely do.
 - 2026-11-02: recorded the browser results of the core package's tests (4).

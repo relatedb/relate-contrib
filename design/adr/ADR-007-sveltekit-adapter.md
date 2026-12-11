@@ -12,7 +12,7 @@ created: 2026-11-08
 
 SvelteKit builds a site from files under `src/routes`, renders pages on a server or at build time (prerendering), hydrates them in the browser, and then replaces one page component with another on each client-side navigation. Its bundler is Vite. Six facts about the current version, SvelteKit 3 with Svelte 5, shape how the embedded graph database can be added to a site (SPIKE-007 ran all of them in Chromium, Firefox and WebKit).
 
-- **The bundler places the binary and the worker.** With the engine's binary imported by the site as a `?url` asset, an unmodified core ran in `vite dev` and in production builds for `adapter-static` and `adapter-node`, with and without a base path: the worker came out as `_app/immutable/workers/worker-<hash>.js`, the binary as `_app/immutable/assets/relate_bg.<hash>.wasm`, both prefixed by the base. The binary is emitted two or three times in the output (6.25 MB each). A core symlinked from a workspace needed `server.fs.allow` in `vite dev` and nothing in a build; a core and engine installed from tarballs needed nothing anywhere.
+- **The bundler places the binary and the worker.** With the relate-wasm binary imported by the site as a `?url` asset, an unmodified core ran in `vite dev` and in production builds for `adapter-static` and `adapter-node`, with and without a base path: the worker came out as `_app/immutable/workers/worker-<hash>.js`, the binary as `_app/immutable/assets/relate_bg.<hash>.wasm`, both prefixed by the base. The binary is emitted two or three times in the output (6.25 MB each). A core symlinked from a workspace needed `server.fs.allow` in `vite dev` and nothing in a build; a core and relate-wasm installed from tarballs needed nothing anywhere.
 - **SvelteKit cannot add routes, and its configuration moved.** Routes are files; a package cannot inject one, so the descriptor and the data file have to come from a route the site writes. SvelteKit 3 reads its configuration from the `sveltekit({ ... })` Vite plugin (a `svelte.config.js` stops the build), removed `$lib` and `base` from `$app/paths`, and expects TypeScript 6.
 - **A prerendered endpoint publishes the files.** `src/routes/relate/[id]/[file]/+server.ts` with `export const prerender = true` and an `entries()` function wrote `relate/example/descriptor.json` and `relate/example/graph.<revision>.json` into the static output, under a base path too, and a static host answered 404 for another name. `entries()` and every `GET` ran in one process, which a build of Next does not do.
 - **A module-state client survives navigation, and the old page ends first.** One client and one worker lasted across link clicks, `goto` and history navigation; a hard reload and a link that reloads the document ended them. When SvelteKit replaces one page with another, the old page's `onDestroy` ran before the new page's `onMount`, so a graph used by consecutive pages has no holder in between.
@@ -32,7 +32,7 @@ A workspace package `packages/sveltekit`, published as `@relate/contrib-svelteki
 - `@relate/contrib-sveltekit`: Svelte source for the browser and for rendering: `RelateProvider`, `GraphData`, `useGraph`, `useQuery`, `graph` (section 2.3 and 2.4), shipped as `.svelte` components (which may use TypeScript) and `.svelte.js` rune modules (plain JavaScript with JSDoc types and a `.d.ts` beside each), with `svelte` and `default` export conditions pointing at them, so the site's build compiles them (a `.svelte.ts` module in a package fails the development server's dependency optimization);
 - `@relate/contrib-sveltekit/server`: plain TypeScript for server code: `createGraphRoute` and `catalog` (section 2.2).
 
-Peer dependencies are `@sveltejs/kit` (version 3), `svelte` (version 5), `@relate/contrib-web` and `@relate/relate-wasm`. There is no other runtime dependency and no Vite plugin: nothing in the adapter needs the bundler's cooperation. The package never imports the engine's binary; the site imports it as a `?url` asset and hands the URL to the provider.
+Peer dependencies are `@sveltejs/kit` (version 3), `svelte` (version 5), `@relate/contrib-web` and `@relate/relate-wasm`. There is no other runtime dependency and no Vite plugin: nothing in the adapter needs the bundler's cooperation. The package never imports the relate-wasm binary; the site imports it as a `?url` asset and hands the URL to the provider.
 
 ### 2.2 Build time: a prerendered route, a catalog from a layout
 
@@ -66,7 +66,7 @@ export const load = () => ({ catalog: catalog(graphs) });
 
 `GraphData` is a component that takes `id`, `document`, an optional `config` (a list of indexes, created before the nodes) and `page` (a name for error messages). It validates the document with the core's inline check and writes `<script type="application/json" data-relate-graph="<id>">` with the document escaped, using `{@html}`. It has no descriptor, no revision, no stored copy and no request. The render fails, naming the page, for an invalid document or `config`, for an id used twice in one render, and for an id that is also registered; the record of ids used so far is made per render, in the provider's context, and the registered ids come from the same context; neither is module state.
 
-`RelateProvider` takes the catalog, the engine's URL (the site's `?url` import) and `navigation` (`"client-routing"`, the default, or `"multi-page"`), and makes them available to the helpers through Svelte's context. It creates no client and starts no worker. It belongs in the root layout.
+`RelateProvider` takes the catalog, Relate's URL (the site's `?url` import) and `navigation` (`"client-routing"`, the default, or `"multi-page"`), and makes them available to the helpers through Svelte's context. It creates no client and starts no worker. It belongs in the root layout.
 
 ### 2.4 Client helpers: Svelte 5 reactive objects over `onMount`
 
@@ -89,7 +89,7 @@ Everything lifetime-related is done in the browser only: a holder acquires its g
 - `client-routing` is the default (SvelteKit's router is client-side). A site that wants every navigation to load a document sets `data-sveltekit-reload` on the page's `<body>` and passes `navigation="multi-page"`.
 - `adapter-static` and `adapter-node` are supported, both through the prerendered endpoint (the Node adapter serves a prerendered file from its output); pages may be prerendered or rendered on demand. Other adapters, edge and serverless runtimes are not decided.
 - SvelteKit 3 and Svelte 5 only. Other versions, `router.type: "hash"`, and the Svelte 4 store contract are not checked.
-- Every instance runs in the core's worker. A dashboard that fetches its data at load, a main-thread instance, running the engine on the server, a default extractor (RFC-003) and a navigation element (RFC-004) are not decided here.
+- Every instance runs in the core's worker. A dashboard that fetches its data at load, a main-thread instance, running Relate on the server, a default extractor (RFC-003) and a navigation element (RFC-004) are not decided here.
 - The core changes in no way.
 
 ### 2.6 Checked against the core's conformance scenarios
@@ -98,7 +98,7 @@ Everything lifetime-related is done in the browser only: a holder acquires its g
 
 The adapter's own behaviors have their own tests: a page-lifetime client is destroyed on departure and its store is free for the next page; consecutive pages that use one registered page graph keep its client; `graph()` rejects page-lifetime and inline ids; the build fails for an invalid document, a source that is not deterministic, a duplicate id, an id both registered and inline; the revision in a data file's name matches the descriptor's.
 
-A package test packs `@relate/contrib-sveltekit`, the core and the engine, installs them in a clean SvelteKit 3 project outside the repository, builds it with each adapter, and runs a page.
+A package test packs `@relate/contrib-sveltekit`, the core and Relate, installs them in a clean SvelteKit 3 project outside the repository, builds it with each adapter, and runs a page.
 
 ## 3. Alternatives Considered
 
@@ -143,7 +143,7 @@ A package test packs `@relate/contrib-sveltekit`, the core and the engine, insta
   - Hydration of a holder in a page rendered on demand: it hydrates and queries in the three browsers with no warning (and so do prerendered pages, in production and in `vite dev`).
   - `$app/paths` from a package compiled by the site's build: it works, in production, in `vite dev` and from a packed install; the server render gets a page-relative path, the browser the base-prefixed one.
   - `data-sveltekit-reload` on the body: every link loads a document, the inline element is found, and the same attribute is added by a `handle` hook that also applies while prerendering.
-  - The packed adapter, core and engine in a clean project: the static build, the Node build and `vite dev` each build or start and answer the queries; rune modules shipped as `.svelte.js` survive dependency optimization.
+  - The packed adapter, core and relate-wasm in a clean project: the static build, the Node build and `vite dev` each build or start and answer the queries; rune modules shipped as `.svelte.js` survive dependency optimization.
   - The inline element on hydration: it stays (the same `{@html}` is written in the browser); the document is in the page twice.
   - RFC-001 §7.5 is settled for the static and Node outputs; edge and serverless adapters stay open.
 - 2026-11-08: further changes found while implementing. (1) A holder acquires in an `$effect` (browser only) and releases in its cleanup; `onMount` is not used, and section 2.4 reads accordingly. (2) `RelateProvider` records its configuration for the direct lookup in an `$effect.pre`, because Svelte runs a child's `onMount` before its parent's, so a `graph()` call in a child's `onMount` would otherwise find no provider. (3) Duplicate inline ids are judged within one server render only; in the browser each check starts empty, because the provider outlives pages. (4) `GET` answers a source that fails with a 500 and its message in every mode: `entries()` has already evaluated every source at build time, so the build is what refuses a bad source. (5) A route folder named `index.html` is reported as unseen by the prerenderer, so a site whose scenarios open `/index.html` makes the home page the root route; a Node server answers `/index.html` 404.

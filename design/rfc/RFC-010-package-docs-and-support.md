@@ -10,7 +10,7 @@ adrs: [ADR-014]
 
 ## 1. Summary
 
-A published package is only useful to someone who can find it, tell whether it fits their project, get it working, and get an answer when it does not. For a family of packages that depend on one another, those four steps depend on a shared body of material: what the packages are for, which versions of the database engine and of each web framework they support, how to start in each framework, and where a question or a bug report should go.
+A published package is only useful to someone who can find it, tell whether it fits their project, get it working, and get an answer when it does not. For a family of packages that depend on one another, those four steps depend on a shared body of material: what the packages are for, which versions of the database and of each web framework they support, how to start in each framework, and where a question or a bug report should go.
 
 Seven npm packages share a core (`@relate/contrib-web`, which hosts the embedded graph database in a web page) and add six integrations: Astro, Next.js, Observable Framework, SvelteKit, react-admin and Phaser. Each package's only public material today is a README written for someone already reading the repository, and the repository gives a visitor no routing between a question, a bug and a feature request. What a visitor should be able to do with these packages, the material and channels that needs, and whether it belongs in one repository with one documentation site or in one repository per package, are the open matters.
 
@@ -21,9 +21,9 @@ The packages have been public since 2026-11-23, and five were re-released on 202
 - **No entry point.** The repository has no top-level README, no contributing guide and no support statement. Its description is one line ("Integrations with TS/JS frameworks"), it carries one topic, and it has no homepage URL.
 - **Package pages point back at the repository.** Each package manifest's `homepage` is the package's README on GitHub. The READMEs run from 66 lines (Phaser) to 330 (the core), and six of the seven (all but Phaser's) cite a design record by path (for example `design/adr/ADR-004-astro-adapter.md` in the Astro README), which only someone with the repository checked out can follow.
 - **No per-framework path.** The core's README documents the client API; an Astro, Next.js, SvelteKit or Observable user finds a configuration snippet in the adapter's README and has to read the core's README to learn what a graph, a lifetime or a navigation profile is.
-- **No support matrix.** Each package declares a peer range on the engine (`>=1.3.0 <1.7.0` for the five that load it) and on its framework, but nothing states those ranges for a reader or says what "supported" means. The ranges moved on 2026-12-08, and the only record is a changelog line.
+- **No support matrix.** Each package declares a peer range on Relate (`>=1.3.0 <1.7.0` for the five that load it) and on its framework, but nothing states those ranges for a reader or says what "supported" means. The ranges moved on 2026-12-08, and the only record is a changelog line.
 - **No search across the packages**, and no site on which to search.
-- **No routing.** Issues are enabled and Discussions are not. There are no issue templates, and the label set (`bug`, `question`, `documentation`, plus labels used by the automated engine and release checks) has no per-package labels, so an issue about the Next.js adapter looks the same as one about the core.
+- **No routing.** Issues are enabled and Discussions are not. There are no issue templates, and the label set (`bug`, `question`, `documentation`, plus labels used by the automated release and Relate-release checks) has no per-package labels, so an issue about the Next.js adapter looks the same as one about the core.
 - **Runnable examples are findable only by path.** `demos/react-admin` and a conformance site per framework adapter (an unpublished sample site that every adapter is tested against) exist, and nothing in a package's public material links to them.
 
 The cost falls on a first-time visitor, who must read the repository to learn what a package page should have told them, and on the maintainers, who cannot tell a question from a bug, or see which package a report concerns, without reading each one. No report or question that these gaps caused has been recorded yet, so the evidence is the state of the material above, not a count of lost visitors.
@@ -33,16 +33,16 @@ A structural question sits underneath these gaps. A package that needs its own r
 ## 3. Goals
 
 - A visitor who searches for the packages reaches a page that says what they are for, within one step of an npm package page.
-- Every package page states, before the first code sample: what the package is, what to install, a minimal working example, the engine and framework versions supported, and where to go for the full documentation and for help.
+- Every package page states, before the first code sample: what the package is, what to install, a minimal working example, Relate and framework versions supported, and where to go for the full documentation and for help.
 - A visitor on a given framework can follow one path, from installation to a working per-page graph, without first reading the core's reference.
-- The supported engine and framework versions of each package appear in one place per package. That statement changes in the same change that changes the range, and a check fails when the two disagree.
+- The supported Relate and framework versions of each package appear in one place per package. That statement changes in the same change that changes the range, and a check fails when the two disagree.
 - A question, a bug and a feature request each have a destination, and each report records which package it concerns.
 - The repository has a top-level README and a contributing guide, so a visitor who arrives at the repository rather than at a package learns what it holds and where to go.
 - A release publishes the documentation for the version it releases, and a visitor on an older version can still read what applied to it.
 
 ## 4. Non-Goals
 
-- Documentation of the engine itself. The engine has its own documentation; the package documentation links to it and states which engine version it was written against.
+- Documentation of Relate itself. Relate has its own documentation; the package documentation links to it and states which Relate version it was written against.
 - Choosing a documentation tool, a hosting service or a template. Those are decisions for a child ADR.
 - A paid or staffed support channel, or service-level promises about response time.
 - Writing the missing content (guides, tutorials, a reference). The shape that content takes and where it lives is what is open here.
@@ -52,9 +52,9 @@ A structural question sits underneath these gaps. A package that needs its own r
 
 ### 5.1 One repository, one documentation site
 
-The packages stay in one repository, and one documentation site is built from it and published from it. The site has a section per package, a getting-started per framework, and one search across all of them. Packages stay in one workspace, so a change that crosses packages is still one reviewed change, and the release process, the shared conformance sites and the automated check that tests every package against each new engine release stay single instances.
+The packages stay in one repository, and one documentation site is built from it and published from it. The site has a section per package, a getting-started per framework, and one search across all of them. Packages stay in one workspace, so a change that crosses packages is still one reviewed change, and the release process, the shared conformance sites and the automated check that tests every package against each new Relate release stay single instances.
 
-The alternative is one repository per package, each with its own site, issues and discussions. The evidence favours one repository. When the supported engine moved on 2026-12-08, the peer ranges of five packages changed in a single reviewed change, and one release process published them in dependency order. With seven repositories that is seven changes, seven copies of the release tooling and seven registry trust configurations. Per-package repositories pay off where a package has its own cadence or community, which at present is the exception.
+The alternative is one repository per package, each with its own site, issues and discussions. The evidence favours one repository. When the supported Relate moved on 2026-12-08, the peer ranges of five packages changed in a single reviewed change, and one release process published them in dependency order. With seven repositories that is seven changes, seven copies of the release tooling and seven registry trust configurations. Per-package repositories pay off where a package has its own cadence or community, which at present is the exception.
 
 react-admin and Phaser have audiences outside the web-framework integrations, and are sections of the one site like the rest. A package moves out only when the existing rule for leaving the repository applies (its own release cadence, or an interface stable across a second consumer, set out in RFC-008); where its documentation lives follows from that move and is not decided separately.
 
@@ -65,7 +65,7 @@ Five kinds of material are needed:
 1. **A landing page** that names the packages, says what each is for in a sentence, and sends a visitor to the one that fits their framework.
 2. **A getting-started per framework**, from installation to a first graph on a page, written for someone who has not read the core's reference.
 3. **A reference** for the core's client, and for each package's options, kept next to the code it describes.
-4. **A support matrix**: for each package, the engine range and the framework versions it supports, and what a version outside the range means. The ranges are generated from each package's manifest, so a changed range changes the matrix in the same change.
+4. **A support matrix**: for each package, the relate-wasm range and the framework versions it supports, and what a version outside the range means. The ranges are generated from each package's manifest, so a changed range changes the matrix in the same change.
 5. **Examples a visitor can run**, linked from the guides, drawn from the demos and conformance sites that already exist and from the community demos planned in RFC-005.
 
 ### 5.3 What a package page carries
@@ -92,8 +92,8 @@ The documentation is a separate site published from this repository on each rele
 
 - **Improve the READMEs and stop there.** Rejected as the whole answer: a README on a package page cannot hold a landing page, a getting-started per framework, a search across packages and a support matrix for seven packages. It remains part of the answer, as the package page's content (5.3).
 - **Documentation as Markdown in the repository, without a site.** Rejected: the repository gives no search across packages and no landing page, and links between packages break outside GitHub.
-- **Host the documentation in the engine's documentation.** Rejected: the engine's site would need to carry the framework-specific guides, which change with each package release. The engine site links in.
-- **Host the guides as a section of the project's main website**, or mirror the built documentation into it. Rejected for now: guides would publish on the website's schedule, or depend on a sync between two repositories, which weakens the connection to each release in 5.5. One visitor path across the engine and its integrations is the benefit given up, and the link in 5.6 is its replacement.
+- **Host the documentation in Relate's documentation.** Rejected: Relate's site would need to carry the framework-specific guides, which change with each package release. Relate site links in.
+- **Host the guides as a section of the project's main website**, or mirror the built documentation into it. Rejected for now: guides would publish on the website's schedule, or depend on a sync between two repositories, which weakens the connection to each release in 5.5. One visitor path across Relate and its integrations is the benefit given up, and the link in 5.6 is its replacement.
 - **A repository per package, each with its own documentation site.** Weighed in 5.1. It is the path for a package that earns it by the existing rule, not the default.
 - **Separate guides, or separate sites, for react-admin and Phaser now.** Rejected: nothing in their release cadence or contributor base yet differs from the other packages.
 - **Every release of every package kept as a versioned site.** Rejected: seven independently released packages make the version picker large and the build long. Two minors are kept; older documentation is at the tag.

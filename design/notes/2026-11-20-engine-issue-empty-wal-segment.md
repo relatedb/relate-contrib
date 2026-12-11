@@ -1,6 +1,6 @@
 # DRAFT issue for relatedb/relate: opening a store fails when the newest WAL segment is empty
 
-(Draft only; not filed. Engine commit examined: `31269e3`.)
+(Draft only; not filed. Relate commit examined: `31269e3`.)
 
 ## Summary
 
@@ -12,7 +12,7 @@ A browser application whose worker is stopped (tab closed, `worker.terminate()`,
 
 In CI (Linux, Playwright Firefox and WebKit) a test that stops the worker mid-reset reproduces it about 1 run in 3 to 1 in 6. It passes most of the time on a developer machine.
 
-## Reproduction (engine only, no browser)
+## Reproduction (Relate only, no browser)
 
 A new test in `relate/relate-storage/src/wal/tests.rs`:
 
