@@ -7,7 +7,7 @@ order: 1
 
 **1. Install** `@relate/contrib-observable`, `@relate/contrib-web` and `@relate/relate-wasm` beside Framework. The package depends only on `esbuild`.
 
-**2. Add two loaders that place the engine and the worker** (once per site):
+**2. Add two loaders that place relate-wasm and the worker** (once per site):
 
 ```js
 // docs/data/relate.wasm.js
@@ -21,7 +21,7 @@ import { worker } from "@relate/contrib-observable/loader";
 await worker();
 ```
 
-`worker()` bundles the core's worker and the engine's script glue when the site builds, from the engine the site has installed, so the glue and the binary always match. Framework does not place either file by itself: a worker started with `new Worker(new URL(...))` is not published, and the engine's glue finds no binary.
+`worker()` bundles the core's worker and relate-wasm's script glue when the site builds, from the relate-wasm the site has installed, so the glue and the binary always match. Framework does not place either file by itself: a worker started with `new Worker(new URL(...))` is not published, and Relate's glue finds no binary.
 
 **3. Declare each graph** that is shared or large as a source module and two loaders (a graph a cell holds as an object needs no loaders):
 
@@ -46,7 +46,7 @@ await descriptor("pantry", source, { indexes: [{ label: "Page", property: "id" }
 
 An invalid document, a malformed id or a source that throws stops the build and names the graph and the first problem. The descriptor carries a content revision, so a page restores a stored copy of the graph in the visitor's browser while the revision is unchanged.
 
-**4. Clear Framework's loader cache before every build.** Framework runs a loader again only when its output is older than the loader script itself, and `observable build` reuses a cached output even then. An edit to a graph source, a content change a source reads, or an engine upgrade reaches the published files only after the cache folder is removed. Framework 1.13 has no `clean` command; its templates clear the folder with a script:
+**4. Clear Framework's loader cache before every build.** Framework runs a loader again only when its output is older than the loader script itself, and `observable build` reuses a cached output even then. An edit to a graph source, a content change a source reads, or a relate-wasm upgrade reaches the published files only after the cache folder is removed. Framework 1.13 has no `clean` command; its templates clear the folder with a script:
 
 ```json
 { "scripts": { "clean": "rm -rf docs/.observablehq/cache dist", "build": "npm run clean && observable build", "dev": "npm run clean && observable preview" } }

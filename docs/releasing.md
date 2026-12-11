@@ -10,13 +10,13 @@ Each has its own version. A move to 1.0 is the maintainers' judgement for each p
 ## The order
 
 The core, `@relate/contrib-web`, goes first. Every other package peers on it, and the release gate refuses a package whose peers are
-not yet on the registry. They all also need the engine, `@relate/relate-wasm`, to be on the registry. The other six can follow in any order.
+not yet on the registry. They all also need Relate, `@relate/relate-wasm`, to be on the registry. The other six can follow in any order.
 
 ## Before any release: run the checks
 
 ```sh
 pnpm release:check-publishable --release --package <name>   # the package is fit to publish (private removed, license, repository, ...)
-pnpm release:check-engine-range                             # engine ranges agree with the supported engine
+pnpm release:check-engine-range                             # relate-wasm ranges agree with the supported Relate version
 pnpm release:check-readmes                                  # each package's README equals the one generated from its manifest and docs/ (`pnpm docs:generate` rewrites them)
 pnpm release:plan --all --rehearsal                         # what would be published, in order, with each gate verdict
 pnpm -r build
@@ -52,7 +52,7 @@ One tag releases one package. Push the tag of the core and the tags of its depen
 
 The **after-release** workflow runs hourly and by hand. Approval happens at the registry, outside this repository, so nothing can start the workflow at that moment; it looks instead. For each version tag on `main` whose version is public and that has no GitHub Release it:
 
-1. verifies the published package against the repository at the tag: the provenance names this repository, the published peer and engine ranges equal the manifest's, a clean install holds every entry point, and the changelog has an entry for the version;
+1. verifies the published package against the repository at the tag: the provenance names this repository, the published peer and relate-wasm ranges equal the manifest's, a clean install holds every entry point, and the changelog has an entry for the version;
 2. opens a blog issue (label `release-blog`) when the version's patch number is 0, then
 3. creates the GitHub Release, named by the tag, from the package's changelog entry.
 
@@ -70,7 +70,7 @@ Issues are routed by the issue forms (`.github/ISSUE_TEMPLATE/`, a bug report an
 
 ## Staged publishing, kept for a later lane
 
-The first releases (2026-12-03, five packages; 2026-12-08, the core) were **staged**: the registry held each version privately until a maintainer approved it with two-factor authentication (`npm stage approve <stage-id>`, or the package's "Staged Packages" tab). That second approval, outside the repository, was dropped on 2026-12-08 for the reviewer's approval above. `scripts/release/stage-publish.ts` and the registry's staged-publishing permission (`--allow-stage-publish`) are kept for a lane that proposes releases without a person's tag, such as an automatic release that follows each upstream engine release; there the registry approval would be the only human step. The release workflow does not call them. What the staged releases showed about the registry:
+The first releases (2026-12-03, five packages; 2026-12-08, the core) were **staged**: the registry held each version privately until a maintainer approved it with two-factor authentication (`npm stage approve <stage-id>`, or the package's "Staged Packages" tab). That second approval, outside the repository, was dropped on 2026-12-08 for the reviewer's approval above. `scripts/release/stage-publish.ts` and the registry's staged-publishing permission (`--allow-stage-publish`) are kept for a lane that proposes releases without a person's tag, such as an automatic release that follows each upstream Relate release; there the registry approval would be the only human step. The release workflow does not call them. What the staged releases showed about the registry:
 
 - The staging step prints the tarball details, the provenance statement's transparency-log link and one line, `package <name>@<version> has been staged with tag latest`. It does not print a stage identifier. Find it with `npm stage list <package>` or on the package's "Staged Packages" page, and approve there.
 - A package can sit in the registry's review after approval before it is public (nextjs did). The after-release workflow only acts on public versions, so run it by hand once the last version is public rather than waiting for the hourly run.
@@ -92,18 +92,18 @@ An administrator of the repository sets these on GitHub and on the registry. Not
 - **The repository's own details** (once the site is live): its description, topics and homepage URL point at the site (ADR-014 2.7).
 - **Repository variable `PEER_WAIT_MINUTES`** (optional): how long a dependent's release waits for its peers; 180 if unset.
 
-## Every engine release is tested
+## Every Relate release is tested
 
-The engine is released from its own repository. When it publishes a release, the **engine-release** workflow runs against it, started by a
+Relate is released from its own repository. When it publishes a release, the **engine-release** workflow runs against it, started by a
 `repository_dispatch` event of type `engine-release` with the version in its payload, or, if that event is missed, by an hourly look at the
-registry that finds engine releases not yet tested. Each engine release is tested once; its result is recorded as the tag `engine-tested/<version>`.
+registry that finds Relate releases not yet tested. Each Relate release is tested once; its result is recorded as the tag `engine-tested/<version>`.
 
-The run installs that engine release, builds every package, and runs every package's unit tests, its engine-assumptions (canary) tests, the conformance checks and the drift check. The work is split into parallel jobs, one per package's unit checks, one per package and browser, and one for the drift check; a collect job joins their results. If a job produces no result (it timed out or was cancelled), the collect job fails naming it, the release stays untested, and the next hourly look tries again.
+The run installs that Relate release, builds every package, and runs every package's unit tests, its relate-wasm assumptions (canary) tests, the conformance checks and the drift check. The work is split into parallel jobs, one per package's unit checks, one per package and browser, and one for the drift check; a collect job joins their results. If a job produces no result (it timed out or was cancelled), the collect job fails naming it, the release stays untested, and the next hourly look tries again.
 
-- **If everything passes**, the run waits at the **engine-release-approval** environment. When a reviewer approves, it raises the newest supported engine in each engine-loading package's range and opens a pull request with a recorded change for each and the updated lockfile. Merging it and tagging the packages is an ordinary release.
-- **A result is recorded once per engine release**: the tag `engine-tested/<version>` is created when the legs have all reported, whether they passed or not, and a tested release is not tested again. After fixing a defect in the lane or in a test (not in a package), delete that tag from the remote (`git push origin --delete engine-tested/<version>`) and start the workflow by hand with the version; otherwise the run finds nothing to test. Check the collected results, not the run's colour: a run can finish green with failing legs, because the issue and the proposal are what report them.
-- **If anything fails**, an issue titled `Engine release <version> breaks packages` is opened (or commented on, if one is open) naming the engine release and the failing tests. No range changes, so installed packages keep working with the engine releases already supported.
+- **If everything passes**, the run waits at the **engine-release-approval** environment. When a reviewer approves, it raises the newest supported Relate version in each package's relate-wasm range and opens a pull request with a recorded change for each and the updated lockfile. Merging it and tagging the packages is an ordinary release.
+- **A result is recorded once per Relate release**: the tag `engine-tested/<version>` is created when the legs have all reported, whether they passed or not, and a tested release is not tested again. After fixing a defect in the lane or in a test (not in a package), delete that tag from the remote (`git push origin --delete engine-tested/<version>`) and start the workflow by hand with the version; otherwise the run finds nothing to test. Check the collected results, not the run's colour: a run can finish green with failing legs, because the issue and the proposal are what report them.
+- **If anything fails**, an issue titled `Engine release <version> breaks packages` is opened (or commented on, if one is open) naming the Relate release and the failing tests. No range changes, so installed packages keep working with Relate releases already supported.
 
-The engine's release job should send the dispatch event when it publishes: from the engine repository, `gh api repos/relatedb/relate-contrib/dispatches -f event_type=engine-release -f 'client_payload[version]=<version>'` with a token that may do so. Until it does, the hourly look finds each release within the hour.
+Relate's release job should send the dispatch event when it publishes: from Relate's repository, `gh api repos/relatedb/relate-contrib/dispatches -f event_type=engine-release -f 'client_payload[version]=<version>'` with a token that may do so. Until it does, the hourly look finds each release within the hour.
 
-The workspace builds and tests on the engine release that the catalog entry (`@relate/relate-wasm` in `pnpm-workspace.yaml`) names, installed from the registry. There is no vendored copy: the repository's engine submodule was removed once the engine was published. To try unreleased engine work, build the engine from its own repository and link it into a checkout by hand.
+The workspace builds and tests on the Relate release that the catalog entry (`@relate/relate-wasm` in `pnpm-workspace.yaml`) names, installed from the registry. There is no vendored copy: the repository's old Relate submodule was removed once Relate was published. To try unreleased Relate work, build Relate from its own repository and link it into a checkout by hand.

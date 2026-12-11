@@ -37,7 +37,7 @@ import { graphs } from "#lib/graphs.ts";
 export const load = () => ({ catalog: catalog(graphs) });
 ```
 
-**4. Place the provider in the root layout**, with the engine's URL from your own `?url` import:
+**4. Place the provider in the root layout**, with the relate-wasm binary's URL from your own `?url` import:
 
 ```svelte
 <script>

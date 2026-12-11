@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose
 
-`relate-contrib` is the planning home for **RelateDB integrations**: web frameworks first, including static site generators, with agent frameworks considered next (`design/notes/2026-11-05-agentic-frameworks-survey.md`). The engine, RelateDB (`relate`, formerly CypherLite), is an embedded, in-memory property graph engine (openCypher), shipped for the browser as a WASM library. The integrations showcase the database and are meant to run on the dedicated website first (the separate `relatedb/relate-web` repository).
+`relate-contrib` is the planning home for **RelateDB integrations**: web frameworks first, including static site generators, with agent frameworks considered next (`design/notes/2026-11-05-agentic-frameworks-survey.md`). Relate (RelateDB; `relate`, formerly CypherLite) is an embedded, in-memory property graph database (openCypher), shipped for the browser as a WASM library. The integrations showcase the database and are meant to run on the dedicated website first (the separate `relatedb/relate-web` repository).
 
 Three uses of the embedded graph drive the work:
 
@@ -22,7 +22,7 @@ The first package, `packages/web` (`@relate/contrib-web`), is implemented from `
 
 ## Commands
 
-Workspace: pnpm. The database (`@relate/relate-wasm`, the engine) is installed from the npm registry at the version the workspace catalog names (`pnpm-workspace.yaml`); nothing is vendored or built from source.
+Workspace: pnpm. The database (`@relate/relate-wasm`, the WASM packaging of Relate) is installed from the npm registry at the version the workspace catalog names (`pnpm-workspace.yaml`); nothing is vendored or built from source.
 
 ```sh
 pnpm install
@@ -33,16 +33,16 @@ pnpm test:perf                 # the core's load-time and restore-time tests (@p
 pnpm test:conformance          # the conformance check over the example site, both profiles
 pnpm test:package              # packs the core, installs it in a clean project, bundles and runs a page
 pnpm test:trace                # every requirement and success criterion has a passing, tagged test
-pnpm test:application          # application graphs in the core: unit tests against the real engine in Node
+pnpm test:application          # application graphs in the core: unit tests against the real relate-wasm in Node
 pnpm test:application-browsers # application graphs in Chromium, Firefox, WebKit (durability, second tab, recovery, restore)
 pnpm test:application-trace    # every requirement of specs/006 has a passing, tagged test (tags are `covers-app:`)
-pnpm test:catalog              # the graph catalog (ADR-010): classification, intent-first lifecycle, caches, listing, removal; unit tests against the real engine in Node
+pnpm test:catalog              # the graph catalog (ADR-010): classification, intent-first lifecycle, caches, listing, removal; unit tests against the real relate-wasm in Node
 pnpm test:catalog-browsers     # the catalog in Chromium, Firefox, WebKit (several tabs, the Web Lock, interrupted operations, caches, listing, removal)
 pnpm test:catalog-trace        # every requirement of specs/007 has a passing, tagged test (tags are `covers-cat:`)
-pnpm test:observability        # the statement event, the write revision and the client description (ADR-001 amendment): unit tests against the real worker module and engine in Node, with a measured no-listener cost
+pnpm test:observability        # the statement event, the write revision and the client description (ADR-001 amendment): unit tests against the real worker module and relate-wasm in Node, with a measured no-listener cost
 pnpm test:observability-browsers # the same in Chromium, Firefox, WebKit (an application client, a cache, an in-memory graph)
 pnpm test:observability-trace  # every requirement of specs/011 has a passing, tagged test (tags are `covers-obs:`)
-pnpm test:inspect              # inspect mode (ADR-009 amendment): option, worker start-up and failures, unit tests; the engine's read-only open is pinned in the engine-assumptions canary
+pnpm test:inspect              # inspect mode (ADR-009 amendment): option, worker start-up and failures, unit tests; Relate's read-only open is pinned in the relate-wasm assumptions canary
 pnpm test:inspect-browsers     # inspect mode in Chromium, Firefox, WebKit (read as it is, nothing changed, failures, one holder, release on page hide, open time)
 pnpm test:inspect-trace        # every requirement of specs/012 has a passing, tagged test (tags are `covers-insp:`)
 pnpm test:lane                 # the low-priority lane (ADR-001 amendment): ordering, timeouts, stop, rejection; unit tests with a controllable worker in Node
@@ -64,50 +64,50 @@ pnpm test:next-browsers        # lifecycle, store, inline graphs, profile, hydra
 pnpm test:next-conformance     # the core's conformance runner over packages/nextjs/conformance-site (server and export, both profiles)
 pnpm test:next-package         # packs the adapter and core, installs them in a clean Next project, builds under Turbopack and webpack, runs a page
 pnpm test:next-trace           # every adapter requirement and success criterion has a passing, tagged test
-pnpm test:observable           # the Observable adapter: results against the real engine, loaders, build, freshness and preview-server tests
+pnpm test:observable           # the Observable adapter: results against the real relate-wasm, loaders, build, freshness and preview-server tests
 pnpm test:observable-browsers  # the adapter in Chromium, Firefox, WebKit (lifetime, several graphs, components, descriptor restore)
 pnpm test:observable-conformance # the core's conformance runner over packages/observable/conformance-site (per-page profile)
-pnpm test:observable-package   # packs the adapter, core and engine, installs them in a clean Framework project, builds and runs a page
+pnpm test:observable-package   # packs the adapter, core and relate-wasm, installs them in a clean Framework project, builds and runs a page
 pnpm test:observable-trace     # every adapter requirement and success criterion has a passing, tagged test
 pnpm test:sveltekit            # the SvelteKit adapter: route builder, registry, inline lookup, build failures and development-server tests
 pnpm test:sveltekit-browsers   # lifetimes, consecutive pages, inline graphs, direct lookup, hydration, on-demand rendering in Chromium, Firefox, WebKit
 pnpm test:sveltekit-conformance # the core's conformance runner over packages/sveltekit/conformance-site (both profiles, static and Node outputs)
-pnpm test:sveltekit-package    # packs the adapter, core and engine, installs them in a clean SvelteKit 3 project, builds with each adapter, runs a page
+pnpm test:sveltekit-package    # packs the adapter, core and relate-wasm, installs them in a clean SvelteKit 3 project, builds with each adapter, runs a page
 pnpm test:sveltekit-trace      # every adapter requirement and success criterion has a passing, tagged test
-pnpm test:react-admin          # the react-admin provider against the real engine (Node), and the demo's unit tests
+pnpm test:react-admin          # the react-admin provider against the real relate-wasm (Node), and the demo's unit tests
 pnpm test:react-admin-browsers # the demo in Chromium, Firefox, WebKit (lists, forms, storage, failures, reset)
-pnpm test:react-admin-package  # packs the provider, core and engine, installs them in a clean project, runs a list call
+pnpm test:react-admin-package  # packs the provider, core and relate-wasm, installs them in a clean project, runs a list call
 pnpm test:react-admin-trace    # every requirement and success criterion of specs/008 has a passing, tagged test (tags are `covers-ra:`)
-pnpm test:phaser               # the Phaser package (queue, cache, throwaway client, watcher) against the real engine (Node)
+pnpm test:phaser               # the Phaser package (queue, cache, throwaway client, watcher) against the real relate-wasm (Node)
 pnpm test:phaser-package       # packs the package and the core, installs them in a clean project, runs the README's example
 pnpm test:phaser-trace         # every requirement and success criterion of specs/009 has a passing, tagged test (tags are `covers-ph:`)
-pnpm release:check             # the fast release checks: fit to publish, engine ranges against the supported engine, recorded changes
+pnpm release:check             # the fast release checks: fit to publish, relate-wasm ranges against the supported Relate version, recorded changes
 pnpm release:plan --all --rehearsal # what a release would publish, in dependency order, with each gate verdict (nothing is published)
-pnpm test:release              # the release scripts' unit tests (fixtures and a stand-in registry; no engine, no network)
+pnpm test:release              # the release scripts' unit tests (fixtures and a stand-in registry; no relate-wasm, no network)
 pnpm test:release-trace        # every requirement and success criterion of specs/010 has a passing, tagged test (tags are `covers-rel:`)
 pnpm test:staged-trace         # the same for specs/014, the staged release and the after-release workflow (tags are `covers-sr:`)
 pnpm test:docs                 # the docs scripts: matrix, generated READMEs, the README check, section assembly (Node)
 pnpm test:docs-site            # builds the site at a root base and a sub-path base; links, no-script reading, theme, shell
 pnpm test:docs-trace           # every requirement of specs/018 has a passing, tagged test (tags are `covers-docs:`)
 pnpm docs:generate             # rewrite each package's README and docs-site/src/data/matrix.json
-pnpm test:engine-assumptions   # each package's engine-assumptions test (the engine behaviours it relies on) against the supported engine
+pnpm test:engine-assumptions   # each package's engine-assumptions test (Relate behaviours it relies on) against the supported Relate version
 ```
 
 Release tooling: `scripts/release/` (one script per check, `lib/`, `tests/` with fixtures and a stand-in registry, `trace/`), `.github/workflows/{release-checks,release,engine-release}.yml`, `.github/actions/report-failure`, `.changeset/` (recorded changes and the maintainers' allow list for 1.0), and `docs/releasing.md`. Layout: `packages/web/src` (client, worker, data validators, profiles), `tests/` (unit, browser, package,
 fixtures, load-time baselines), `conformance/` (example site, scenarios, runner). Read
 `packages/web/README.md` for the API. The adapter: `packages/astro/src` (integration, injected route, component, client
-module), `tests/`, `conformance-site/` (an unpublished Astro site built once per profile); read `packages/astro/README.md`. The Next adapter: `packages/nextjs/src` (config wrapper, server entry, client entry), `tests/`, `conformance-site/` (an unpublished Next app); read `packages/nextjs/README.md`. The Observable adapter: `packages/observable/src` (loader, browser and results entries), `tests/`, `conformance-site/` (an unpublished Framework project); read `packages/observable/README.md`. The SvelteKit adapter: `packages/sveltekit/src` (a Svelte-source main entry and a `server` entry), `tests/`, `conformance-site/` (an unpublished SvelteKit app); read `packages/sveltekit/README.md`. The react-admin provider: `packages/react-admin/src` (schema, filter and sort translation, statements, records, errors, the provider), `tests/` (unit tests against the real engine through an in-process client, package, trace), `figures.json`; read `packages/react-admin/README.md`. The Phaser package: `packages/phaser/src` (the statement queue, the reply cache, the throwaway client, the version watcher), `tests/` (unit tests against the real engine, package, trace); read `packages/phaser/README.md`. Its demo: `demos/react-admin/src` (the client, the schema, the resources, the failure screens, the reset control), `scripts/make-seed.ts`, `tests/` (unit, browser); read `demos/react-admin/README.md`.
+module), `tests/`, `conformance-site/` (an unpublished Astro site built once per profile); read `packages/astro/README.md`. The Next adapter: `packages/nextjs/src` (config wrapper, server entry, client entry), `tests/`, `conformance-site/` (an unpublished Next app); read `packages/nextjs/README.md`. The Observable adapter: `packages/observable/src` (loader, browser and results entries), `tests/`, `conformance-site/` (an unpublished Framework project); read `packages/observable/README.md`. The SvelteKit adapter: `packages/sveltekit/src` (a Svelte-source main entry and a `server` entry), `tests/`, `conformance-site/` (an unpublished SvelteKit app); read `packages/sveltekit/README.md`. The react-admin provider: `packages/react-admin/src` (schema, filter and sort translation, statements, records, errors, the provider), `tests/` (unit tests against the real relate-wasm through an in-process client, package, trace), `figures.json`; read `packages/react-admin/README.md`. The Phaser package: `packages/phaser/src` (the statement queue, the reply cache, the throwaway client, the version watcher), `tests/` (unit tests against the real relate-wasm, package, trace); read `packages/phaser/README.md`. Its demo: `demos/react-admin/src` (the client, the schema, the resources, the failure screens, the reset control), `scripts/make-seed.ts`, `tests/` (unit, browser); read `demos/react-admin/README.md`.
 
 ## Intended architecture (working assumptions, not yet decided by ADRs)
 
 - **Framework-agnostic core first, thin adapters second.** The hard, valuable parts are the content → graph ingestion, embedding generation, snapshot format, and the navigation element. Each framework integration should be an adapter over that core plus a conformance check, not a reimplementation.
 - **One model for both graph uses.** A read-only shared *site graph snapshot* (delivered as data and replayed into the instance; see RFC-001 §7.3) plus an ephemeral per-page overlay graph; page cells query both.
 - **Navigation stays deterministic first.** Natural language → embedding search → graph expansion → focused subgraph view. A generative model is an optional layer, never required. Navigation must still expose real `<a>` links, keyboard access, and a no-JS fallback.
-- **Workspace packages.** The core and each integration are packages in the pnpm workspace. An integration moves out to its own repository, as a git submodule, only when it needs its own release cadence; the engine, relate, is a published package and is no longer vendored. The core is a first-class module that adapters depend on, and a shared example site is what every adapter is checked against.
+- **Workspace packages.** The core and each integration are packages in the pnpm workspace. An integration moves out to its own repository, as a git submodule, only when it needs its own release cadence; Relate, relate, is a published package and is no longer vendored. The core is a first-class module that adapters depend on, and a shared example site is what every adapter is checked against.
 
 Each of these is expected to be pinned down by an ADR before implementation; treat them as direction, and check `design/adr/` for what has actually been decided.
 
-## The engine (relate) as a dependency
+## Relate as a dependency
 
 Reference repo (local, separate project, read-mostly): `/Users/abk/Developer/relatedb/relate`. Consult it rather than guessing at the API; when it and this file disagree, the repo wins.
 
@@ -115,11 +115,11 @@ Facts relevant to web integrations, verified against that repo's docs:
 
 - **Distributions**: only the *browser* is WASM-only. relate also ships a native Node package, `@relate/relate` (koffi over the C ABI, in `clients/javascript/`, contract in `docs/api/javascript/`), with durable local storage (WAL plus Parquet or JSON checkpoints), and can be served over HTTP or Bolt. Build-time and server integrations can use the native package; only the browser needs WASM. Native binaries are platform-specific, which matters for serverless and edge runtimes. The native build can write Parquet or JSON checkpoints (which one depends on the build and configuration), and JSON is the codec the WASM build uses. The browser build has no snapshot import, so a native checkpoint cannot be loaded there; the working route is to ship the graph as JSON and replay it through fixed statements (RFC-001 §2, §5.1; measured in SPIKE-002). Whether a direct snapshot load is worth requesting upstream is RFC-001 §7.8. The two JS APIs also differ in shape (WASM returns a JSON result envelope; the Node package has a driver-style session/result API), which the shared core has to reconcile (RFC-001 §7.9).
 - **WASM package**: `@relate/relate-wasm` on npm (`wasm-bindgen --target web`). Source in `surfaces/relate-wasm/`; npm README in `surfaces/relate-wasm/npm/README.md`; contract in `docs/api/wasm/spec.md` (+ `description.md`, `examples/`).
-- **Usage shape**: `await init()` then `new RelateDb()` (in-memory). `execute(query, paramsJson)` returns a JSON wire envelope string (`columns`, `rows`, `stats`, `error`, `elapsed_ms`); engine errors arrive in `error`, they do not throw. `executeScript` runs multiple statements with the engine's own runner; `renderResult` renders a result as `table` or `gram` text.
+- **Usage shape**: `await init()` then `new RelateDb()` (in-memory). `execute(query, paramsJson)` returns a JSON wire envelope string (`columns`, `rows`, `stats`, `error`, `elapsed_ms`); Relate errors arrive in `error`, they do not throw. `executeScript` runs multiple statements with Relate's own runner; `renderResult` renders a result as `table` or `gram` text.
 - **Bundlers** move the `.wasm` file, so pass its URL to `init` explicitly (the npm README shows the Vite `?url` import). This matters for every framework adapter.
 - **Traps**: a Rust panic traps the module and the instance is unusable afterwards. Use `isWasmTrap` (from the bundled `trap.js`) and replace the instance (new worker or reload). Run queries in a Web Worker so a runaway query can be terminated.
 - **Persistence**: in-memory by default. `RelateDb.open("opfs://<name>")` works only in a dedicated worker (OPFS sync access handles); snapshots use the **JSON codec** because the wasm32 build has no Parquet codec. IndexedDB and native filesystem paths are not wasm stores.
-- **Vector search**: built into the engine as an exact flat scan (ADR-0256; a binary-companion pruning decision, ADR-0424, is Proposed). Expect linear cost in corpus size × dimensions, which bounds how large a site graph is comfortable in the browser, so measure before assuming scale.
+- **Vector search**: built into Relate as an exact flat scan (ADR-0256; a binary-companion pruning decision, ADR-0424, is Proposed). Expect linear cost in corpus size × dimensions, which bounds how large a site graph is comfortable in the browser, so measure before assuming scale.
 - **Size**: the wasm build is size-optimized (ADR-0100); check the current artifact size when budgeting page weight.
 - **Reference consumers**: `examples/wasm-playground/` (Vite + React + NVL graph visualization, runs in a worker) and the cookbook pages (`scripts/cookbook/`).
 
@@ -143,7 +143,7 @@ These skills were copied from `zebra-space`. Implementation runs through Spec Ki
 
 RFCs always come first; no ADR is written until a parent RFC exists. Candidate RFCs, in order:
 
-1. RFC-001 (drafted, [design/rfc/RFC-001-web-framework-embedding.md](design/rfc/RFC-001-web-framework-embedding.md)): embedding the engine in web frameworks — the shared core plus thin adapters, and which distribution (WASM, native Node, HTTP-served) runs in which runtime (build time, server, browser worker), including what that means for Next's serverless and edge runtimes.
+1. RFC-001 (drafted, [design/rfc/RFC-001-web-framework-embedding.md](design/rfc/RFC-001-web-framework-embedding.md)): embedding Relate in web frameworks — the shared core plus thin adapters, and which distribution (WASM, native Node, HTTP-served) runs in which runtime (build time, server, browser worker), including what that means for Next's serverless and edge runtimes.
 2. RFC-002 (drafted, [design/rfc/RFC-002-page-graphs.md](design/rfc/RFC-002-page-graphs.md)): page graphs — per-page graphs unrelated to the site (cookbooks and notebooks, a page encoded as a graph, dashboards): where the data comes from, several graphs on a page, visitor edits and recovery, where small graphs run, and how a page graph relates to the site-wide graph.
 3. RFC-003: the site graph — how content becomes a site-wide graph, and shipping it to the browser with vector embeddings (including how a user's query gets embedded).
 4. RFC-004: the language-driven navigation element — primarily visual, minimal natural-language interface, not a chatbot.

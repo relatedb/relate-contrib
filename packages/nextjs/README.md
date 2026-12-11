@@ -29,7 +29,7 @@ const { status, rows } = useQuery("site", "MATCH (n:Page) RETURN count(n) AS c")
 
 ## Supported versions
 
-| Engine | Core | next | Tested against |
+| relate-wasm | Core | next | Tested against |
 | --- | --- | --- | --- |
 | `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^16.0.0` | `16.4.5` |
 

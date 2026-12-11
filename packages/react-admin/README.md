@@ -34,11 +34,11 @@ const dataProvider = createDataProvider(client, schema);
 
 ## Supported versions
 
-| Engine | Core | react-admin | Tested against |
+| relate-wasm | Core | react-admin | Tested against |
 | --- | --- | --- | --- |
 | none | `>=0.0.0 <1.0.0` | `^5.0.0` | `5.15.6` |
 
-The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks.
+relate-wasm is reached through the core, so its range is the core's row. A framework version outside its range is not covered by the release checks.
 
 ## Documentation and help
 

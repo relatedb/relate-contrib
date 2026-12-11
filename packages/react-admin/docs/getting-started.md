@@ -51,14 +51,14 @@ Every resource is declared; a name that is not declared never reaches a statemen
   default, or `in`). A reference is many-to-one: a record has at most one relationship of that type, and the field holds the target's
   `id`. A one-to-many view is the same relationship read from the other side, which is `getManyReference`.
 - `id` is on every resource without being declared: a string, sortable and filterable. It is the node's `id` property (ADR-002),
-  never the engine's own ids. `create` generates one with `crypto.randomUUID()` when the data has none.
+  never Relate's own ids. `create` generates one with `crypto.randomUUID()` when the data has none.
 
 A record is the node's declared properties (`null` for one the node does not have), its `id`, and each reference field holding the
 target's `id` (or `null`).
 
 ### The uniqueness constraint
 
-The engine does not keep `id` unique on its own. The provider makes one uniqueness constraint per resource label before its
+Relate does not keep `id` unique on its own. The provider makes one uniqueness constraint per resource label before its
 first statement (`CREATE CONSTRAINT … IF NOT EXISTS`, named `rel_<Label>_id`), exported as `ensureSchema(client, schema)` for a
 caller who wants the cost at startup. The constraint also owns an index on `id`, so lookups by `id` need nothing else.
 

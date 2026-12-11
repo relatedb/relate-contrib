@@ -36,7 +36,7 @@ order: 1
 
    With `cacheComponents: true`, Next refuses `dynamic` and `dynamicParams`; leave those two lines out.
 
-4. **Add the provider** to the root layout. The layout is a server component and passes the catalog as props; the engine binary's URL is the site's to give.
+4. **Add the provider** to the root layout. The layout is a server component and passes the catalog as props; the relate-wasm binary's URL is the site's to give.
 
    ```tsx
    // app/layout.tsx (server)            // app/providers.tsx ("use client")

@@ -73,7 +73,7 @@ then find their stores without a record. On a shared origin, reset only after th
 
 `react-admin` is pinned to an exact version, `5.15.6` (MIT), because a data provider depends on react-admin's filter, sort and
 paging parameters. react-admin's paid add-on modules (the `@react-admin/ra-*` packages) are not used, and nothing here needs them.
-The core, the provider and the engine's binary are workspace packages in this repository.
+The core, the provider and the relate-wasm binary are workspace packages in this repository.
 
 ## Tests
 

@@ -32,7 +32,7 @@ export default defineConfig({
 
 ## Supported versions
 
-| Engine | Core | astro | Tested against |
+| relate-wasm | Core | astro | Tested against |
 | --- | --- | --- | --- |
 | `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^7.4.0` | `7.4.5` |
 

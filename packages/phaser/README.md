@@ -44,11 +44,11 @@ const result = await cache.act("add", {
 
 ## Supported versions
 
-| Engine | Core | phaser | Tested against |
+| relate-wasm | Core | phaser | Tested against |
 | --- | --- | --- | --- |
 | none | `>=0.0.0 <1.0.0` | `^4.0.0` | `4.2.1` |
 
-The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks.
+relate-wasm is reached through the core, so its range is the core's row. A framework version outside its range is not covered by the release checks.
 
 ## Documentation and help
 

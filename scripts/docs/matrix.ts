@@ -22,7 +22,7 @@ export interface MatrixRow {
   package: string;
   slug: string;
   version: string;
-  /** The engine range the package declares, or null when it reaches the engine through the core. */
+  /** The relate-wasm range the package declares, or null when it reaches relate-wasm through the core. */
   engineRange: string | null;
   /** The core range, for a package that peers on it. */
   coreRange: string | null;
@@ -36,7 +36,7 @@ export interface MatrixRow {
 export class MatrixError extends Error {}
 
 const OUTSIDE = "A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.";
-const OUTSIDE_VIA_CORE = "The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks.";
+const OUTSIDE_VIA_CORE = "relate-wasm is reached through the core, so its range is the core's row. A framework version outside its range is not covered by the release checks.";
 
 export function buildMatrix(root: string = repoRoot()): MatrixRow[] {
   const lock = readFileSync(join(root, "pnpm-lock.yaml"), "utf8");

@@ -25,7 +25,7 @@ const cell = (v: string | null): string => (v === null ? "none" : `\`${v}\``);
 
 /** The package's matrix row as a table, followed by what a version outside the range means. */
 export function matrixTable(row: MatrixRow): string {
-  const head = ["Engine", ...(row.coreRange ? ["Core"] : []), ...(row.framework ? [row.framework] : []), ...(row.testedAgainst ? ["Tested against"] : [])];
+  const head = ["relate-wasm", ...(row.coreRange ? ["Core"] : []), ...(row.framework ? [row.framework] : []), ...(row.testedAgainst ? ["Tested against"] : [])];
   const body = [cell(row.engineRange), ...(row.coreRange ? [cell(row.coreRange)] : []), ...(row.framework ? [cell(row.frameworkRange)] : []), ...(row.testedAgainst ? [cell(row.testedAgainst)] : [])];
   return `| ${head.join(" | ")} |\n| ${head.map(() => "---").join(" | ")} |\n| ${body.join(" | ")} |\n\n${row.outOfRange}`;
 }
