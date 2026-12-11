@@ -11,11 +11,11 @@ created: 2026-12-10
 
 ## 1. Context
 
-Seven packages are public on npm, and the only documentation a visitor reaches is each package's README: 66 lines (`@relate/contrib-phaser`) to 330 (`@relate/contrib-web`), written for a reader who already has the repository open. Each package manifest's `homepage` points at that README on GitHub. Nothing states the engine and framework versions a package supports except the manifest's peer ranges (`@relate/relate-wasm` at `>=1.3.0 <1.7.0` for the five packages that load the engine). Issues arrive with no record of which package they concern: the repository has no issue templates, no per-package labels, and Discussions is off.
+Seven packages are public on npm, and the only documentation a visitor reaches is each package's README: 66 lines (`@relate/contrib-phaser`) to 330 (`@relate/contrib-web`), written for a reader who already has the repository open. Each package manifest's `homepage` points at that README on GitHub. Nothing states Relate and framework versions a package supports except the manifest's peer ranges (`@relate/relate-wasm` at `>=1.3.0 <1.7.0` for the five packages that load Relate). Issues arrive with no record of which package they concern: the repository has no issue templates, no per-package labels, and Discussions is off.
 
 The same repository holds what a documentation site needs to be correct: the packages' manifests, runnable examples (`demos/react-admin`, and a conformance site per framework adapter, an unpublished sample site that each adapter is tested against), the release workflows, and the Astro adapter, `@relate/contrib-astro` (Astro 7, static output only). The project's main website, `relate-web` (a separate repository), is also built with Astro 7.4 and carries a design language (tokens, three fonts, a page shell) that a documentation site should share.
 
-Several constraints shape the decision. Package documentation changes with each package release, so it has to publish on that cadence and stay correct against the manifests. A package page on npm must read as complete without repository paths. A docs failure must not stop a package from being released. The engine runs in a Web Worker and can fail, so graph-backed features on documentation pages cannot be required to read them.
+Several constraints shape the decision. Package documentation changes with each package release, so it has to publish on that cadence and stay correct against the manifests. A package page on npm must read as complete without repository paths. A docs failure must not stop a package from being released. Relate runs in a Web Worker and can fail, so graph-backed features on documentation pages cannot be required to read them.
 
 RFC-010 settled the direction: one repository, one site with a section per package, a generated support matrix, generated common parts of each package page, issue templates per package, and a separate site that the main website links to. This record fixes how that is built.
 
@@ -45,7 +45,7 @@ The first shape of navigation is: the packages (a section each), the guides by f
 
 Two things are generated from each package's manifest, in a script under `scripts/docs/`.
 
-- **The support matrix.** One row per package: the engine range, the framework peer range, and what a version outside the range means. It is written into the site and into each package's page. Each row also shows the framework version the package was tested against, which the generator reads from the lockfile of the package's conformance site (the version CI resolved, not a range). Phaser and react-admin have no conformance site, so their source is the react-admin demo's lockfile and the package's resolved development dependency, as the specification settles.
+- **The support matrix.** One row per package: the relate-wasm range, the framework peer range, and what a version outside the range means. It is written into the site and into each package's page. Each row also shows the framework version the package was tested against, which the generator reads from the lockfile of the package's conformance site (the version CI resolved, not a range). Phaser and react-admin have no conformance site, so their source is the react-admin demo's lockfile and the package's resolved development dependency, as the specification settles.
 - **The common parts of each npm package page.** The README of each package is generated from one shared template. It carries, in this order: the package's one-sentence description, the install command with its peers, a minimal example, the package's matrix row, and links to its documentation section, its examples, its changelog and its support route. The package author writes two files, `packages/<name>/docs/description.md` and `packages/<name>/docs/example.md`; everything else on the page comes from the manifest and the template. The existing long READMEs move to the package's documentation section as its guides and reference. The generated README is committed, because npm packs the committed file, and a release check fails when the committed README differs from what the generator produces. That check can block a release, because the README ships in the package tarball; no other documentation check does.
 
 ### 2.5 Versioning and publishing
@@ -66,7 +66,7 @@ The repository gets two issue forms, a bug report and a feature request. Each re
 
 ### 2.7 The site uses the Astro adapter, as an enhancement
 
-The site uses `@relate/contrib-astro` where it adds value, built from the main branch of the workspace, so it may run an adapter version newer than the newest release. Every graph feature is progressive enhancement: pages read and navigate with real links and no script, and a failure of the engine or its worker leaves the page intact.
+The site uses `@relate/contrib-astro` where it adds value, built from the main branch of the workspace, so it may run an adapter version newer than the newest release. Every graph feature is progressive enhancement: pages read and navigate with real links and no script, and a failure of Relate or its worker leaves the page intact.
 
 It proceeds in two steps. First the plain site: the landing page, the guides, the generated matrix and the package sections. Then graph features, one at a time:
 

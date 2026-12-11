@@ -24,12 +24,12 @@ The hosting model treats stored data as a cache.
 
 Applications need the opposite. An administrative tool, a notes editor and a task tracker lose their purpose when a reload empties them, and the example applications that RFC-005 plans for a hackathon include the first two. Games vary: a save slot or a persistent world needs a durable graph, a short session does not.
 
-The engine supports more than the core exposes. Its browser store commits each acknowledged write to a log before returning. In a browser spike (SPIKE-008), no acknowledged write was lost in 24 runs that terminated the worker or closed the tab in the middle of a write, in Chromium, Firefox and WebKit, and stores of up to two million nodes (424 MB) reopened in about 6 s with no limit reached. The store opens only in a dedicated worker and serves one holder at a time. What an application needs on top of that is a contract, and four properties of the browser make the contract more than a flag:
+Relate supports more than the core exposes. Its browser store commits each acknowledged write to a log before returning. In a browser spike (SPIKE-008), no acknowledged write was lost in 24 runs that terminated the worker or closed the tab in the middle of a write, in Chromium, Firefox and WebKit, and stores of up to two million nodes (424 MB) reopened in about 6 s with no limit reached. The store opens only in a dedicated worker and serves one holder at a time. What an application needs on top of that is a contract, and four properties of the browser make the contract more than a flag:
 
 - **Another tab can hold the store.** A second tab finds it locked. A worker terminated while running a query kept the store locked for about 2.3 s in earlier measurements; the spike saw about 3 s in Chromium and under 0.5 s in Firefox and WebKit. A cache can fall back to memory; an application that does the same silently writes data the visitor believes is saved.
 - **Storage can be absent or lost.** Some contexts offer no store (the WebKit default test profile, for example), a browser can evict a site's storage under pressure unless the site has been granted persistence, and a visitor can clear site data.
-- **Applications change.** A release adds a property, renames a label or splits a relationship type. Stored data from the previous release has to be carried forward, and a statement that rewrites many nodes can be applied in part if the worker is terminated part-way: the engine commits large statements of the form "match every node with a label and set a property" in batches, and in the spike a terminated statement over 300,000 nodes left 50,000 of them updated.
-- **A copy of the data has to leave the browser.** The graph data format has no `null`, nested values or dates beyond strings, requires every node to have a string `id`, and infers integer or float from the written number. A graph written by Cypher statements can contain values that format cannot carry: integers beyond 2^53, whole-number floats, dates and durations (which load back as strings), points, and empty lists. A backup in that format loses information, and the browser build offers no way to export the engine's own snapshot.
+- **Applications change.** A release adds a property, renames a label or splits a relationship type. Stored data from the previous release has to be carried forward, and a statement that rewrites many nodes can be applied in part if the worker is terminated part-way: Relate commits large statements of the form "match every node with a label and set a property" in batches, and in the spike a terminated statement over 300,000 nodes left 50,000 of them updated.
+- **A copy of the data has to leave the browser.** The graph data format has no `null`, nested values or dates beyond strings, requires every node to have a string `id`, and infers integer or float from the written number. A graph written by Cypher statements can contain values that format cannot carry: integers beyond 2^53, whole-number floats, dates and durations (which load back as strings), points, and empty lists. A backup in that format loses information, and the browser build offers no way to export Relate's own snapshot.
 
 Sites that hold visitor data typically keep it in one graph shared by all their pages; a graph per page is the exception. That shape makes the long-lived, site-wide application graph the case to design for.
 
@@ -39,7 +39,7 @@ Sites that hold visitor data typically keep it in one graph shared by all their 
 - The seed ships once. It populates an empty graph on first run and is never reapplied over stored data.
 - A new release of an application carries stored data forward through a versioned schema, and a store from an older release is migrated, not wiped.
 - The page can find out whether its data is durable, whether it is stored in memory only (and why), whether the browser may evict it, and how much space it has used, so it can say so to the visitor.
-- A visitor can take a copy of the data out and bring it back, including the values the engine stores.
+- A visitor can take a copy of the data out and bring it back, including the values the Relate stores.
 - The behaviour when a second tab opens the same application is defined, and does not corrupt or silently diverge from the stored data.
 - The same machinery serves the site-wide graph and, where wanted, a page graph; the shared case is the default.
 - Failure is contained as for every instance: a damaged store can be reset only by an explicit, confirmed action.
@@ -50,7 +50,7 @@ Sites that hold visitor data typically keep it in one graph shared by all their 
 
 - Sharing data between visitors or devices, synchronization, or collaborative editing. These need a server or a replication scheme and are taken up separately.
 - Server-side persistence and hosting shapes for multi-user applications.
-- Changes to the engine's storage format or to the data format of shipped graphs. Needs found here, such as a way to trigger a checkpoint from the page, are recorded and raised with the engine's maintainers.
+- Changes to Relate's storage format or to the data format of shipped graphs. Needs found here, such as a way to trigger a checkpoint from the page, are recorded and raised with Relate's maintainers.
 - Encryption of stored data.
 - A schema language or object mapper for applications.
 - Preventing the browser from evicting a site's storage. The RFC makes eviction visible and offers a way to ask for persistence; the browser decides.
@@ -96,8 +96,8 @@ A site may need both: a read-only content graph that is replaced at each release
 
 - **Persistence as an option on the existing cache.** Rejected: the cache is wiped on a new revision and is seeded every time, so an option would join two lifecycles under one flag and make the destructive one the default.
 - **Replaying a log of the visitor's statements.** Rejected: replay time grows with the history, and replay is sound only for statements that give the same result when repeated, which an arbitrary application statement does not.
-- **Saving the graph as a JSON document in a general-purpose browser store and loading it into memory.** Rejected: it rewrites the whole graph or maintains a second change log to avoid that, and duplicates the commit guarantee the engine already provides.
-- **Snapshotting the graph when the page unloads.** Rejected: a reload or a terminated worker does not reliably run unload code, so a change made shortly before one would be lost, which is the failure the engine's per-write commit exists to prevent.
+- **Saving the graph as a JSON document in a general-purpose browser store and loading it into memory.** Rejected: it rewrites the whole graph or maintains a second change log to avoid that, and duplicates the commit guarantee Relate already provides.
+- **Snapshotting the graph when the page unloads.** Rejected: a reload or a terminated worker does not reliably run unload code, so a change made shortly before one would be lost, which is the failure Relate's per-write commit exists to prevent.
 - **Visitor-managed save files only.** Rejected as the sole mechanism: it leaves everything since the last save at risk. It remains the right form for export and import (5.3).
 - **Leaving persistence to each application.** Rejected: each would repeat the lock, fallback, migration and eviction handling, and none of them could tell a visitor consistently whether their data is saved.
 
@@ -107,13 +107,13 @@ A site may need both: a read-only content graph that is replaced at each release
 
 7.2. What is the migration mechanism, and who writes migrations: the application, a helper in the core, or both? Given that an interrupted bulk statement can be partly applied, what rule do migrations follow (bounded, rerunnable steps with the version written last), and does the core enforce it or only document it? How is a failed migration reported?
 
-7.3. Does an application with both a content graph and an application graph use one instance with a marked namespace, or two instances? What does the engine's namespace support allow in the browser build?
+7.3. Does an application with both a content graph and an application graph use one instance with a marked namespace, or two instances? What does Relate's namespace support allow in the browser build?
 
 7.4. What does the core promise when storage is unavailable: memory with a signal, a refusal to start, or a choice made by the application?
 
-7.5. Who triggers a checkpoint, and can the page learn the size of its store? In the spike no limit appeared up to two million nodes and the file count stayed fixed, but the browser build offers no call to checkpoint or measure, and long runs showed rare write stalls of 35 to 421 ms whose cause is not known. Does the core need an engine request?
+7.5. Who triggers a checkpoint, and can the page learn the size of its store? In the spike no limit appeared up to two million nodes and the file count stayed fixed, but the browser build offers no call to checkpoint or measure, and long runs showed rare write stalls of 35 to 421 ms whose cause is not known. Does the core need a Relate request?
 
-7.6. What format carries an export, given the losses described above and that the browser build cannot produce the engine's snapshot? Candidates: the graph data format with a report of what it could not carry, a richer format, or an engine request for snapshot export. How is fidelity checked on a round trip?
+7.6. What format carries an export, given the losses described above and that the browser build cannot produce Relate's snapshot? Candidates: the graph data format with a report of what it could not carry, a richer format, or a Relate request for snapshot export. How is fidelity checked on a round trip?
 
 7.7. Does the core request persistent storage on its own, or leave that to the application? When does it ask? In the spike a request was refused in Chromium and WebKit and waited on a permission prompt in Firefox, so a request must never block startup.
 
@@ -125,7 +125,7 @@ A site may need both: a read-only content graph that is replaced at each release
 
 7.11. What does persistence mean for privacy on a shared device: data written to a browser store outlives the visitor's session, so does the application say so, and can a visitor clear it from inside the application?
 
-7.12. Which engine changes does an application graph need, and who raises them: a call to trigger a checkpoint and report the store's size, and export of a snapshot from the browser build?
+7.12. Which Relate changes does an application graph need, and who raises them: a call to trigger a checkpoint and report the store's size, and export of a snapshot from the browser build?
 
 ## 8. ADRs
 

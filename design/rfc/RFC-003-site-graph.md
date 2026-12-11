@@ -67,7 +67,7 @@ Three candidates:
 
 - **Each framework adapter extracts from its own content model.** It knows the framework's collections and routes. The cost is one extractor per framework and graphs that differ for the same content.
 - **One framework-neutral extractor over the built site.** It reads rendered output and derives pages, headings and links from it. Every generator is covered with the same code, at the cost of losing source-level information such as front matter and component structure, and of depending on the output's markup.
-- **One extractor over content sources, run as a database extension.** The engine's tooling already has first-party extensions that turn a file tree or a repository into a graph. A site-content extension reads markdown, MDX and front matter directly and writes the graph document an adapter's build step consumes. The same implementation then serves a build, a continuous-integration check and an agent that wants to query a site's content. The cost is that content in a CMS or in components is outside it.
+- **One extractor over content sources, run as a database extension.** Relate's tooling already has first-party extensions that turn a file tree or a repository into a graph. A site-content extension reads markdown, MDX and front matter directly and writes the graph document an adapter's build step consumes. The same implementation then serves a build, a continuous-integration check and an agent that wants to query a site's content. The cost is that content in a CMS or in components is outside it.
 
 The candidates combine: a source extractor for the common content formats, with an adapter-supplied hook for the rest.
 

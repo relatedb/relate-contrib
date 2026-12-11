@@ -26,7 +26,7 @@ Integration with web frameworks is covered: adapters exist for four frameworks a
 - **Frameworks define small data contracts.** An admin framework's data provider is a short list of methods (list, get, create, update, delete, references). One implementation gives a working multi-screen application over a graph. Relationships map onto its reference fields, but the mapping has to be designed: foreign key versus edge, direction, stable ids.
 - **Editors need a derived graph.** A block or Markdown editor keeps its document in its own format; links, backlinks, tags and embedded queries have to be projected into the graph on save, in a way that survives moves, renames and undo.
 - **Some dependencies bind their users.** Several candidate libraries hold their useful features behind a paywall or a copyleft licence for add-on packages. A demo that depends on one hands those terms to every project that copies it.
-- **The engine has limits a demo must respect.** Spatial support is points only, with no lines or polygons. A browser instance is private to a visitor. A shared, durable store needs one long-lived writer process, and the server's single shared credential does no per-user authentication.
+- **Relate has limits a demo must respect.** Spatial support is points only, with no lines or polygons. A browser instance is private to a visitor. A shared, durable store needs one long-lived writer process, and the server's single shared credential does no per-user authentication.
 
 The relate core team is building the common interface components and the agent integration. Games, third-party graph visualization, map visualization and the building blocks of do-it-yourself SaaS applications are outside that work. Without demos for them, every hackathon project begins with the same integration task, and the variety of what the database can do goes unseen.
 
@@ -36,7 +36,7 @@ The relate core team is building the common interface components and the agent i
 - **Lower adoption friction.** The path from a clean checkout to a first query on screen takes minutes. The integration problem is already solved when a participant starts.
 - **Run locally first, and keep the data.** The first batch runs entirely in the browser with no server, so participants install nothing but the demo's own dependencies and share no data between visitors. A visitor's data persists across reloads and return visits: the demos are applications, and the persistence they rely on is the subject of RFC-006.
 - **Find the common needs.** Demos live in this repository so that repetition across them is visible. Result shaping, safe construction of queries from interface state, the asynchronous-to-synchronous bridge, stable record identity and data seeding are the expected candidates. A need is extracted into a shared library when demos demonstrate it, not before.
-- **Grow the ecosystem.** Demos depend on libraries from the wider open ecosystem. They do not depend on products owned by the engine's vendor, and they favour permissive licences that leave a participant's project free of obligations.
+- **Grow the ecosystem.** Demos depend on libraries from the wider open ecosystem. They do not depend on products owned by Relate's vendor, and they favour permissive licences that leave a participant's project free of obligations.
 - **Spend process in proportion.** This RFC covers the program. Each demo records its own decisions in a short ADR; a target that turns out to need real design gets a fuller treatment.
 
 ## 4. Non-Goals
@@ -45,7 +45,7 @@ The relate core team is building the common interface components and the agent i
 - Replacing the core team's interface components or agent integration.
 - Server-backed, multi-user kits in the first batch. Shared durable data is a separate shape of application (one writer per store, a proxy, application-side tenant checks) and is taken up later.
 - Headless content-management systems.
-- New engine capabilities. Gaps found while building demos (richer spatial types, for instance) are raised with the engine's maintainers, not worked around inside a demo.
+- New Relate capabilities. Gaps found while building demos (richer spatial types, for instance) are raised with Relate's maintainers, not worked around inside a demo.
 - A promise of long-term compatibility with every release of a third-party library. Demos pin versions.
 - Choosing the complete list of demos or their order beyond the first one.
 
@@ -87,7 +87,7 @@ This RFC states the goals and the approach. Each demo, or family of demos with t
 
 - **Licences** are checked before a library is adopted, including the terms of add-on packages.
 - **Safe queries.** Anything that builds a query from user interface state takes identifiers from a declared list and binds values as parameters.
-- **Identity.** The engine's internal ids can be reused, so demos give records an application-assigned stable id.
+- **Identity.** Relate's internal ids can be reused, so demos give records an application-assigned stable id.
 - **Local data.** Demos seed their data once, keep what the visitor writes, and say what a visitor clearing browser storage or opening a second tab loses or sees.
 
 ## 6. Alternatives Considered

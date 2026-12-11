@@ -1,7 +1,7 @@
 # Planned RFCs: the site graph, the navigation element, graph-format interop
 
 This repository plans how to embed a small property-graph database in web pages and sites, for several web
-frameworks. The database is CypherLite, Neo4j Labs' embedded openCypher engine, which runs in the browser as
+frameworks. The database is CypherLite, Neo4j Labs' embedded openCypher database, which runs in the browser as
 WebAssembly. RFC-001 (embedding in web frameworks) and RFC-002 (page graphs) are drafted, and the first
 package, `related-web-core`, is merged. Three further RFCs are intended and none is started. This note keeps
 the framing of each so it is not lost; it binds no decision, and each RFC may reshape what is written here.
@@ -17,7 +17,7 @@ Questions the RFC should take up:
   for each kind of site generator.
 - How the graph reaches the browser. Today a document is replayed through fixed statements (ADR-002), with
   an optional descriptor that lets a page restore a stored copy (ADR-003). Embeddings enlarge the document a
-  great deal, so size and load cost need measuring. The engine's vector search is an exact flat scan, so
+  great deal, so size and load cost need measuring. Relate's vector search is an exact flat scan, so
   cost grows with corpus size times dimensions, and that bounds how large a site graph is comfortable.
 - How a visitor's query gets embedded in the browser: a small model in the page, a call to a service, or
   precomputed embeddings for a closed set of phrases. This is the largest open question.
@@ -40,7 +40,7 @@ Framing to keep:
 
 ## RFC-005: graph-format interop (follow-up proposed by a side session)
 
-The engine's native Node and Python clients return a result graph through `graph()`: id-ordered,
+Relate's native Node and Python clients return a result graph through `graph()`: id-ordered,
 de-duplicated `{nodes, relationships}`. The browser build has no `graph()`, but its result envelope carries
 entities with a kind, integer ids, and `start_node` and `end_node`. The question is how result graphs and the
 ADR-002 data document convert to each other.
@@ -49,7 +49,7 @@ Comparison with the ADR-002 document, as observed:
 
 - Node shape is nearly identical (labels and properties).
 - Relationship keys are renamed (`start_node` and `end_node` against `source` and `target`).
-- Ids differ in meaning: the engine's integer id against the author's string id, which ADR-002 stores as the
+- Ids differ in meaning: Relate's integer id against the author's string id, which ADR-002 stores as the
   `id` property.
 - Gaps: relationships whose endpoint is missing from the result (dangling), and property values that are not
   flat.

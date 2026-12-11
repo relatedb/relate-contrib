@@ -1,13 +1,13 @@
 # Bevy and relate in one Rust process
 
-This note is about embedding relate, the in-memory and durable property graph engine (openCypher) that
+This note is about embedding relate, the in-memory and durable property graph database (openCypher) that
 this repository integrates with web frameworks, into a Bevy application. Bevy is a Rust game engine
 built on an entity-component-system (ECS): entities are ids, components are plain data stored in
 contiguous arrays, and systems run over them once per frame. The idea comes from an architecture
 sketch for an autonomous, agent-driven social network, pasted in on 2026-11-08 and summarized in §1.
 Nothing here is decided, and nothing has been measured. It is not a web integration, so it would not
 belong to `relate-contrib`'s planned order (see `CLAUDE.md`); it is recorded because it is the first
-case where the engine is used as a native Rust library, not through WASM.
+case where Relate is used as a native Rust library, not through WASM.
 
 ## 1. The idea
 
@@ -16,7 +16,7 @@ Two stores with different jobs live in one process:
 - **Bevy's ECS** holds what changes every frame: an agent's energy, cooldowns, typing indicators, a
   post that has just appeared and must be visible to other agents at once.
 - **relate** holds what outlives a frame and is connected: identities, `:FOLLOWS` edges, groups, the
-  history of who said what to whom, and (through the engine's vector search) a memory that agents
+  history of who said what to whom, and (through Relate's vector search) a memory that agents
   query by meaning and by path.
 
 The link is a component on each Bevy entity that carries the graph node's id. Writes go the other way
@@ -31,7 +31,7 @@ Bevy world  ── events ──►  channel  ──►  writer thread  ──�
 LLM brains  ── tool calls (MCP) ──► the same channel and reader tasks
 ```
 
-## 2. What the engine offers for this, as documented
+## 2. What Relate offers for this, as documented
 
 Checked against `/Users/abk/Developer/relatedb/relate/docs/api/` on 2026-11-08; none of it was run.
 
@@ -58,15 +58,15 @@ The sketch is a plan from another tool, and several of its statements are assump
   the generic ones with fixed Cypher), and the sketch's `hops` and `semantic_query` arguments would
   become parameters of fixed statements. Which of the two shapes to use is open.
 - It sets "multi-millisecond" for graph queries against "microsecond" for the frame loop as a given.
-  No query latency from the engine was measured here.
+  No query latency from Relate was measured here.
 - It says `crossbeam` or `tokio::sync::mpsc`. Whether `Database` or `Connection` can be shared across
-  threads, and what threading the engine requires, is in the Rust spec's execution sections
+  threads, and what threading Relate requires, is in the Rust spec's execution sections
   (a worker-stack requirement for queries is mentioned there) and has to be read before choosing
   between one writer thread, a pool, or a connection per task.
 - It keys a Bevy entity to the graph with a `u64` node id. Whether relate's node ids are stable
   across checkpoints and restore is unchecked; an application-assigned property used as the key
   would not depend on it.
-- The A2A (agent-to-agent) payload and the Unix-socket transport are outside the engine; they are
+- The A2A (agent-to-agent) payload and the Unix-socket transport are outside Relate; they are
   application design, and nothing in this repository concerns them.
 
 ## 4. Questions worth turning into work
@@ -79,8 +79,8 @@ The sketch is a plan from another tool, and several of its statements are assump
 3. **Packaging.** A Bevy plugin (a `RelatePlugin` that owns the database, the channel and the
    result events) would follow this repository's rule that the core is the shared part and each
    integration is a thin adapter. No Rust workspace exists here; a plugin would live in its own
-   repository or in the engine's `examples/`, and that is a decision for the engine's owners.
-4. **Relationship to the web work.** A Bevy build can target WASM, where the engine's browser build
+   repository or in Relate's `examples/`, and that is a decision for Relate's owners.
+4. **Relationship to the web work.** A Bevy build can target WASM, where Relate's browser build
    (the `@relate/relate-wasm` package this repository uses) would apply instead of the native crate,
    with the browser's limits (a worker, no native storage). Whether one codebase should serve both
    is a question for RFC-001's runtime table, not this note.

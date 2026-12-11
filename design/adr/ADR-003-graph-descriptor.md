@@ -64,7 +64,7 @@ If the store is locked after the retries, the worker loads in memory from the da
 
 ### 2.5 The stored copy
 
-The copy of the descriptor that records what the store holds is a file kept next to the store, not a node in the graph. The worker writes it with the browser's file API, at a path outside the directory the engine manages for the store, named from the descriptor's `id`. It is removed first and written last, so a copy that is present means the store holds the complete graph that copy describes. The exact path is left to implementation.
+The copy of the descriptor that records what the store holds is a file kept next to the store, not a node in the graph. The worker writes it with the browser's file API, at a path outside the directory Relate manages for the store, named from the descriptor's `id`. It is removed first and written last, so a copy that is present means the store holds the complete graph that copy describes. The exact path is left to implementation.
 
 ### 2.6 Store name
 
@@ -85,7 +85,7 @@ The `shape` and `embeddings` sections, which the site-graph RFC defines. A catal
 - **A metadata node in the graph (ADR-001 as written).** Rejected: it shows in queries, counts, views and scans, and needs a label that documents may not use.
 - **HTTP validators on the data URL** (a conditional request, with the `ETag` kept beside the store). Rejected: it costs a request per page, depends on static hosts and CDNs giving stable validators across deploys, does not work for embedded data, and has nowhere to carry the index list or the schema and embedding facts.
 - **The stored copy in IndexedDB.** Rejected: it adds a second storage mechanism to a feature that already needs the file storage the store uses, and so a second browser capability to test.
-- **The revision in the store's name.** Rejected: a store per deploy accumulates, and removing old ones needs the engine's internal directory layout.
+- **The revision in the store's name.** Rejected: a store per deploy accumulates, and removing old ones needs Relate's internal directory layout.
 - **The descriptor as a section inside the data document.** Rejected: it cannot be read without the data.
 - **A catalog of all graphs as the only form.** Rejected for now: a site with one graph needs only its descriptor, and a catalog can list descriptors later without changing them.
 - **An existing graph-schema language for the whole descriptor** (the GQL graph-type and PG-Schema work, or Neo4j's data-model files). Not adopted: they describe schemas, and the descriptor's core is a version, a revision and a location. They are candidates for the `shape` section, to be examined when the site-graph RFC defines it; this decision has not verified their details.
@@ -97,7 +97,7 @@ The `shape` and `embeddings` sections, which the site-graph RFC defines. A catal
 - The graph holds nothing but the author's data. Counts, views and scans see no bookkeeping, and ADR-002's reserved label prefix is not needed.
 - Staleness has the build's granularity: any change of `revision` replaces the whole stored graph.
 - A new descriptor served with old cached data, or the reverse, is detected by the revision and count checks instead of loading a mixed graph.
-- The stored copy lives outside the engine's store, so the worker uses the browser's file API directly, in addition to the engine. It needs the same browser capability as the store (a worker with synchronous file access). The copy and the store can diverge only if one is removed without the other; removing it first and writing it last makes every interruption end in a reset, and the count check after a restore catches a store that lost data on its own.
+- The stored copy lives outside Relate's store, so the worker uses the browser's file API directly, in addition to Relate. It needs the same browser capability as the store (a worker with synchronous file access). The copy and the store can diverge only if one is removed without the other; removing it first and writing it last makes every interruption end in a reset, and the count check after a restore catches a store that lost data on its own.
 - Verified by the core package's tests in Chromium, Firefox and WebKit: reading, writing and removing the stored copy from a worker; that a restored store keeps its index; and a restore of 5,000 pages in 217, 310 and 260 ms (single runs) with no request for the data. Playwright's default WebKit context has no origin-private file system, so the tests run WebKit in a persistent profile.
 - Not verified: the cost of reading the descriptor on every page (the tests give it as data); browsers other than these three on desktop, and mobile browsers.
 - Follow-up: amend ADR-001 (the store-name rule and the staleness description in 2.4, which this replaces) and ADR-002 (remove the reserved label prefix from the unreleased amendment and make `revision` a consistency check only); the site-graph RFC defines `shape` and `embeddings`, and decides whether a catalog is needed; the core package's plan and specification take their revision, indexes and store name from the descriptor; a build helper that writes a descriptor from a data document (counts and revision).

@@ -11,31 +11,31 @@ created: 2026-11-18
 
 ## 1. Context
 
-A Phaser game redraws about sixty times a second and cannot wait for anything. The engine it keeps its world in runs in a Web Worker and answers every statement asynchronously. The two meet in a small amount of machinery that every graph-backed game needs: something that sends statements to the engine one at a time, in order, without the frame loop awaiting; something the frame loop can read at any moment; and a way to behave sensibly when the engine fails.
+A Phaser game redraws about sixty times a second and cannot wait for anything. Relate it keeps its world in runs in a Web Worker and answers every statement asynchronously. The two meet in a small amount of machinery that every graph-backed game needs: something that sends statements to Relate one at a time, in order, without the frame loop awaiting; something the frame loop can read at any moment; and a way to behave sensibly when Relate fails.
 
 The path explorer demo (a Phaser game whose world, rules and score live in a graph; ADR-011) contains this machinery, written against its own types:
 
-- `Bridge` (`demos/phaser-path-explorer/src/game/bridge.ts`, about 60 lines) holds an outbox and a single pump. `enqueue(statement, params)` returns a promise of rows and rejects with the engine's error; `pending` counts statements queued or in flight; `idle()` resolves when the queue is empty. It takes a query function, not a client.
+- `Bridge` (`demos/phaser-path-explorer/src/game/bridge.ts`, about 60 lines) holds an outbox and a single pump. `enqueue(statement, params)` returns a promise of rows and rejects with Relate's error; `pending` counts statements queued or in flight; `idle()` resolves when the queue is empty. It takes a query function, not a client.
 - `GameState` (`state.ts`) holds a plain-object cache of what the player may know, patched by replies, with a `version` counter bumped on every change so the frame loop can redraw only when something changed, a `pending` marker for the one action whose reply is awaited, and a one-level undo snapshot. Most of the file is game-specific: knowledge states, the thread, paths, signposts and scoring.
 - A seed document (`graph.ts`, `worldDocument`) and reads that return only revealed tiles. Seeding on first run is already done by the core web package's application graph (`createClient` with an `application`; ADR-009), not by demo code.
 - A throwaway graph: `createClient({ graph: { document } })` with no descriptor gives an in-memory graph that nothing persists. The demo's attract mode runs on it, beside the real game.
 
-Two gaps would pass to every project that copies this code unchanged. First, the demo builds the bridge as `new Bridge((s, p) => client.query(s, p))` and never calls `onGeneration`. The core replaces a trapped or timed-out worker and then rejects in-flight calls with `lost`; the new instance reopens the same store and continues (ADR-009), but the demo's cache is not rebuilt, so it keeps showing the world as it stood before the replacement, which may differ from the restored graph by the action that was in flight. Second, the bridge turns every rejection into a plain `Error`, so a game cannot tell a statement the engine refused from a lost instance or one that timed out.
+Two gaps would pass to every project that copies this code unchanged. First, the demo builds the bridge as `new Bridge((s, p) => client.query(s, p))` and never calls `onGeneration`. The core replaces a trapped or timed-out worker and then rejects in-flight calls with `lost`; the new instance reopens the same store and continues (ADR-009), but the demo's cache is not rebuilt, so it keeps showing the world as it stood before the replacement, which may differ from the restored graph by the action that was in flight. Second, the bridge turns every rejection into a plain `Error`, so a game cannot tell a statement Relate refused from a lost instance or one that timed out.
 
-RFC-008 proposes extracting the reusable parts into a package in this repository, and leaves open where the cache mechanism ends and a game's own state begins (7.1), which capability ships first (7.2), whether the package ships any statements (7.3), and how engine faults reach the game (7.4). The sections below decide those.
+RFC-008 proposes extracting the reusable parts into a package in this repository, and leaves open where the cache mechanism ends and a game's own state begins (7.1), which capability ships first (7.2), whether the package ships any statements (7.3), and how Relate faults reach the game (7.4). The sections below decide those.
 
 ## 2. Decision
 
 ### 2.1 Package and dependencies
 
-A workspace package, `@relate/contrib-phaser`, in `packages/phaser`, versioned below 1.0 and documented as unstable until a second consumer has used it (RFC-008, 5.4). It has two peer dependencies: `@relate/contrib-web` for the client, and `phaser` for the optional scene helper in 2.4. It does not bundle either and does not import the engine's WebAssembly package; `@relate/contrib-web` loads that.
+A workspace package, `@relate/contrib-phaser`, in `packages/phaser`, versioned below 1.0 and documented as unstable until a second consumer has used it (RFC-008, 5.4). It has two peer dependencies: `@relate/contrib-web` for the client, and `phaser` for the optional scene helper in 2.4. It does not bundle either and does not import Relate's WebAssembly package; `@relate/contrib-web` loads that.
 
 ### 2.2 The statement queue
 
 The package exports `Bridge`, moved from the demo with these changes:
 
 - It takes a `Client` as well as a bare query function: `Bridge.forClient(client)`. The bare form stays for tests.
-- A rejection is a `GraphError` (the core's error type, whose `reason` includes `trap`, `timeout`, `lost`, `stopped` and `failed`) when the failure came from the client, and a new `StatementError` when the engine answered with an error, with the engine's message. A game tells them apart by class.
+- A rejection is a `GraphError` (the core's error type, whose `reason` includes `trap`, `timeout`, `lost`, `stopped` and `failed`) when the failure came from the client, and a new `StatementError` when Relate answered with an error, with Relate's message. A game tells them apart by class.
 - `pending` and `idle()` keep their meaning. A new `onSettle(listener)` calls back when the queue becomes empty, for a game that wants a "thinking" indicator without polling.
 - Order is the contract: statements apply in the order enqueued, one at a time. The queue never retries.
 
@@ -88,7 +88,7 @@ The first release contains the statement queue, the cache mechanism, the throwaw
 ## 4. Consequences
 
 - A second Phaser project gets the queue, the cache mechanism and the reload-after-replacement from a tested package, and writes only its graph model, statements and drawing.
-- The demo gains correct behaviour after an engine replacement, which it lacked. Follow-up: the demo adopts the package (2.7), which is where this fix lands.
+- The demo gains correct behaviour after a Relate replacement, which it lacked. Follow-up: the demo adopts the package (2.7), which is where this fix lands.
 - Changing `Bridge`'s rejection from a plain `Error` to `GraphError` and `StatementError` changes how callers can catch failures. Demo code that catches generically keeps working.
 - Reveal-only reading is not enforced. A game can still leak undiscovered data into its cache. A test helper may follow with a second consumer; RFC-008 leaves this open.
 - The package depends on `phaser` only for the scene helper. If that proves awkward the helper moves out and the package has no Phaser dependency.

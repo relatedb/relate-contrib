@@ -1,6 +1,6 @@
 # Filed as relatedb/relate#717: `isWasmTrap` misses Firefox's stack overflow and the error a dead instance throws next
 
-(Filed upstream on 2026-11-23: https://github.com/relatedb/relate/issues/717. Engine examined: `@relate/relate-wasm` 1.2.0 from the registry.)
+(Filed upstream on 2026-11-23: https://github.com/relatedb/relate/issues/717. Relate examined: `@relate/relate-wasm` 1.2.0 from the registry.)
 
 ## Summary
 
@@ -40,8 +40,8 @@ Extend the pattern in `trap.js` with `too much recursion` (Firefox) and `recursi
 
 ## Context
 
-Engine 1.2.0 turned the deep-nesting overflow we used to rely on (`RETURN ((((…1…))))`, 1 000 levels) into a syntax error, `maximum nesting depth of 500`. That is a good change. The statement that still overflows the stack is a long flat chain, `RETURN 1+1+1+…`, which is handled by a recursive step beyond the parser's depth limit. If the engine closes that one too, a host loses its only way to provoke a trap in tests; a documented test-only way to trigger one (a debug statement or an exported function) would help every host.
+Relate 1.2.0 turned the deep-nesting overflow we used to rely on (`RETURN ((((…1…))))`, 1 000 levels) into a syntax error, `maximum nesting depth of 500`. That is a good change. The statement that still overflows the stack is a long flat chain, `RETURN 1+1+1+…`, which is handled by a recursive step beyond the parser's depth limit. If Relate closes that one too, a host loses its only way to provoke a trap in tests; a documented test-only way to trigger one (a debug statement or an exported function) would help every host.
 
 ## Our side
 
-The `relate-contrib` core now treats both messages as traps itself (`isEngineTrap`, `packages/web/src/worker/engine.ts`) and no longer depends on the engine's pattern for them.
+The `relate-contrib` core now treats both messages as traps itself (`isEngineTrap`, `packages/web/src/worker/engine.ts`) and no longer depends on Relate's pattern for them.

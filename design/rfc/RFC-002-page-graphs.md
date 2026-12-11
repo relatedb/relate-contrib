@@ -18,21 +18,21 @@ The questions below turn on how much of the cookbook's approach carries over to 
 
 ## 2. Problem / Motivation
 
-Relate's cookbook is the closest existing page graph. A recipe is a markdown file with runnable `cypher` cells, embedded JSON fixtures and the recorded result of each cell. A build step turns recipes into static pages with the results pre-rendered. In the browser, a custom element runs the cells in a module worker that loads on the first click of Run, never on page load; all cells on a page share one database, running a cell first runs the earlier cells that have not run, Stop terminates the worker (the answer to the engine's missing query timeout), and Reset discards the database. Continuous integration runs every recipe natively and in the browser build and fails on any difference from the recordings. Its graph results are at most a few hundred nodes; a graph view stops growing at 1,000. An earlier integration in a notebook framework also queried an in-page instance from cells and fed the results to charting, input, table, aggregation and SQL components once their shape was normalized.
+Relate's cookbook is the closest existing page graph. A recipe is a markdown file with runnable `cypher` cells, embedded JSON fixtures and the recorded result of each cell. A build step turns recipes into static pages with the results pre-rendered. In the browser, a custom element runs the cells in a module worker that loads on the first click of Run, never on page load; all cells on a page share one database, running a cell first runs the earlier cells that have not run, Stop terminates the worker (the answer to Relate's missing query timeout), and Reset discards the database. Continuous integration runs every recipe natively and in the browser build and fails on any difference from the recordings. Its graph results are at most a few hundred nodes; a graph view stops growing at 1,000. An earlier integration in a notebook framework also queried an in-page instance from cells and fed the results to charting, input, table, aggregation and SQL components once their shape was normalized.
 
 What these do not give a site built on a web framework, and what the other two uses lack altogether:
 
 - **No carrier through a framework's build.** The cookbook's pipeline is a framework-free build tied to Relate's own release process. A site built with Astro, Next, Nuxt or SvelteKit has its own build and component model, and nothing carries a recipe, its data and its recorded output through them.
 - **No equivalent for the other two uses.** A page encoded as a graph and a dashboard have no authoring form and no recorded output: the data is derived from the page or arrives with it.
 - **One database per page.** All cells share one database. A page with a notebook beside a dashboard, or several independent notebooks, has no model, and nothing has been measured for several instances on one page. The module downloads once, but each worker compiles and holds its own copy (the module is 5,973,771 bytes raw, about 1.5 MB brotli-compressed), while an example graph is a few kilobytes.
-- **Recovery rests on authored cells.** After Stop or a fault the cookbook replays earlier cells in document order. That is sound because the cells are authored and recorded. A statement a visitor types has no record, a statement of about a thousand nested parentheses traps the engine, and a runaway statement can only be stopped by terminating the worker, which discards the graph.
+- **Recovery rests on authored cells.** After Stop or a fault the cookbook replays earlier cells in document order. That is sound because the cells are authored and recorded. A statement a visitor types has no record, a statement of about a thousand nested parentheses traps Relate, and a runaway statement can only be stopped by terminating the worker, which discards the graph.
 - **Where small graphs should run has no measurements.** On the main thread, replaying 1,000 pages took about 160–190 ms; a worker removes the freeze but made the same load take 1.8–2.8× longer. Nothing has been measured below 1,000 pages, which is the range of the cookbook's results.
 - **A page sometimes wants both graphs.** A documentation page may show its own example graph and also look up the site's pages. How the two relate (queried together, or kept apart) has no answer; the hosting work treated a per-page graph only as an overlay on the site graph.
 
 ## 3. Goals
 
 - Name the independent decisions behind "a page carries its own graph", so each can be settled and revisited on its own.
-- State, for each part of the cookbook's approach (recipe format, recorded outputs, the check against recordings in CI, the cell component, starting the engine on first use), whether framework sites reuse it unchanged, adapt it or replace it.
+- State, for each part of the cookbook's approach (recipe format, recorded outputs, the check against recordings in CI, the cell component, starting Relate on first use), whether framework sites reuse it unchanged, adapt it or replace it.
 - Define how a page declares its graph data in a form its author can write and the build step can check, covering authored, extracted and delivered data.
 - Support several independent graphs on one page, with a measured cost per additional graph.
 - Define what a visitor's work means, and what a replaced instance restores.
@@ -110,7 +110,7 @@ Three candidates: keep them apart, with nothing in common; keep them apart but l
 
 7.7. A cookbook shows recorded output before the instance runs. What should a page encoded as a graph or a dashboard, which has no recording, show before the instance is ready and when it fails?
 
-7.8. Which parts of the cookbook's approach (recipe format, recorded outputs, the check against recordings in CI, the cell component, starting the engine on first use) can framework adapters reuse unchanged, which must adapt, and which are replaced?
+7.8. Which parts of the cookbook's approach (recipe format, recorded outputs, the check against recordings in CI, the cell component, starting Relate on first use) can framework adapters reuse unchanged, which must adapt, and which are replaced?
 
 ## 8. ADRs
 
