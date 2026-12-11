@@ -32,7 +32,7 @@ export const { GET, entries } = createGraphRoute(graphs);
 
 ## Supported versions
 
-| Engine | Core | @sveltejs/kit | Tested against |
+| relate-wasm | Core | @sveltejs/kit | Tested against |
 | --- | --- | --- | --- |
 | `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^3.0.0` | `3.1.1` |
 

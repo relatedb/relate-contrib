@@ -37,7 +37,7 @@ Implements [ADR-005](../../design/adr/ADR-005-next-adapter.md). Needs Next 16, R
 
    With `cacheComponents: true`, Next refuses `dynamic` and `dynamicParams`; leave those two lines out.
 
-4. **Add the provider** to the root layout. The layout is a server component and passes the catalog as props; the engine binary's URL is the site's to give.
+4. **Add the provider** to the root layout. The layout is a server component and passes the catalog as props; the relate-wasm binary's URL is the site's to give.
 
    ```tsx
    // app/layout.tsx (server)            // app/providers.tsx ("use client")
@@ -56,7 +56,7 @@ Implements [ADR-005](../../design/adr/ADR-005-next-adapter.md). Needs Next 16, R
 
 ## Rules worth knowing
 
-- **Provider placement.** The provider is cheap (it creates no client and starts no worker), but its module graph is in the bundle of every page under it. A site that wants pages without graphs to carry none of it mounts the provider in the layout of the sections that use graphs, not in the root layout. The engine binary is only fetched when a client is made.
+- **Provider placement.** The provider is cheap (it creates no client and starts no worker), but its module graph is in the bundle of every page under it. A site that wants pages without graphs to carry none of it mounts the provider in the layout of the sections that use graphs, not in the root layout. The relate-wasm binary is only fetched when a client is made.
 - **Placeholder first.** `useGraph` returns `null` and `useQuery` returns `{ status: "idle", rows: null, error: null }` on the server and on the first client render, so the markup matches and hydration warns of nothing. The client is asked for in an effect. A page that uses no hook pays nothing.
 - **Lifetimes.** A visit graph is made once and never destroyed by navigation. A registered page graph is shared by its holders and destroyed one task after the last one unmounts (so React's development double mount ends nothing), and at once when the document ends (`pagehide`, except when the browser keeps the page for the back button). Two consecutive pages that both ask for it in the same commit share one client.
 - **Inline graphs.** `<GraphData id page document config />` (server; `page` is the page's path, for error messages, since a server component cannot read its own route without becoming dynamic) writes a validated `<script type="application/json" data-relate-graph>` into the page: no descriptor, no revision, no stored copy. Ask for it by name with the same hooks. A page can carry several; a second use of a name, an invalid document, and a name that is also registered fail the render (the server's check of the last depends on `catalog()` having run in the process, so the browser repeats it and refuses such a graph too). Under `cacheComponents` a hidden earlier page's element can stay in the document; the lookup takes the only match, else the first whose parent is visible.

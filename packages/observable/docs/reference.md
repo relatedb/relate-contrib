@@ -9,7 +9,7 @@ Implements [ADR-006](https://github.com/relatedb/relate-contrib/blob/main/design
 
 Framework has no plugin interface, so the package is three entries you call from your own files:
 
-- `@relate/contrib-observable/loader`: helpers for **data loaders** (scripts in `docs/data/` that Framework runs and publishes under hashed names). They place the engine's binary and the core's worker and publish a graph's document and descriptor.
+- `@relate/contrib-observable/loader`: helpers for **data loaders** (scripts in `docs/data/` that Framework runs and publishes under hashed names). They place the relate-wasm binary and the core's worker and publish a graph's document and descriptor.
 - `@relate/contrib-observable`: `open`, which creates the core's client for a graph and ties it to a cell.
 - `@relate/contrib-observable/results`: the normalization, the graph shape for a force layout, and the `cypher` tagged template (re-exported by the main entry).
 
@@ -30,16 +30,16 @@ A Framework site that installs these packages from a workspace must not link the
 
 ## Not measured
 
-The cold-network cost of the engine (about 6 MB) and the worker bundle (about 45 kB); the cost of clearing the cache on every build; the cost of each extra instance on a page.
+The cold-network cost of relate-wasm (about 6 MB) and the worker bundle (about 45 kB); the cost of clearing the cache on every build; the cost of each extra instance on a page.
 
 ## Develop
 
 ```sh
 pnpm install
 pnpm --filter @relate/contrib-observable build
-pnpm test:observable             # results against the real engine, loaders, build, freshness, preview server
+pnpm test:observable             # results against the real relate-wasm, loaders, build, freshness, preview server
 pnpm test:observable-browsers    # the adapter's behavior in Chromium, Firefox and WebKit
 pnpm test:observable-conformance # the core's conformance scenarios over conformance-site/
-pnpm test:observable-package     # packs adapter, core and engine; installs in a clean Framework project
+pnpm test:observable-package     # packs adapter, core and relate-wasm; installs in a clean Framework project
 pnpm test:observable-trace       # every requirement has a passing, tagged test
 ```

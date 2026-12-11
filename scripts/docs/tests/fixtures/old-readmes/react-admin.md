@@ -56,14 +56,14 @@ Every resource is declared; a name that is not declared never reaches a statemen
   default, or `in`). A reference is many-to-one: a record has at most one relationship of that type, and the field holds the target's
   `id`. A one-to-many view is the same relationship read from the other side, which is `getManyReference`.
 - `id` is on every resource without being declared: a string, sortable and filterable. It is the node's `id` property (ADR-002),
-  never the engine's own ids. `create` generates one with `crypto.randomUUID()` when the data has none.
+  never Relate's own ids. `create` generates one with `crypto.randomUUID()` when the data has none.
 
 A record is the node's declared properties (`null` for one the node does not have), its `id`, and each reference field holding the
 target's `id` (or `null`).
 
 ### The uniqueness constraint
 
-The engine does not keep `id` unique on its own. The provider makes one uniqueness constraint per resource label before its
+Relate does not keep `id` unique on its own. The provider makes one uniqueness constraint per resource label before its
 first statement (`CREATE CONSTRAINT … IF NOT EXISTS`, named `rel_<Label>_id`), exported as `ensureSchema(client, schema)` for a
 caller who wants the cost at startup. The constraint also owns an index on `id`, so lookups by `id` need nothing else.
 
@@ -114,7 +114,7 @@ A thrown `ProviderError` is an `Error` with a numeric `status`, which is what re
 
 | Cause | `status` |
 |---|---|
-| an undeclared or not-allowed sort or filter name, a value that does not convert, a missing reference target, a duplicate `id`, data with no declared field, a constraint that cannot be made, a statement the engine refuses | 400 (the engine's message is kept) |
+| an undeclared or not-allowed sort or filter name, a value that does not convert, a missing reference target, a duplicate `id`, data with no declared field, a constraint that cannot be made, a statement Relate refuses | 400 (Relate's message is kept) |
 | a record, or a resource, that does not exist | 404 |
 | the client's status is `failed`; a statement exceeds `timeoutMs`; the core rejects `lost` | 503 |
 
@@ -135,23 +135,23 @@ replaces a crashed worker itself.
 - **Statements.** Once the constraints exist a list costs two statements (the page and the count) and a lookup by `id` one; the first call
   of a provider over three resources adds three constraint statements.
 - **A list grows with the records.** A page of 10 sorted by name took 0.7 ms (median) over 50 people and 12 ms over 5,000; the same page
-  filtered by company and minimum age took 1.0 ms and 39 ms. The sort runs in the engine over every matching node, so a resource with
+  filtered by company and minimum age took 1.0 ms and 39 ms. The sort runs in Relate over every matching node, so a resource with
   many thousands of records pays for it on each page.
 - **A lookup by `id` does not.** `getOne` took 0.08 ms over 5,000 people with the constraint's index and 1.6 ms for the same statement
-  with no constraint. That is consistent with the index being used; the engine offers no query plan, so it is not a proof.
+  with no constraint. That is consistent with the index being used; Relate offers no query plan, so it is not a proof.
 - **From a clean checkout to the demo's lists on screen**: install 9.6 s, build 2.9 s, then `dev` to ten rows 1.1 s, 13.6 s in all, with a
-  warm package store and the engine's WebAssembly already built (building it from source is not included).
+  warm package store and the relate-wasm WebAssembly already built (building it from source is not included).
 
-The query figures are measured in Node with the engine in the same process; they are not a claim about a browser worker or about other
+The query figures are measured in Node with relate-wasm in the same process; they are not a claim about a browser worker or about other
 data. Regenerate them with `pnpm --filter @relate/contrib-react-admin measure`.
 
 ## Tests
 
 ```sh
-pnpm test:react-admin           # the provider against the real engine, and the demo's unit tests (Node)
-pnpm test:react-admin-package   # packs the package, the core and the engine, installs them in a clean project, runs a list call
+pnpm test:react-admin           # the provider against the real relate-wasm, and the demo's unit tests (Node)
+pnpm test:react-admin-package   # packs the package, the core and relate-wasm, installs them in a clean project, runs a list call
 pnpm test:react-admin-trace     # every requirement and success criterion of specs/008 has a passing, tagged test
 ```
 
-The engine's behaviours that the statements rely on (parameters in `SKIP` and `LIMIT`, `SET +=` with `null`, the constraint, the order of
-matching in a write) are tests in `tests/unit/engine-assumptions.test.ts`, so a change in the engine shows up there.
+Relate's behaviours that the statements rely on (parameters in `SKIP` and `LIMIT`, `SET +=` with `null`, the constraint, the order of
+matching in a write) are tests in `tests/unit/engine-assumptions.test.ts`, so a change in Relate shows up there.

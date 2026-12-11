@@ -22,7 +22,7 @@ const all = sections().filter((s) => s.slug === row.slug);
   )}
   <h2>Supported versions</h2>
   <ul>
-    <li>Engine: <code>{row.engineRange ?? "through the core"}</code></li>
+    <li>relate-wasm: <code>{row.engineRange ?? "through the core"}</code></li>
     {row.framework && <li>{row.framework}: <code>{row.frameworkRange}</code>, tested against <code>{row.testedAgainst}</code></li>}
   </ul>
   <p class="muted">{row.outOfRange}</p>

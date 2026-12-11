@@ -1,5 +1,5 @@
 ```js
-// docs/data/relate.wasm.js: a data loader that places the engine's binary
+// docs/data/relate.wasm.js: a data loader that places the relate-wasm binary
 import { engine } from "@relate/contrib-observable/loader";
 await engine();
 ```

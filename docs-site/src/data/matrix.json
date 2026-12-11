@@ -52,7 +52,7 @@
     "framework": "phaser",
     "frameworkRange": "^4.0.0",
     "testedAgainst": "4.2.1",
-    "outOfRange": "The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks."
+    "outOfRange": "relate-wasm is reached through the core, so its range is the core's row. A framework version outside its range is not covered by the release checks."
   },
   {
     "package": "@relate/contrib-react-admin",
@@ -63,7 +63,7 @@
     "framework": "react-admin",
     "frameworkRange": "^5.0.0",
     "testedAgainst": "5.15.6",
-    "outOfRange": "The engine is reached through the core, so the engine range is the core's row. A framework version outside its range is not covered by the release checks."
+    "outOfRange": "relate-wasm is reached through the core, so its range is the core's row. A framework version outside its range is not covered by the release checks."
   },
   {
     "package": "@relate/contrib-sveltekit",

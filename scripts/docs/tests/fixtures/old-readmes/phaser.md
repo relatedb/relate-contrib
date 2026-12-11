@@ -4,9 +4,9 @@ Building blocks for a [Phaser](https://phaser.io) game that keeps its world in t
 
 ## The problem
 
-A Phaser game redraws about sixty times a second and cannot wait for anything. The engine that holds its world runs in a Web Worker and answers every statement asynchronously. This package joins the two with four small pieces, so a game does not rewrite the ordering and error behaviour of the part where mistakes are subtle:
+A Phaser game redraws about sixty times a second and cannot wait for anything. Relate, which holds its world, runs in a Web Worker and answers every statement asynchronously. This package joins the two with four small pieces, so a game does not rewrite the ordering and error behaviour of the part where mistakes are subtle:
 
-- **`Bridge`**: a queue that sends statements to the engine one at a time, in order, without the frame loop awaiting. Each caller gets a promise of rows. A statement the engine refuses rejects with `StatementError`; a failure of the client (a trap, a timeout, an instance replaced) rejects with the client's own `GraphError`. `pending`, `idle()` and `onSettle()` say when it is busy.
+- **`Bridge`**: a queue that sends statements to Relate one at a time, in order, without the frame loop awaiting. Each caller gets a promise of rows. A statement Relate refuses rejects with `StatementError`; a failure of the client (a trap, a timeout, an instance replaced) rejects with the client's own `GraphError`. `pending`, `idle()` and `onSettle()` say when it is busy.
 - **`ReplyCache<S>`**: the store the frame loop reads. You define the shape of the state `S` and the patches; the cache holds a `version` that every change bumps, the key of the one action awaiting its reply (`pending`), and a `status` that follows the client. `act` applies an optimistic change at once, runs your statements and commits their replies, and rolls the change back if one is rejected. It never throws into the frame loop. After the client replaces a failed instance, the cache reloads, so the board is rebuilt from the restored graph.
 - **`createThrowawayClient`**: a client over an in-memory graph given as data, for an attract mode, a tutorial or a sandbox beside a saved game. Nothing is kept, and it refuses an `application`.
 - **`versionWatch` and `watchCache`**: redraw a scene only when the cache has changed.
@@ -59,7 +59,7 @@ In a scene, read `cache.state` in `update` and redraw when `cache.version` chang
 ## Checks
 
 ```sh
-pnpm test:phaser            # the queue, cache, throwaway client and watcher, against the real engine in Node
+pnpm test:phaser            # the queue, cache, throwaway client and watcher, against the real relate-wasm in Node
 pnpm test:phaser-package    # packs the package, installs it in a clean project, runs the example
 pnpm test:phaser-trace      # every requirement of specs/009-relate-phaser-package has a passing, tagged test
 pnpm test:phaser-browsers   # the path explorer in Chromium, Firefox and WebKit

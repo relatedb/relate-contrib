@@ -7,7 +7,7 @@ order: 2
 
 The name follows the `@relate` namespace; see `design/notes/2026-11-08-relate-contrib-rename.md`.
 
-Hosts a small embedded graph database (the engine's browser build, `@relate/relate-wasm`) in a web page. The database runs in a
+Hosts a small embedded graph database (Relate's browser build, `@relate/relate-wasm`) in a web page. The database runs in a
 dedicated worker behind a client, so loading and querying never block the page. A crash, a timeout or a
 failed load is contained: the worker is replaced, subscriptions re-run, and after three failed attempts the
 client reports `failed` and the page keeps working. The package is framework-agnostic; a framework adapter
@@ -74,7 +74,7 @@ const client = createClient({
 ```
 
 Options are checked when the client is created; a bad name, version, migration key or step throws and starts
-nothing. Query results are the engine's envelope, unaltered.
+nothing. Query results are Relate's envelope, unaltered.
 
 **What the store holds.** The graph holds only your data: no bookkeeping node, so a count of all nodes is the seed's plus
 the visitor's. The core records the application's schema version and state in its entry in the catalog (see *The
@@ -110,7 +110,7 @@ returns `{ usage, quota }`. A page ends its worker on `pagehide`, so the next pa
 
 **Export and import.** `await client.exportApplication({ allowLoss })` returns `{ envelope, losses }`; the envelope is
 `{ format: "relate-application-export", version: 1, application: { name, version }, document }` with the graph data
-format's document, sorted so that export, import and export agree. The format cannot carry everything the engine
+format's document, sorted so that export, import and export agree. The format cannot carry everything Relate
 stores, so the report counts, by kind: `integer-beyond-2^53` (written as the nearest number), `whole-number-float`
 (written as an integer), `date` and `duration` (written as text), `point` and `empty-list` (left out) and
 `node-without-string-id` (the node and its relationships are left out; `droppedLinks` counts them). Without
@@ -134,7 +134,7 @@ statement spans them.
 ## The catalog
 
 The core keeps one record per persisted graph, content caches and application graphs alike, in one file,
-`relate-web/catalog.json`, beside the engine's `relate/` directory (ADR-010). Every read and write takes the Web Lock
+`relate-web/catalog.json`, beside Relate's `relate/` directory (ADR-010). Every read and write takes the Web Lock
 `relate-web:catalog` (shared to read, exclusive to write), so several tabs lose no update. A browser with the file storage
 but no Web Locks counts as having no storage. An entry has a `kind` (`application` or `cache`), a `name`, a `state`
 (`ready`, or `seeding`, `migrating`, `importing`, `resetting`, `loading` or `removing` for an operation started and not yet
@@ -189,15 +189,15 @@ await client.query("MATCH (n) RETURN count(n) AS c");
 client.info; // { name: "app-notes", kind: "application", readOnly: true, engine: "1.6.0" }
 ```
 
-The client opens the store with the engine's read-only open. It does not seed, migrate or reset anything, and it does not read or write the catalog, so the store and its catalog entry are the same afterwards. It opens a store in any state, including one the owning application would refuse: a newer version, an interrupted seed or import, or no catalog entry. What the catalog says about a store (its state and version) is `listGraphs()`, called beside the client.
+The client opens the store with Relate's read-only open. It does not seed, migrate or reset anything, and it does not read or write the catalog, so the store and its catalog entry are the same afterwards. It opens a store in any state, including one the owning application would refuse: a newer version, an interrupted seed or import, or no catalog entry. What the catalog says about a store (its state and version) is `listGraphs()`, called beside the client.
 
-- **Writes are refused.** A write through `query` or `run` resolves with the engine's error in `error`; nothing is thrown and nothing changes. `addScoped`, `dropScope`, `resetApplication` and `importApplication` reject with a read-only error, and `exportApplication` rejects because it is for application clients. `subscribe`, the `statement` event and `client.revision` (which stays at 0) work as for any client.
+- **Writes are refused.** A write through `query` or `run` resolves with Relate's error in `error`; nothing is thrown and nothing changes. `addScoped`, `dropScope`, `resetApplication` and `importApplication` reject with a read-only error, and `exportApplication` rejects because it is for application clients. `subscribe`, the `statement` event and `client.revision` (which stays at 0) work as for any client.
 - **Failures** are diagnostics, and none is retried: `store-missing` (no stored graph has that name; nothing is created), `store-locked` (see below), `unavailable` (the browser offers no storage) and `store-unreadable`.
-- **One holder at a time.** The engine allows one holder of a store, a read-only holder included. While another tab holds it, the client retries for a few seconds and then, with `whenLocked: "wait"` (the default), keeps waiting and reports `client.storage` as `{ kind: "waiting", reason: "locked" }`. With `whenLocked: "fail"` it fails with `store-locked` instead. In the other direction, an inspect client makes the owning application wait, so release it with `destroy()` when the tool is done. The client lets go of the store when the page is hidden. Reading a store while its owner is using it is not offered.
+- **One holder at a time.** Relate allows one holder of a store, a read-only holder included. While another tab holds it, the client retries for a few seconds and then, with `whenLocked: "wait"` (the default), keeps waiting and reports `client.storage` as `{ kind: "waiting", reason: "locked" }`. With `whenLocked: "fail"` it fails with `store-locked` instead. In the other direction, an inspect client makes the owning application wait, so release it with `destroy()` when the tool is done. The client lets go of the store when the page is hidden. Reading a store while its owner is using it is not offered.
 
 ## Background statements
 
-The worker runs one statement at a time, and the engine cannot interrupt one that is running. A page that prefetches, indexes or exports in the background competes with its own interface. Mark such a statement as low priority:
+The worker runs one statement at a time, and Relate cannot interrupt one that is running. A page that prefetches, indexes or exports in the background competes with its own interface. Mark such a statement as low priority:
 
 ```ts
 await client.query("MATCH (n:Note) RETURN n ORDER BY n.title SKIP 0 LIMIT 500", null, { priority: "low" });
@@ -232,14 +232,14 @@ A tool that sends its own statements and also observes a client (a console, a pr
 ```ts
 const run = client.run(statement, null, { label: "devtools" });
 run.id;                              // known at once
-const result = await run.result;     // { ...the engine's envelope, id, revision, generation }
+const result = await run.result;     // { ...Relate's envelope, id, revision, generation }
 client.on("statement", (e) => {
   if (e.label === "devtools") return; // e.id, e.label, e.revision, e.generation on every statement
 });
 ```
 
 - **A label and an id.** `query` and `run` accept `label`, a string of your choice. Every statement the client sends gets an `id`, a string unique within the client, including its own statements and subscription re-runs (their label is `null`). The `statement` event carries `id` and `label`; the result of `query` and `run` carries the same `id`, and `run` returns it at once.
-- **The revision a result was produced at.** The result and the `statement` event carry `revision` and `generation`: the graph state after that statement, taken in the order the worker ran the statements. A read reports the revision it read; a write reports the revision including itself. Reading `client.revision` after the reply may already include a later write. A field the engine's envelope already uses is never overwritten.
+- **The revision a result was produced at.** The result and the `statement` event carry `revision` and `generation`: the graph state after that statement, taken in the order the worker ran the statements. A read reports the revision it read; a write reports the revision including itself. Reading `client.revision` after the reply may already include a later write. A field Relate's envelope already uses is never overwritten.
 - **The cause of a lost statement.** When the client replaces the worker, each statement it rejects with reason `lost` carries a `cause`: `"stopped"` (a `stop()` on a running statement), `"timeout"`, `"trap"` or `"worker-error"`, the same values as the `replaced` event. A `lost` that is not a replacement (the client destroyed, reset or restored) has no cause. The statement that was stopped or timed out keeps its own reason.
 
 A stop still replaces the worker, so the other statements in flight are rejected; the cause lets a caller tell why and retry what it can. Re-sending pending reads is not done.
@@ -254,15 +254,15 @@ client.on("revision", ({ revision, generation }) => refresh());
 client.info; // { name: "app-notes", kind: "application", readOnly: false, engine: "1.6.0" }, or null before the client is ready
 ```
 
-**The `statement` event** fires once for each statement the worker runs: `{ statement, ms, error, stats, write, origin }`. `ms`, `error` and `stats` are what the engine reports for the statement. `origin` says why it ran: `query`, `run`, `subscription` (a re-run of a subscribed statement) or `internal` (the client's own load, seed, migration, import, and scoped add and drop). A listener added after the client became ready sees the statements that complete after it was added; to see the load, add the listener when you create the client.
+**The `statement` event** fires once for each statement the worker runs: `{ statement, ms, error, stats, write, origin }`. `ms`, `error` and `stats` are what Relate reports for the statement. `origin` says why it ran: `query`, `run`, `subscription` (a re-run of a subscribed statement) or `internal` (the client's own load, seed, migration, import, and scoped add and drop). A listener added after the client became ready sees the statements that complete after it was added; to see the load, add the listener when you create the client.
 
-**What a write is.** `write` is true exactly when some counter in the engine's `stats` is non-zero. It is read from the reply and never guessed from the Cypher text. It is only as complete as the engine's counters: the engine's tests in `tests/unit/engine-assumptions.test.ts` check that creating and deleting nodes and relationships, setting properties, adding and removing labels, and creating and dropping indexes and constraints each move a counter, and a change of some other kind that the engine does not count would not show.
+**What a write is.** `write` is true exactly when some counter in Relate's `stats` is non-zero. It is read from the reply and never guessed from the Cypher text. It is only as complete as Relate's counters: Relate's tests in `tests/unit/engine-assumptions.test.ts` check that creating and deleting nodes and relationships, setting properties, adding and removing labels, and creating and dropping indexes and constraints each move a counter, and a change of some other kind that Relate does not count would not show.
 
-**Parameters** are not in the payload, because they may hold a visitor's data. A listener opts in with `client.on("statement", listener, { params: true })`; its payload then has `params`, the parameters as the JSON text sent to the engine, cut at 4 KiB, with `paramsTruncated: true` when they were cut. A listener that does not opt in never sees them, even when another does.
+**Parameters** are not in the payload, because they may hold a visitor's data. A listener opts in with `client.on("statement", listener, { params: true })`; its payload then has `params`, the parameters as the JSON text sent to Relate, cut at 4 KiB, with `paramsTruncated: true` when they were cut. A listener that does not opt in never sees them, even when another does.
 
-**The revision.** `client.revision` rises by one on each statement that wrote, the client's own included, and starts again at 0 for each new instance of the engine (each new `generation`); what the client wrote while loading counts as the first of it. The `revision` event, `{ revision, generation }`, fires when it moves: once for each statement you send, and once for each of the client's own jobs (the load, an import, a scoped add or drop). A cache can drop its entries when it moves, and a tool can ask "has anything changed since I looked" by comparing two numbers. A subscription does not re-run on a revision.
+**The revision.** `client.revision` rises by one on each statement that wrote, the client's own included, and starts again at 0 for each new instance of Relate (each new `generation`); what the client wrote while loading counts as the first of it. The `revision` event, `{ revision, generation }`, fires when it moves: once for each statement you send, and once for each of the client's own jobs (the load, an import, a scoped add or drop). A cache can drop its entries when it moves, and a tool can ask "has anything changed since I looked" by comparing two numbers. A subscription does not re-run on a revision.
 
-**The description.** `client.info` is `null` until the client is ready, then `{ name, kind, readOnly, engine }`: `kind` is `application`, `cache` (a graph with a descriptor that uses the store) or `memory`; `name` is the store's name (`app-<name>`, `rel-<id>`) and `null` for `memory`; `readOnly` is `false`; `engine` is the version of the engine the worker loaded, or `null` if the engine does not say.
+**The description.** `client.info` is `null` until the client is ready, then `{ name, kind, readOnly, engine }`: `kind` is `application`, `cache` (a graph with a descriptor that uses the store) or `memory`; `name` is the store's name (`app-<name>`, `rel-<id>`) and `null` for `memory`; `readOnly` is `false`; `engine` is the version of Relate the worker loaded, or `null` if Relate does not say.
 
 ## Supported browsers
 
@@ -287,7 +287,7 @@ pnpm --filter @relate/contrib-web test:browsers      # Chromium, Firefox and Web
 pnpm --filter @relate/contrib-web test:conformance
 pnpm --filter @relate/contrib-web test:package       # packs the core and installs it in a clean project
 pnpm --filter @relate/contrib-web test:trace         # every requirement has a passing, tagged test
-pnpm --filter @relate/contrib-web test:application           # application graphs: unit tests against the real engine in Node
+pnpm --filter @relate/contrib-web test:application           # application graphs: unit tests against the real relate-wasm in Node
 pnpm --filter @relate/contrib-web test:application-browsers  # Chromium, Firefox and WebKit
 pnpm --filter @relate/contrib-web test:application-trace     # every requirement of specs/006 has a passing, tagged test
 ```

@@ -113,10 +113,11 @@ describe("the pages", () => {
 });
 
 describe("script", () => {
-  it("is only the theme choice; nothing fetches or runs the engine", () => {
+  it("is only the theme choice; nothing fetches or runs Relate", () => {
     const html = root.pages.get("/")!;
     // the page's scripts are the theme choice and nothing else
     for (const s of scripts(html)) expect(/localStorage|theme/i.test(s.text), s.text.slice(0, 80)).toBe(true);
-    expect(html).not.toMatch(/relate_bg|relate-wasm|new Worker/);
+    expect(html).not.toMatch(/relate_bg|new Worker/);
+    for (const sc of scripts(html)) expect(sc.text).not.toMatch(/relate-wasm/);
   });
 });

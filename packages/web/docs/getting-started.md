@@ -18,7 +18,7 @@ import engineUrl from "@relate/relate-wasm/relate_bg.wasm?url"; // the bundler p
 import { createSiteClient, attachView } from "@relate/contrib-web";
 
 const client = createSiteClient({
-  engineUrl,                                     // where the engine's binary is served from
+  engineUrl,                                     // where the relate-wasm binary is served from
   graph: { descriptor: "/graph/descriptor.json" }, // or { document } for a graph given as data
   navigation: "client-routing",                  // or "multi-page"
 });
@@ -39,5 +39,5 @@ stopButton.onclick = () => run.stop();
 ```
 
 A page's first render must not depend on the instance, and navigation must work without it. Results are the
-engine's JSON envelope, unaltered (`columns`, `rows`, `stats`, `error`, ...); an engine error arrives in
+Relate's JSON envelope, unaltered (`columns`, `rows`, `stats`, `error`, ...); a Relate error arrives in
 `error`, it does not throw.

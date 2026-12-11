@@ -36,7 +36,7 @@ The helpers pass the core's client, status and events through unaltered: recover
 
 - Svelte source and the site's build: the package ships `.svelte` and `.svelte.js` files with `svelte` and `default` export conditions, so the site's build compiles them. Rune modules are plain `.svelte.js` (a `.svelte.ts` module in a package makes `vite dev` fail in dependency optimization).
 - Workspace sites: a site that links these packages from a workspace needs `server.fs.allow` to include the repository root in `vite dev`; an installed package does not.
-- The engine's binary appears two or three times in a build's output (the build's own copies, 6.25 MB each); only one is requested. Unmeasured costs: the second evaluation of every source at build time, the inline document's second copy, cold-network cost.
+- The relate-wasm binary appears two or three times in a build's output (the build's own copies, 6.25 MB each); only one is requested. Unmeasured costs: the second evaluation of every source at build time, the inline document's second copy, cold-network cost.
 - Test hooks: the `navigation` and `descriptor` options of the helpers override the profile and the descriptor location and change nothing else.
 
 ## Develop
@@ -47,6 +47,6 @@ pnpm --filter @relate/contrib-sveltekit build
 pnpm test:sveltekit              # route builder, registry, inline lookup, build failures, development server
 pnpm test:sveltekit-browsers     # lifetimes, inline graphs, direct lookup, hydration, on-demand rendering
 pnpm test:sveltekit-conformance  # the core's conformance scenarios over conformance-site/ (both profiles, both outputs)
-pnpm test:sveltekit-package      # packs adapter, core and engine; installs in a clean SvelteKit 3 project
+pnpm test:sveltekit-package      # packs adapter, core and relate-wasm; installs in a clean SvelteKit 3 project
 pnpm test:sveltekit-trace        # every requirement has a passing, tagged test
 ```
