@@ -1,6 +1,6 @@
 # relate-contrib
 
-Integrations for [Relate](https://relatedb.ai), an embedded property graph database you query with openCypher. Relate runs in the browser as a WebAssembly library; these packages put it into web pages, sites and applications without a server.
+Integrations for [Relate](https://relatedb.ai), an embedded property graph database you query with cypher. Relate runs in the browser as a WebAssembly library; these packages put it into web pages, sites and applications without a server.
 
 **[Read the documentation](https://relatedb.github.io/relate-contrib/)** · [Support matrix](https://relatedb.github.io/relate-contrib/matrix/) · [Examples](https://relatedb.github.io/relate-contrib/examples/)
 
@@ -12,7 +12,7 @@ Integrations for [Relate](https://relatedb.ai), an embedded property graph datab
 
 ## Packages
 
-All packages are published under the `@relate` scope. Start with the one for your framework; each installs the core (`@relate/contrib-web`) and the engine (`@relate/relate-wasm`) as peers.
+All packages are published under the `@relate` scope. Start with the one for your framework; each installs the core web integration (`@relate/contrib-web`) and relate-wasm (`@relate/relate-wasm`) as peers.
 
 | Package | For | Version |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ All packages are published under the `@relate` scope. Start with the one for you
 | [`@relate/contrib-react-admin`](packages/react-admin) | A react-admin data provider over an application graph, with no server | [![npm](https://img.shields.io/npm/v/@relate/contrib-react-admin)](https://www.npmjs.com/package/@relate/contrib-react-admin) |
 | [`@relate/contrib-phaser`](packages/phaser) | Phaser games that keep their world in the graph (0.x, unstable) | [![npm](https://img.shields.io/npm/v/@relate/contrib-phaser)](https://www.npmjs.com/package/@relate/contrib-phaser) |
 
-Which engine and framework versions each package supports is in the [support matrix](https://relatedb.github.io/relate-contrib/matrix/). The README of each package is generated from its manifest, so the matrix row there is always current.
+Which Relate and framework versions each package supports is in the [support matrix](https://relatedb.github.io/relate-contrib/matrix/). The README of each package is generated from its manifest, so the matrix row there is always current.
 
 ## A first look
 
