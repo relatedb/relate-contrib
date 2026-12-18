@@ -217,7 +217,7 @@ describe("a uniqueness constraint on id (R3)", () => {
     expect(err(constraint)).toMatch(/AlreadyExists/);
     c.raw("DROP INDEX Person_id");
     c.raw(constraint);
-    expect(err("CREATE INDEX person_id_idx FOR (p:Person) ON (p.id)")).toMatch(/EquivalentSchemaRuleAlreadyExists/);
+    expect(err("CREATE INDEX person_id_idx FOR (p:Person) ON (p.id)")).toMatch(/EquivalentSchemaRuleAlreadyExists|ConstraintAlreadyExists/);
   });
 
   it("is created over a loaded seed of unique ids (the demo's first-run order)", () => {

@@ -34,7 +34,7 @@ client.subscribe("MATCH (p:Page) RETURN count(p) AS pages", null, ({ status, row
 
 | relate-wasm |
 | --- |
-| `>=1.3.0 <1.7.0` |
+| `>=1.3.0 <1.8.0` |
 
 A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.
 
