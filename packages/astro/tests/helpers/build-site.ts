@@ -102,7 +102,7 @@ export interface Dev {
 export async function spawnDev(root: string, extraEnv: Record<string, string> = {}): Promise<Dev> {
   const port = await freePort();
   const logs: string[] = [];
-  const child = spawn(join(pkg, "node_modules/.bin/astro"), ["dev", "--port", String(port), "--host", "127.0.0.1", "--ignore-lock"], {
+  const child = spawn(existsSync(join(root, "node_modules/.bin/astro")) ? join(root, "node_modules/.bin/astro") : join(pkg, "node_modules/.bin/astro"), ["dev", "--port", String(port), "--host", "127.0.0.1", "--ignore-lock"], {
     cwd: root,
     // Astro starts a background daemon when it detects an agent, and the test runner's NODE_ENV=test makes the dev
     // server serve nothing; a test needs the foreground, development-mode server it can stop.
