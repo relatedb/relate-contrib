@@ -3,8 +3,8 @@
 # this workflow refuses a package that is not yet on the registry.
 #
 # A real release PUBLISHES the package directly (ADR-013 amendment 2026-12-08, specs/017): the `publish` job runs in the `npm-publish`
-# environment, whose required reviewers approve it in GitHub after the checks and the gate have passed, and the registry's trusted
-# publishing gives the job a short-lived credential. Tags of a core and its dependents can be pushed together: a dependent's run waits
+# environment, which has no required reviewers (the administrator's tag is the approval, ADR-013 amendment 2026-12-18), and the
+# registry's trusted publishing gives the job a short-lived credential. Tags of a core and its dependents can be pushed together: a dependent's run waits
 # for its peers to be public. The `after-release` workflow then verifies and records each public version. Staging (the stage script)
 # is kept for a later lane that follows the engine without a person's tag; this workflow does not call it.
 #
@@ -125,7 +125,7 @@ jobs:
           done
 
   wait:
-    # A real run waits until every @relate peer of the package is public (the core is public only after its approval).
+    # A real run waits until every @relate peer of the package is public (the core is public when its job ends).
     if: needs.resolve.outputs.real == 'true'
     needs: [resolve, checks]
     runs-on: ubuntu-latest
@@ -178,7 +178,7 @@ jobs:
 
   publish:
     # Only a real release (a version tag, with PUBLISHING_ENABLED set) runs this job; a rehearsal never does. It publishes the package,
-    # after the `npm-publish` environment's required reviewers approve it.
+    # in the `npm-publish` environment, which the package's trusted publisher names.
     if: needs.resolve.outputs.real == 'true'
     needs: [resolve, checks, gate]
     runs-on: ubuntu-latest
@@ -219,7 +219,7 @@ jobs:
           pnpm --filter "$name" pack --pack-destination "$dest"   # rewrites workspace ranges
           tarball=$(ls "$dest"/*.tgz)
           pnpm exec tsx scripts/release/check-tarball.ts "$tarball"   # every entry point the manifest names is in the tarball
-          # published directly, with provenance, after the environment's reviewers approved the job (ADR-013 amendment 2026-12-08)
+          # published directly, with provenance, with no approval step after the tag (ADR-013 amendments 2026-12-08 and 2026-12-18)
           pnpm exec tsx scripts/release/publish-package.ts --tarball "$tarball" --package "$name" --version "${{ needs.resolve.outputs.version }}"
       - name: Report what was and was not published
         if: always()

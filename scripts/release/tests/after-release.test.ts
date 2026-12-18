@@ -107,9 +107,9 @@ describe("the after-release reconcile", () => {
     expect(r.awaiting).toEqual(["@relate/contrib-web@0.1.5", "@relate/contrib-nextjs@0.1.1"]);
     expect(host.issues.filter((i) => i.title === AWAITING_TITLE)).toHaveLength(1);
     expect(host.comments.get(1)).toHaveLength(2);
-    // the comment names the reviewer's approval and a failed run, not a staged version (specs/017 FR-008)
-    expect(host.comments.get(1)![0]).toMatch(/reviewer/);
-    expect(host.comments.get(1)![0]).not.toMatch(/staged|registry's approval/);
+    // the comment names a failed run or a waiting peer, not an approval or a staged version (specs/017 FR-008)
+    expect(host.comments.get(1)![0]).toMatch(/failed or is still waiting/);
+    expect(host.comments.get(1)![0]).not.toMatch(/staged|approval/);
     await reconcile(d);
     expect(host.comments.get(1)).toHaveLength(2);
   });

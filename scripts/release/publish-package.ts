@@ -1,5 +1,5 @@
 // Publish a packed tarball directly, with provenance and the registry's trusted publishing (ADR-013 amendment 2026-12-08, specs/017).
-// The release workflow runs it in the `npm-publish` environment, after a reviewer's approval; no token is stored or passed. Staging
+// The release workflow runs it in the `npm-publish` environment, with no approval step after the tag; no token is stored or passed. Staging
 // (stage-publish.ts) is kept for a lane that proposes releases without a person's tag, and is not called from here.
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";

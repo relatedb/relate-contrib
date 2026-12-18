@@ -176,3 +176,14 @@ Implemented in specs/017-direct-publish (2026-12-08).
 ### Amendment 2026-12-10: the after-release workflow starts the documentation workflow
 
 Amends the after-release workflow of the 2026-11-30 amendment, as ADR-014 2.5 foresaw. A run that has newly verified a version, so that it creates that version's GitHub Release, starts the `docs` workflow for it, passing the package and tag. The new job has only the permission to start workflows (`actions: write`) and runs after the reconcile job; the reconcile job's own permissions are unchanged. The documentation workflow is not a release gate: a failure files its own issue and never blocks, delays or reverses a release, and no release workflow depends on it. Implemented in `.github/workflows/after-release.yml` and `.github/workflows/docs.yml`.
+
+### Amendment 2026-12-18: the administrator's tag is the approval; the environment has no required reviewers
+
+Amends the 2026-12-08 amendment (its "The gate is the environment's required reviewers" and its rejection of "the tag ruleset alone"). Every release since 2026-12-08 was started by the one maintainer who then also approved the `publish` job in GitHub, so the approval added a click and no second view. The release is now started and approved by the same act: an administrator creating a version tag.
+
+- **No approval step.** The `npm-publish` environment keeps its name, because each package's trusted publisher on the registry names it, but it has no required reviewers. The `publish` job starts as soon as the checks, the wait for peers and the gate have passed.
+- **What stands between a tag and a public version.** The tag ruleset (only an administrator creates `@relate/contrib-*@*` tags, on commits on `main`), the `full` verification on the tagged commit, the release gate, the package checks and the tarball check, and the registry's trusted publisher (only this repository, this workflow and this environment can publish). A tag created by mistake publishes, and a version cannot be unpublished; the check before tagging is the maintainer's.
+- **The Relate lane is unchanged.** `engine-release-approval` keeps its required reviewers: that lane proposes a release without a person's tag, so an approval there is the only human step.
+- **After-release wording.** The comment on a tag with no public version after seven days no longer mentions an approval; it names a failed run or a waiting peer. The label and issue title are unchanged.
+
+Implemented without a specification (workflow comments, `docs/releasing.md`, the messages in `scripts/release/after-release.ts` and their tests). The repository setting (removing the required reviewers of `npm-publish`) is made in GitHub by an administrator.

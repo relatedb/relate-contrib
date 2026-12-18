@@ -12,7 +12,7 @@ describe("docs/releasing.md describes the staged publishing that is kept", () =>
     expect(doc).toContain("npm stage approve");
     expect(doc).toContain("Staged Packages");
     expect(doc).toContain("two-factor authentication");
-    expect(doc).toContain("**Who approves**");
+    expect(doc).toContain("**Who releases**");
   });
   it("names the wait, its limit and its variable", () => {
     expect(doc).toContain("waits");

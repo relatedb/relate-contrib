@@ -34,11 +34,11 @@ describe("the release workflow publishes directly", () => {
     expect(wf["permissions"]).toEqual({ contents: "read" });
   });
 
-  it("leaves no step between the reviewer's approval and a public version (SC-001)", () => {
+  it("leaves no step between the tag and a public version (SC-001)", () => {
     const steps: any[] = wf["jobs"].publish.steps;
     const publishing = steps.filter((x) => String(x.run ?? "").includes("publish-package.ts"));
     expect(publishing).toHaveLength(1);
-    // the environment's approval comes before the job's first step; nothing after the publish step waits for anyone
+    // nothing waits for a person before the job's first step; nothing after the publish step waits for anyone
     expect(steps.slice(steps.indexOf(publishing[0]) + 1).every((x) => x.if === "always()")).toBe(true);
     expect(text).not.toMatch(/npm stage approve|approve the staged/);
   });
