@@ -1,5 +1,12 @@
 # @relate/contrib-web
 
+## 0.1.9
+
+### Patch Changes
+
+- f54eabd: The package page on npm is now generated: a short description, the install command with the peer dependencies, a minimal example, the supported versions and links to the documentation, the examples, the changelog and the issue form. The long guide moved to the documentation site.
+- d3bccfa: Support Relate 1.7.0: the `@relate/relate-wasm` peer range is now `>=1.3.0 <1.8.0`, and the tests run against 1.7.0.
+
 ## 0.1.8
 
 ### Patch Changes
