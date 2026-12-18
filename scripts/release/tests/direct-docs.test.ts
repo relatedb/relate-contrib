@@ -7,8 +7,8 @@ import { repoRoot } from "../lib/workspace.js";
 const doc = readFileSync(join(repoRoot(), "docs/releasing.md"), "utf8");
 
 describe("docs/releasing.md describes the direct publish", () => {
-  it("names the reviewer's approval, the environment and where it is set", () => {
-    for (const s of ["reviewer's approval", "npm-publish", "Required reviewers", "Review deployments"]) expect(doc).toContain(s);
+  it("names the environment and says that the tag is the approval", () => {
+    for (const s of ["npm-publish", "no required reviewers", "no second person approves", "the administrator's tag is the approval"]) expect(doc).toContain(s);
   });
   it("names the registry setting that allows direct publishing", () => {
     expect(doc).toContain("direct publishing allowed");
