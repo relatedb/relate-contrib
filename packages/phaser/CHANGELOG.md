@@ -1,5 +1,11 @@
 # @relate/contrib-phaser
 
+## 0.1.3
+
+### Patch Changes
+
+- f54eabd: The package page on npm is now generated: a short description, the install command with the peer dependencies, a minimal example, the supported versions and links to the documentation, the examples, the changelog and the issue form. The long guide moved to the documentation site.
+
 ## 0.1.2
 
 ### Patch Changes

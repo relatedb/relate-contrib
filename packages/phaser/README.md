@@ -52,7 +52,7 @@ relate-wasm is reached through the core, so its range is the core's row. A frame
 
 ## Documentation and help
 
-- Documentation: https://relatedb.github.io/relate-contrib/packages/phaser/0.1.2/
+- Documentation: https://relatedb.github.io/relate-contrib/packages/phaser/0.1.3/
 - Examples: https://relatedb.github.io/relate-contrib/examples/
 - Changelog: https://github.com/relatedb/relate-contrib/blob/main/packages/phaser/CHANGELOG.md
 - Questions and bugs: https://github.com/relatedb/relate-contrib/issues/new?labels=pkg%3Aphaser
