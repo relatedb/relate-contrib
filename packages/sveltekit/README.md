@@ -34,7 +34,7 @@ export const { GET, entries } = createGraphRoute(graphs);
 
 | relate-wasm | Core | @sveltejs/kit | Tested against |
 | --- | --- | --- | --- |
-| `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^3.0.0` | `3.1.1` |
+| `>=1.3.0 <1.8.0` | `>=0.0.0 <1.0.0` | `^3.0.0` | `3.1.1` |
 
 A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.
 

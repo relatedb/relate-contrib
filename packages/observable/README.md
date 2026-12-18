@@ -30,7 +30,7 @@ await worker();
 
 | relate-wasm | Core | @observablehq/framework | Tested against |
 | --- | --- | --- | --- |
-| `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^1.13.0` | `1.13.4` |
+| `>=1.3.0 <1.8.0` | `>=0.0.0 <1.0.0` | `^1.13.0` | `1.13.4` |
 
 A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.
 

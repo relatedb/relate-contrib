@@ -31,7 +31,7 @@ const { status, rows } = useQuery("site", "MATCH (n:Page) RETURN count(n) AS c")
 
 | relate-wasm | Core | next | Tested against |
 | --- | --- | --- | --- |
-| `>=1.3.0 <1.7.0` | `>=0.0.0 <1.0.0` | `^16.0.0` | `16.4.5` |
+| `>=1.3.0 <1.8.0` | `>=0.0.0 <1.0.0` | `^16.0.0` | `16.4.5` |
 
 A version outside a range is not covered by the release checks: installing it may warn about a peer mismatch, and nothing here promises it works.
 
