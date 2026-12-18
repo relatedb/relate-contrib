@@ -92,7 +92,10 @@ describe("the pages", () => {
       expect(text, path).toContain("<main");
       expect(/<nav[\s\S]*?<a href=/.test(text), path).toBe(true);
     }
-    expect(root.pages.get("/packages/web/0.1.8/getting-started/")!).toContain("createSiteClient");
+    // the section's version is the package's own (the release tag where one exists, else the manifest's), so find it by pattern
+    const gettingStarted = [...root.pages.keys()].find((p) => /^\/packages\/web\/[^/]+\/getting-started\/$/.test(p));
+    expect(gettingStarted, "the core's getting-started page").toBeDefined();
+    expect(root.pages.get(gettingStarted!)!).toContain("createSiteClient");
   });
 
   it("publish a package index and a sitemap that list every page, and every page is reachable from the package index by links alone", () => {
