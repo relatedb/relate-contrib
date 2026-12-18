@@ -37,7 +37,7 @@ describe("the decision records what implementation found (SC-009)", () => {
 
   it("has a dated amendment for each open item of its consequences that implementation checked", () => {
     expect(amendments).toMatch(/2026-11-08: the open items of section 4, checked in the implementation/);
-    for (const item of ["Endpoint under the Node output", "Throwing source", "Development server", "Hydration of a holder in a page rendered on demand", "`$app/paths` from a package", "`data-sveltekit-reload` on the body", "The packed adapter, core and engine", "The inline element on hydration", "RFC-001 §7.5"]) {
+    for (const item of ["Endpoint under the Node output", "Throwing source", "Development server", "Hydration of a holder in a page rendered on demand", "`$app/paths` from a package", "`data-sveltekit-reload` on the body", "The packed adapter, core and relate-wasm", "The inline element on hydration", "RFC-001 §7.5"]) {
       expect(amendments, item).toContain(item);
     }
   });

@@ -12,7 +12,7 @@ describe("the package documentation", () => {
 
   it("describes the three additions, the definition of a write and its limit, and the opt-in for parameters", () => {
     for (const word of [
-      'client.on("statement"', "origin", "internal", "subscription", "write", "stats", "never guessed", "only as complete as the engine's counters",
+      'client.on("statement"', "origin", "internal", "subscription", "write", "stats", "never guessed", "only as complete as Relate's counters",
       "params: true", "4 KiB", "paramsTruncated", "client.revision", "generation", "does not re-run",
       "client.info", "kind", "readOnly", "engine",
     ]) expect(section, word).toContain(word);
